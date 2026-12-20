@@ -1,0 +1,30 @@
+name: Internet provider refresh
+on:
+  schedule:
+    - cron: "0 12 3 * *"   # 3rd of each month, 7 AM Eastern; FCC publishes new data twice a year
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pull Ohio provider coverage from the FCC National Broadband Map
+        env:
+          FCC_USERNAME: ${{ secrets.FCC_USERNAME }}
+          FCC_API_TOKEN: ${{ secrets.FCC_API_TOKEN }}
+        run: python scripts/refresh_internet.py isp_zips.json
+      - name: Commit if anything changed
+        run: |
+          git add -N isp_zips.json 2>/dev/null || true
+          if git diff --quiet -- isp_zips.json; then echo "No changes"; exit 0; fi
+          git config user.name "ratebird-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add isp_zips.json
+          git commit -m "Internet provider refresh $(date -u +%F)"
+          git push

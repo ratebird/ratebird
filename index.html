@@ -51,6 +51,7 @@ main{padding:16px}
 @media(max-width:820px){.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls .seg,.controls .u{grid-column:1/-1}}
 label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
 .seg{display:flex;gap:6px}
+.segl{display:inline-flex;align-items:center;font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}.segl:hover{border-color:var(--scar)}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--scar);color:#fff;border-color:var(--scar)}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,th:focus-visible,summary:focus-visible{outline:3px solid var(--gray);outline-offset:2px}
@@ -209,7 +210,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 <main><div class="wrap">
 <ol class="steps"><li><b>Pick</b> electric or gas, then enter your <span class="nw">ZIP code</span>.</li><li><b>Enter</b> the rate from your bill.</li><li><b>See</b> offers that beat it. Tap one for details or to switch.</li></ol>
 <div class="controls">
-  <div class="seg" role="group" aria-label="Bill type"><button id="bElec" aria-pressed="true" type="button">Electric</button><button id="bGas" aria-pressed="false" type="button">Gas</button></div>
+  <div class="seg" role="group" aria-label="Bill type"><button id="bElec" aria-pressed="true" type="button">Electric</button><button id="bGas" aria-pressed="false" type="button">Gas</button><a class="segl" href="internet.html">Internet</a></div>
   <div class="z"><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="e.g. 43215"></div>
   <div class="u"><label for="util">Your utility</label><select id="util"></select></div>
   <div><label for="use"><span id="useLab">Monthly usage</span> <button type="button" class="ib" data-tip="use" aria-label="Where to find your usage">i</button></label><input id="use" inputmode="numeric"></div>
@@ -525,7 +526,7 @@ $('wform').addEventListener('submit',e=>{e.preventDefault();
   if(!$('wE').checked&&!$('wG').checked){$('wmsg').textContent='Pick electric, gas or both.';return}
   if(!$('wDrop').checked&&!$('wEnd').checked&&!$('wNews').checked){$('wmsg').textContent='Pick at least one kind of email.';return}
   $('wmsg').textContent='Thanks! Alerts open soon. This test version doesn\'t store emails yet.'});
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('upd').textContent='Last updated '+d.updated+'.';fill();render()}).catch(()=>{$('hint').textContent='Could not load today\'s offers. Please try again shortly.'});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('upd').textContent='Last updated '+d.updated+'.';fill();render();if(location.hash==='#gas')setCat('gas')}).catch(()=>{$('hint').textContent='Could not load today\'s offers. Please try again shortly.'});
 addEventListener('claude:export',e=>{const u=D&&cur();if(!u)return;e.detail.setRows('table',u.offers.map(o=>({Supplier:o.s,Price:o.p,Type:o.t,Term:o.term,'Cancel fee':o.etf,'Monthly fee':o.fee,'Sign up':o.url})))});
 }
 </script>

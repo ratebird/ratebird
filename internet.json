@@ -1,0 +1,239 @@
+{
+ "checked": "2026-12-20",
+ "note": "Advertised starting prices from 2026 provider reviews; confirm on the provider's site.",
+ "providers": [
+  {
+   "name": "Spectrum",
+   "match": [
+    "spectrum",
+    "charter"
+   ],
+   "url": "https://www.spectrum.com/internet",
+   "kind": "Cable",
+   "plans": [
+    {
+     "name": "Internet 100",
+     "down": 100,
+     "price": 30,
+     "note": "First year; about $65 after",
+     "warn": "Price rises after 12 months"
+    },
+    {
+     "name": "Internet 500",
+     "down": 500,
+     "price": 40,
+     "note": "First year; about $75 after",
+     "warn": "Price rises after 12 months"
+    },
+    {
+     "name": "Internet 1 Gig",
+     "down": 1000,
+     "price": 60,
+     "note": "First year; about $95 after",
+     "warn": "Price rises after 12 months"
+    }
+   ]
+  },
+  {
+   "name": "AT&T",
+   "match": [
+    "at&t",
+    "att "
+   ],
+   "url": "https://www.att.com/internet/",
+   "kind": "Fiber",
+   "plans": [
+    {
+     "name": "AT&T Fiber 500",
+     "down": 500,
+     "price": 45,
+     "note": "With AutoPay; $35 with AT&T wireless (300 Mbps)",
+     "warn": ""
+    }
+   ]
+  },
+  {
+   "name": "T-Mobile 5G Home",
+   "match": [
+    "t-mobile",
+    "tmobile"
+   ],
+   "url": "https://www.t-mobile.com/home-internet",
+   "kind": "5G home",
+   "plans": [
+    {
+     "name": "Rely",
+     "down": 354,
+     "price": 50,
+     "note": "With AutoPay; less with a T-Mobile phone line",
+     "warn": "Price lock offered"
+    },
+    {
+     "name": "Amplified",
+     "down": 498,
+     "price": 60,
+     "note": "With AutoPay",
+     "warn": ""
+    }
+   ]
+  },
+  {
+   "name": "Verizon 5G Home",
+   "match": [
+    "verizon"
+   ],
+   "url": "https://www.verizon.com/home/internet/",
+   "kind": "5G home",
+   "plans": [
+    {
+     "name": "5G Home",
+     "down": 300,
+     "price": 50,
+     "note": "With AutoPay; $35 with a Verizon phone plan",
+     "warn": ""
+    },
+    {
+     "name": "5G Home Plus",
+     "down": 500,
+     "price": 60,
+     "note": "With AutoPay",
+     "warn": ""
+    }
+   ]
+  },
+  {
+   "name": "Breezeline",
+   "match": [
+    "breezeline",
+    "atlantic broadband"
+   ],
+   "url": "https://www.breezeline.com/internet",
+   "kind": "Cable",
+   "plans": [
+    {
+     "name": "Internet 100",
+     "down": 100,
+     "price": 20,
+     "note": "With AutoPay; 2-year price guarantee on most plans",
+     "warn": ""
+    },
+    {
+     "name": "Gig",
+     "down": 1000,
+     "price": 45,
+     "note": "With AutoPay",
+     "warn": ""
+    }
+   ]
+  },
+  {
+   "name": "WOW!",
+   "match": [
+    "wow",
+    "wideopenwest"
+   ],
+   "url": "https://www.wowway.com/internet",
+   "kind": "Fiber",
+   "plans": [
+    {
+     "name": "Fiber 100",
+     "down": 100,
+     "price": 30,
+     "note": "With AutoPay; price holds while you keep the same speed",
+     "warn": ""
+    },
+    {
+     "name": "Fiber 500",
+     "down": 500,
+     "price": 50,
+     "note": "With AutoPay",
+     "warn": ""
+    },
+    {
+     "name": "Fiber 1 Gig",
+     "down": 1000,
+     "price": 80,
+     "note": "With AutoPay",
+     "warn": ""
+    }
+   ]
+  },
+  {
+   "name": "altafiber",
+   "match": [
+    "altafiber",
+    "cincinnati bell"
+   ],
+   "url": "https://www.altafiber.com/internet",
+   "kind": "Fiber",
+   "plans": [
+    {
+     "name": "Fiber 1 Gig",
+     "down": 1000,
+     "price": 55,
+     "note": "Starting price",
+     "warn": ""
+    }
+   ]
+  },
+  {
+   "name": "Starlink",
+   "match": [
+    "starlink",
+    "spacex"
+   ],
+   "url": "https://www.starlink.com/residential",
+   "kind": "Satellite",
+   "plans": [
+    {
+     "name": "Residential Lite",
+     "down": 100,
+     "price": 49,
+     "note": "$49 to $69 by region; dish $299 to $499; slower at busy times",
+     "warn": ""
+    },
+    {
+     "name": "Residential",
+     "down": 200,
+     "price": 120,
+     "note": "Dish $499 plus shipping",
+     "warn": ""
+    }
+   ]
+  },
+  {
+   "name": "HughesNet",
+   "match": [
+    "hughes"
+   ],
+   "url": "https://www.hughesnet.com/",
+   "kind": "Satellite",
+   "plans": [
+    {
+     "name": "Fusion",
+     "down": 100,
+     "price": 49.99,
+     "note": "$49.99 to $149.99; 2-year contract",
+     "warn": ""
+    }
+   ]
+  },
+  {
+   "name": "Viasat",
+   "match": [
+    "viasat"
+   ],
+   "url": "https://www.viasat.com/home-internet/",
+   "kind": "Satellite",
+   "plans": [
+    {
+     "name": "Unleashed",
+     "down": 100,
+     "price": 99.99,
+     "note": "$99.99 to $299.99; 2-year contract",
+     "warn": ""
+    }
+   ]
+  }
+ ]
+}
