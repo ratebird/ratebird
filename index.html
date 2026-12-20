@@ -128,7 +128,7 @@ details .scroll{margin-top:10px}
 .box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
 .boxes{align-items:start}
 .steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:0;list-style:none;counter-reset:st}
-.steps li{counter-increment:st;position:relative;padding-left:40px;flex:1 1 220px;line-height:1.4;font-size:18px}
+.steps li{counter-increment:st;position:relative;padding-left:40px;flex:1 1 0;min-width:220px;line-height:1.4;font-size:18px;text-wrap:balance}.nw{white-space:nowrap}
 .steps li::before{content:counter(st);position:absolute;left:0;top:-1px;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--scar);color:#fff;font-weight:800;font-size:16px}
 .ib{display:inline-grid;place-items:center;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;font:700 13px Georgia,serif;font-style:italic;background:var(--panel);border:1.5px solid var(--gray);color:var(--ink);vertical-align:middle;cursor:pointer}
 .ib[aria-expanded=true]{background:var(--scar);border-color:var(--scar);color:#fff}
@@ -171,7 +171,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 <img class="mA" src="mascot.png" alt="Ratebird, a blue cartoon bird with hands on hips, sitting on a power line"></div></header>
 
 <main><div class="wrap">
-<ol class="steps"><li><b>Pick</b> electric or gas and enter your ZIP code.</li><li><b>Enter</b> the rate from your bill.</li><li><b>See</b> which offers beat what you pay. Tap one for details or to switch and save.</li></ol>
+<ol class="steps"><li><b>Pick</b> electric or gas, then enter your <span class="nw">ZIP code</span>.</li><li><b>Enter</b> the rate from your bill.</li><li><b>See</b> offers that beat it. Tap one for details or to switch.</li></ol>
 <div class="controls">
   <div class="seg" role="group" aria-label="Bill type"><button id="bElec" aria-pressed="true" type="button">Electric</button><button id="bGas" aria-pressed="false" type="button">Gas</button></div>
   <div class="z"><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="e.g. 43215"></div>
@@ -191,7 +191,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 <details class="gloss" id="gloss"><summary>What do Fixed, Variable and Teaser mean?</summary><dl>
 <dt>Fixed price</dt><dd>The price per unit stays the same for the whole contract (the term). When the term ends, most suppliers move you to a new price, often variable, unless you pick another plan. Ratebird can remind you before that happens.</dd>
 <dt>Variable price</dt><dd>The price can change during the contract, usually every month, for as long as you stay. The rate shown is only today's starting price, so the savings shown are based on today's price and could shrink or flip later. Month-to-month variable plans let you leave anytime; a variable plan with a term (say 12 months) can still change every month during those 12 months.</dd>
-<dt>Teaser (intro) price</dt><dd>PUCO marks these as introductory offers. The low price lasts only a short time, often just the first month or first few bills, and then switches to a different price, usually a variable one that can be higher. We hide them by default; turn them on with the Teaser prices filter.</dd>
+<dt>Teaser (intro) price</dt><dd>PUCO marks these as introductory offers. The low price lasts only a short time, often just the first month or first few bills, and then switches to a different price, usually a variable one that can be higher. Each one is marked with a Teaser price tag, and you can hide them all with the Teaser prices filter.</dd>
 <dt>Percent figures</dt><dd>Every percentage compares price per unit, including any monthly fee, against your rate (or the utility's standard price if you left your rate blank). Tap any percentage on the page to see the exact math.</dd>
 </dl></details>
 
@@ -211,8 +211,8 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
   <div><label for="fType">Price type</label><select id="fType"><option value="">Any</option><option value="fixed">Fixed</option><option value="variable">Variable</option></select></div>
   <div><label for="fTerm">Contract length</label><select id="fTerm"><option value="">Any</option><option value="mtm">Month to month</option><option value="6">6+ months</option><option value="12">12+ months</option><option value="24">24+ months</option><option value="max12">12 months or less</option></select></div>
   <div><label for="fEtf">Cancellation fee</label><select id="fEtf"><option value="">Any</option><option value="0">None</option><option value="50">$50 or less</option><option value="100">$100 or less</option></select></div>
-  <div><label for="fFee">Monthly fee</label><select id="fFee"><option value="0">None</option><option value="">Any</option></select></div>
-  <div><label for="fIntro">Teaser prices</label><select id="fIntro"><option value="hide">Hide</option><option value="">Show</option></select></div>
+  <div><label for="fFee">Monthly fee</label><select id="fFee"><option value="">Any</option><option value="0">None</option></select></div>
+  <div><label for="fIntro">Teaser prices</label><select id="fIntro"><option value="">Show</option><option value="hide">Hide</option></select></div>
   <div><label for="fSort">Sort by</label><select id="fSort"><option value="sv">Biggest savings</option><option value="p">Lowest rate</option><option value="termD">Longest term</option><option value="term">Shortest term</option><option value="etf">Lowest cancel fee</option><option value="s">Supplier A to Z</option></select></div>
   <div><button type="button" id="fReset">Reset</button></div>
 </div>
@@ -400,7 +400,7 @@ function render(){
   $('hSv').textContent='Savings';
   $('tb').innerHTML=beat.length?beat.slice(0,LIM).map(o=>row(o,false)).join(''):`<div class="empty">Nothing matching these filters beats ${vs} right now. Try loosening a filter.</div>`;
   const mb=$('more'),left=beat.length-LIM;mb.hidden=left<=0;mb.textContent=`Show ${Math.min(10,left)} more (${left} left)`;
-  const act=['fq','fType','fTerm','fEtf'].filter(i=>fv(i)).length+(fv('fFee')?0:1)*0+(fv('fFee')===''?1:0)+(fv('fIntro')?0:1);$('fsum').textContent='Filter and sort'+(act?` (${act} changed)`:'')+' · '+$('fSort').selectedOptions[0].text;
+  const act=['fq','fType','fTerm','fEtf'].filter(i=>fv(i)).length+(fv('fFee')?1:0)+(fv('fIntro')?1:0);$('fsum').textContent='Filter and sort'+(act?` (${act} changed)`:'')+' · '+$('fSort').selectedOptions[0].text;
   $('count').textContent=`${list.length} of ${rows.length} offers match your filters`;
   $('worseSum').textContent=`${worse.length} offer${worse.length===1?'':'s'} cost more than ${vs} (show)`;
   $('worse').hidden=!worse.length;
