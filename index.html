@@ -120,10 +120,14 @@ details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:
 summary{cursor:pointer;font-weight:600;min-height:32px}
 details .scroll{margin-top:10px}
 .empty{padding:14px;color:var(--mut)}
-.watch{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:20px;border:2px solid var(--scar);border-radius:14px;padding:14px}
-.watch form{display:flex;gap:8px;flex:1 1 320px}
-.watch form button{background:var(--scar);color:#fff;border-color:var(--scar)}
-.watch p{margin:0;flex:1 1 300px}
+.watch{margin-top:24px;border:2px solid var(--scar);border-radius:14px;padding:16px 18px}
+.whead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:8px}.whead h2{font-size:22px}.whead p{margin:0}
+.watch form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 24px;align-items:start}
+.watch fieldset{border:0;margin:0;padding:0;min-width:0}.watch legend{font-weight:700;margin-bottom:4px;padding:0}
+.wck{display:flex;gap:8px;align-items:flex-start;margin:6px 0;min-height:0;font-size:15px;cursor:pointer}.wck input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--scar)}
+.wend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 8px 28px}.wend label{min-height:0;display:inline;font-weight:600}.wend input{width:auto;min-height:38px}
+.wsend{grid-column:1/-1;display:flex;gap:8px;max-width:560px}.wsend input{flex:1 1 auto}.wsend button{flex:none;padding:0 18px;background:var(--scar);color:#fff;border-color:var(--scar);white-space:nowrap}
+@media(max-width:700px){.watch form{grid-template-columns:1fr}}
 .small{font-size:13px;color:var(--mut)}
 .box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
 .boxes{align-items:start}
@@ -229,9 +233,23 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 </details>
 </div></div>
 
-<div class="watch"><p><b>Want us to watch your rate?</b> We'll email you before your contract ends, when your utility's standard price changes, or when a cheaper safe offer shows up.</p>
-  <form id="wform"><input id="email" type="email" required placeholder="you@example.com" aria-label="Email"><button type="submit">Watch my rate</button></form>
-  <span class="small" id="wmsg"></span></div>
+<section class="watch" aria-labelledby="wH">
+  <div class="whead"><h2 id="wH">Get free rate alerts</h2><p class="small">Unsubscribe anytime. We never share your email with suppliers.</p></div>
+  <form id="wform">
+    <fieldset><legend>Watch my</legend>
+      <label class="wck"><input type="checkbox" id="wE"> Electric <span class="small" id="wEu"></span></label>
+      <label class="wck"><input type="checkbox" id="wG"> Gas <span class="small" id="wGu"></span></label>
+    </fieldset>
+    <fieldset><legend>Email me when</legend>
+      <label class="wck"><input type="checkbox" id="wDrop" checked> <span>A safe offer beats my rate <span class="small" id="wRate"></span></span></label>
+      <label class="wck"><input type="checkbox" id="wEnd"> <span>My contract is about to end</span></label>
+      <div class="wend" id="wEndBox" hidden><label for="wEndM">Contract ends</label><input type="month" id="wEndM"><span class="small">We'll email you about 6 weeks before, so you can pick a new plan in time.</span></div>
+      <label class="wck"><input type="checkbox" id="wNews"> <span>Occasional Ohio energy news <span class="small">(a few times a year)</span></span></label>
+    </fieldset>
+    <div class="wsend"><input id="email" type="email" required placeholder="you@example.com" aria-label="Email"><button type="submit">Start watching</button></div>
+  </form>
+  <p class="small" id="wmsg" aria-live="polite"></p>
+</section>
 </div></main>
 <div id="pop" role="dialog" aria-live="polite" hidden></div>
 
@@ -411,6 +429,7 @@ function render(){
   $('worseSum').textContent=`${worse.length} offer${worse.length===1?'':'s'} cost more than ${vs} (show)`;
   $('worse').hidden=!worse.length;
   $('tb2').innerHTML=worse.map(o=>row(o,true)).join('');
+  watchSync();
 }
 let ZIPS=null;
 function zipCheck(){
@@ -428,7 +447,7 @@ function zipCheck(){
        :`${z} is split between ${idx.map(nm).join(' and ').replace(/ and (?=.* and )/g,', ')}. Which one is on your ${kind} bill?<br>`+idx.map(i=>`<button type="button" class="zb" data-u="${i}" aria-pressed="${+$('util').value===i}">${nm(i)}</button>`).join('');
       if(el&&Z.c)h+=`<br><span class="small">Some homes in ${z} get power from a city utility or co-op instead. If your bill isn't from ${idx.length>1?'one of these':'this company'}, you can't shop for a supplier.</span>`;
       if(!el)h+=`<br><span class="small">Gas is matched by county, so check the company name on your gas bill.</span>`;}
-    box.innerHTML=h;box.hidden=false};
+    box.innerHTML=h;box.hidden=false;watchSync()};
   if(ZIPS)go();else fetch('zips.json').then(r=>r.json()).then(d=>{ZIPS=d;go()}).catch(()=>{})
 }
 $('zip').addEventListener('input',zipCheck);
@@ -440,7 +459,24 @@ $('util').addEventListener('input',()=>{if(TIP){const k=TIP;TIP=null;showTip(k)}
 const MQ=matchMedia('(min-width:901px)');const fOpen=()=>{if(MQ.matches)$('fbox').open=true};fOpen();MQ.addEventListener('change',fOpen);
 FIDS.forEach(i=>$(i).addEventListener('input',()=>{LIM=10;render()}));
 document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;const id=+b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.offer[open] .addc')].map(x=>x.dataset.id);render();op.forEach(i=>{const d=document.querySelector(`.addc[data-id="${i}"]`);if(d)d.closest('details').open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});$('more').onclick=()=>{LIM+=10;render()};$('fReset').onclick=()=>{FIDS.forEach(i=>$(i).selectedIndex!==undefined&&$(i).tagName==='SELECT'?$(i).selectedIndex=0:$(i).value='');render()};
-$('wform').addEventListener('submit',e=>{e.preventDefault();$('wmsg').textContent='Thanks! Signups open at launch. This test version doesn\'t store emails.'});
+// Rate alerts form (UI only until the email service is connected)
+const SEL={};let WTOUCH=false;
+function watchSync(){
+  if(!D)return;const u=cur();SEL[cat]=+$('util').value;
+  if(!WTOUCH){$('wE').checked=cat==='electric';$('wG').checked=cat==='gas'}
+  const nm=c=>{const L=D.utilities.filter(x=>x.cat===c);let i=SEL[c];
+    if(i==null&&ZIPS){const z=ZIPS[$('zip').value];const n=z&&z[c==='electric'?'e':'g'];if(n&&n.length)i=L.findIndex(x=>x.name===n[0])}
+    return i!=null&&i>=0&&L[i]?'('+L[i].name.replace(/ \(.*\)/,'')+')':'(pick on the '+(c==='electric'?'Electric':'Gas')+' tab)'};
+  $('wEu').textContent=nm('electric');$('wGu').textContent=nm('gas');
+  let r=parseFloat(String($('rate').value).replace(/[^0-9.]/g,''));const el=cat==='electric';if(r>2)r/=el?100:10;
+  $('wRate').textContent=r>0?`(your rate: $${r.toFixed(4)}/${u.unit})`:'(the standard price, until you enter your rate)';
+}
+['wE','wG'].forEach(i=>$(i).addEventListener('change',()=>{WTOUCH=true}));
+$('wEnd').addEventListener('change',()=>{$('wEndBox').hidden=!$('wEnd').checked});
+$('wform').addEventListener('submit',e=>{e.preventDefault();
+  if(!$('wE').checked&&!$('wG').checked){$('wmsg').textContent='Pick electric, gas or both.';return}
+  if(!$('wDrop').checked&&!$('wEnd').checked&&!$('wNews').checked){$('wmsg').textContent='Pick at least one kind of email.';return}
+  $('wmsg').textContent='Thanks! Alerts open soon. This test version doesn\'t store emails yet.'});
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('upd').textContent='Last updated '+d.updated+'.';fill();render()}).catch(()=>{$('hint').textContent='Could not load today\'s offers. Please try again shortly.'});
 addEventListener('claude:export',e=>{const u=D&&cur();if(!u)return;e.detail.setRows('table',u.offers.map(o=>({Supplier:o.s,Price:o.p,Type:o.t,Term:o.term,'Cancel fee':o.etf,'Monthly fee':o.fee,'Sign up':o.url})))});
 }
