@@ -128,8 +128,8 @@ details .scroll{margin-top:10px}
 .box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
 .boxes{align-items:start}
 .steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:0;list-style:none;counter-reset:st}
-.steps li{counter-increment:st;position:relative;padding-left:32px;flex:1 1 220px;line-height:1.4}
-.steps li::before{content:counter(st);position:absolute;left:0;top:-1px;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--scar);color:#fff;font-weight:800;font-size:13px}
+.steps li{counter-increment:st;position:relative;padding-left:40px;flex:1 1 220px;line-height:1.4;font-size:18px}
+.steps li::before{content:counter(st);position:absolute;left:0;top:-1px;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--scar);color:#fff;font-weight:800;font-size:16px}
 .ib{display:inline-grid;place-items:center;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;font:700 13px Georgia,serif;font-style:italic;background:var(--panel);border:1.5px solid var(--gray);color:var(--ink);vertical-align:middle;cursor:pointer}
 .ib[aria-expanded=true]{background:var(--scar);border-color:var(--scar);color:#fff}
 .tip{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:10px;background:var(--bg);font-size:14px}
@@ -146,10 +146,10 @@ button.tag::after,.pq.t::after{content:" ⓘ";font-weight:400}
 .big.sm{font-size:20px}
 footer{border-top:6px solid var(--gray);padding:16px;font-size:13px;color:var(--mut);margin-top:24px}
 
-.wm{font:900 34px/1 Nunito,Archivo,sans-serif;letter-spacing:-.01em;color:#fff}.wm b{color:#8cc0f0}
-header h1{font-size:clamp(28px,3.8vw,42px);max-width:21ch}
-header .sub{font-size:17px;color:#dbe4ee;margin:12px 0 0}
-.hA{padding:28px max(24px,4vw) 30px}.hA .wrap{display:flex;align-items:center;gap:40px}.hA .hl{flex:1}.hA .wm{margin-bottom:22px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px}.tgA{font:600 15px Inter,sans-serif;color:#cfe0f2}
+.wm{font:900 clamp(40px,5vw,56px)/1 Nunito,Archivo,sans-serif;letter-spacing:-.01em;color:#fff}.wm b{color:#8cc0f0}
+header h1{font-size:clamp(28px,3.8vw,42px);max-width:22ch;margin:0 auto}
+header .sub{font-size:18px;color:#dbe4ee;margin:12px auto 0}
+.hA{padding:28px max(24px,4vw) 30px}.hA .wrap{display:flex;align-items:center;gap:40px}.hA .hl{flex:1;text-align:center}.hA .wm{margin-bottom:22px;display:flex;flex-direction:column;align-items:center;gap:8px}.tgA{font:600 clamp(17px,1.8vw,21px) Inter,sans-serif;color:#cfe0f2}
 .mA{flex:none;width:clamp(150px,20vw,230px);height:auto}@media(max-width:600px){.mA{display:none}}
 </style>
 </head>
@@ -161,7 +161,7 @@ header .sub{font-size:17px;color:#dbe4ee;margin:12px 0 0}
 <img class="mA" src="mascot.png" alt="Ratebird, a blue cartoon bird with hands on hips, sitting on a power line"></div></header>
 
 <main><div class="wrap">
-<ol class="steps"><li><b>Pick</b> electric or gas and your utility.</li><li><b>Enter</b> the rate from your bill <span class="small">(tap ⓘ for where to find it)</span>.</li><li><b>See</b> which offers beat what you pay, then tap one to sign up.</li></ol>
+<ol class="steps"><li><b>Pick</b> electric or gas and your utility.</li><li><b>Enter</b> the rate from your bill.</li><li><b>See</b> which offers beat what you pay, then tap one to sign up.</li></ol>
 <div class="controls">
   <div class="seg" role="group" aria-label="Bill type"><button id="bElec" aria-pressed="true" type="button">Electric</button><button id="bGas" aria-pressed="false" type="button">Gas</button></div>
   <div class="u"><label for="util">Your utility</label><select id="util"></select></div>
