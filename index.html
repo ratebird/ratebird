@@ -120,14 +120,22 @@ details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:
 summary{cursor:pointer;font-weight:600;min-height:32px}
 details .scroll{margin-top:10px}
 .empty{padding:14px;color:var(--mut)}
-.watch{margin-top:24px;border:2px solid var(--scar);border-radius:14px;padding:16px 18px}
+.abtn{display:inline-flex;align-items:center;gap:8px;background:var(--scar);color:#fff;border:2px solid var(--scar);border-radius:10px;padding:0 16px;min-height:44px;font-weight:700;cursor:pointer;white-space:nowrap}.abtn svg{width:18px;height:18px;flex:none}.abtn:hover{filter:brightness(1.08)}
+.hbtn{margin-left:auto;align-self:center;background:#fff;color:var(--slate);border-color:#fff;font:700 15px/1 system-ui,sans-serif}.hbtn svg{color:var(--scar)}
+.acta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:18px 0 8px;padding:14px 18px;border-radius:14px;background:var(--panel)}.acta p{margin:0}.abot{margin-top:28px;border:2px solid var(--scar);background:none}.abot h2{font-size:22px;margin:0 0 4px}.abot div{flex:1 1 320px}
+.drawer{position:fixed;inset:0;z-index:50}.dscrim{position:absolute;inset:0;background:rgb(0 0 0/.45);animation:fd .2s}
+.dpanel{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);overflow:auto;background:var(--bg);box-shadow:-8px 0 30px rgb(0 0 0/.25);padding:22px 22px 28px;animation:sl .25s ease-out}
+.dclose{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;font-size:30px;line-height:1;color:var(--mut);cursor:pointer}.dpanel .whead{padding-right:36px;display:block}.dpanel .whead p{margin-top:4px}
+@keyframes sl{from{transform:translateX(100%)}}@keyframes su{from{transform:translateY(100%)}}@keyframes fd{from{opacity:0}}
+@media(max-width:700px){.dpanel{top:auto;left:0;width:auto;max-height:90vh;border-radius:18px 18px 0 0;animation-name:su;padding-top:26px}.dpanel::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}.hbtn{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.dpanel,.dscrim{animation:none}}
+body.noscroll{overflow:hidden}
 .whead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:8px}.whead h2{font-size:22px}.whead p{margin:0}
-.watch form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 24px;align-items:start}
+.watch form{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
 .watch fieldset{border:0;margin:0;padding:0;min-width:0}.watch legend{font-weight:700;margin-bottom:4px;padding:0}
 .wck{display:flex;gap:8px;align-items:flex-start;margin:6px 0;min-height:0;font-size:15px;cursor:pointer}.wck input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--scar)}
 .wend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 8px 28px}.wend label{min-height:0;display:inline;font-weight:600}.wend input{width:auto;min-height:38px}.wend input[type=radio]{min-height:0;width:18px;height:18px;margin:0 4px 0 0;vertical-align:-3px}.wtl{font-weight:600;font-size:.9em}#wTypeBox label{font-weight:400}
 .wsend{grid-column:1/-1;display:flex;gap:8px;max-width:560px}.wsend input{flex:1 1 auto}.wsend button{flex:none;padding:0 18px;background:var(--scar);color:#fff;border-color:var(--scar);white-space:nowrap}
-@media(max-width:700px){.watch form{grid-template-columns:1fr}}
 .small{font-size:13px;color:var(--mut)}
 .box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
 .boxes{align-items:start}
@@ -169,7 +177,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 </style>
 </head>
 <body>
-<header class="hA"><div class="wrap"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span></div>
+<header class="hA"><div class="wrap"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span><button type="button" class="abtn hbtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></div>
 <svg class="deco" viewBox="0 0 218 239" aria-hidden="true"><path d="M10.0 31.0 L73.0 29.2 L89.1 35.8 L98.2 41.8 L107.4 46.0 L118.9 49.0 L139.6 44.8 L153.4 43.0 L167.2 34.0 L185.6 22.0 L207.6 14.2 L207.6 94.6 L200.7 98.2 L204.0 115.0 L197.1 139.0 L192.5 151.0 L176.4 169.0 L164.9 172.0 L151.1 181.0 L151.1 196.0 L137.3 217.0 L125.8 226.0 L112.0 229.0 L100.5 209.8 L79.9 217.0 L63.8 215.2 L43.1 205.0 L33.9 193.0 L24.7 187.0 L10.0 187.0Z" fill="rgba(255,255,255,.06)" stroke="#8cc0f0" stroke-width="5" stroke-linejoin="round"/></svg><div class="hl">
 <h1>See if you're overpaying for electricity or gas in Ohio.</h1>
 <p class="sub">Free for Ohio homes. 60 seconds, no signup.</p></div>
@@ -206,6 +214,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
   <p class="small" style="margin:0 0 8px">Our picks for your utility, lined up. Tap "+ Compare" on any offer below to add it here. We leave teaser prices out of our picks on purpose: their low price usually lasts only a month or a few bills before it changes, so it isn't a fair comparison. You can still add one yourself.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
 </section>
+<div class="acta"><p>Offers change often. We can email you when an offer beats your rate.</p><button type="button" class="abtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></div>
 
 <p class="catb" data-cb></p>
 <h2 id="beatH">Offers that beat your rate</h2>
@@ -233,7 +242,11 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 </details>
 </div></div>
 
-<section class="watch" aria-labelledby="wH">
+<section class="acta abot"><div><h2>Get free rate alerts</h2><p>We check prices every day and email you when an offer beats your rate, or before your contract ends. Free, unsubscribe anytime.</p></div><button type="button" class="abtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Set up my alerts</button></section>
+</div></main>
+<div id="adr" class="drawer" hidden><div class="dscrim" data-close></div>
+<section class="watch dpanel" role="dialog" aria-modal="true" aria-labelledby="wH" tabindex="-1">
+  <button type="button" class="dclose" data-close aria-label="Close">&times;</button>
   <div class="whead"><h2 id="wH">Get free rate alerts</h2><p class="small">Unsubscribe anytime. We never share your email with suppliers.</p></div>
   <form id="wform">
     <fieldset><legend>Watch my</legend>
@@ -250,8 +263,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
     <div class="wsend"><input id="email" type="email" required placeholder="you@example.com" aria-label="Email"><button type="submit">Start watching</button></div>
   </form>
   <p class="small" id="wmsg" aria-live="polite"></p>
-</section>
-</div></main>
+</section></div>
 <div id="pop" role="dialog" aria-live="polite" hidden></div>
 
 <footer><div class="wrap">
@@ -473,6 +485,10 @@ function watchSync(){
   $('wRate').textContent=r>0?`(your rate: $${r.toFixed(4)}/${u.unit})`:'(the standard price, until you enter your rate)';
 }
 ['wE','wG'].forEach(i=>$(i).addEventListener('change',()=>{WTOUCH=true}));
+let ALB=null;function openAlerts(b){ALB=b||document.activeElement;watchSync();$('adr').hidden=false;document.body.classList.add('noscroll');$('adr').querySelector('.dpanel').focus()}
+function closeAlerts(){if($('adr').hidden)return;$('adr').hidden=true;document.body.classList.remove('noscroll');ALB&&ALB.focus&&ALB.focus()}
+document.querySelectorAll('[data-alerts]').forEach(b=>b.addEventListener('click',()=>openAlerts(b)));document.querySelectorAll('#adr [data-close]').forEach(b=>b.addEventListener('click',closeAlerts));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adr').hidden&&$('pop').hidden)closeAlerts();if(e.key==='Tab'&&!$('adr').hidden){const f=[...$('adr').querySelectorAll('button,input,select,a[href]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a||document.activeElement===$('adr').querySelector('.dpanel')&&e.shiftKey){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
 $('wEnd').addEventListener('change',()=>{$('wEndBox').hidden=!$('wEnd').checked});
 $('wDrop').addEventListener('change',()=>{$('wTypeBox').hidden=!$('wDrop').checked});
 $('wform').addEventListener('submit',e=>{e.preventDefault();
