@@ -146,16 +146,16 @@ button.tag::after,.pq.t::after{content:" ⓘ";font-weight:400}
 .big.sm{font-size:20px}
 footer{border-top:6px solid var(--gray);padding:16px;font-size:13px;color:var(--mut);margin-top:24px}
 
-.wm{font:900 clamp(40px,5vw,56px)/1 Nunito,Archivo,sans-serif;letter-spacing:-.01em;color:#fff}.wm b{color:#8cc0f0}
+.wm{font:900 clamp(36px,4vw,48px)/1 Nunito,Archivo,sans-serif;letter-spacing:-.01em;color:#fff}.wm b{color:#8cc0f0}
 header h1{font-size:clamp(28px,3.8vw,42px);max-width:22ch;margin:0 auto}
 header .sub{font-size:18px;color:#dbe4ee;margin:12px auto 0}
-.hA{padding:28px max(24px,4vw) 30px}.hA .wrap{display:flex;align-items:center;gap:40px}.hA .hl{flex:1;text-align:center}.hA .wm{margin-bottom:22px;display:flex;flex-direction:column;align-items:center;gap:8px}.tgA{font:600 clamp(17px,1.8vw,21px) Inter,sans-serif;color:#cfe0f2}
-.mA{flex:none;width:clamp(150px,20vw,230px);height:auto}@media(max-width:600px){.mA{display:none}}
+.hA{padding:28px max(24px,4vw) 30px}.hA .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 40px}.hA .wm{grid-column:1/-1}.hA .hl{flex:1;text-align:center}.hA .wm{margin-bottom:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}.tgA{font:600 clamp(17px,1.8vw,21px) Inter,sans-serif;color:#cfe0f2}
+.mA{flex:none;width:clamp(150px,20vw,230px);height:auto}@media(max-width:600px){.mA{display:none}.hA .wrap{grid-template-columns:1fr;gap:20px}}
 </style>
 </head>
 <body>
-<header class="hA"><div class="wrap">
-<div class="hl"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span></div>
+<header class="hA"><div class="wrap"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span></div>
+<div class="hl">
 <h1>See if you're overpaying for electricity or gas in Ohio.</h1>
 <p class="sub">Free for Ohio homes. 60 seconds, no signup.</p></div>
 <img class="mA" src="mascot.png" alt="Ratebird, a blue cartoon bird with hands on hips, sitting on a power line"></div></header>
