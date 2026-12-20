@@ -129,27 +129,42 @@ details .scroll{margin-top:10px}
 .watch form button{background:var(--scar);color:#fff;border-color:var(--scar)}
 .watch p{margin:0;flex:1 1 300px}
 .small{font-size:13px;color:var(--mut)}
+.box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
+.boxes{align-items:start}
+.ohio{display:inline-block;margin:0 0 10px!important;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);font-weight:700;font-size:14px;color:#fff!important}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;position:relative;padding-left:32px;flex:1 1 220px;line-height:1.4}
+.steps li::before{content:counter(st);position:absolute;left:0;top:-1px;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--scar);color:#fff;font-weight:800;font-size:13px}
+.ib{display:inline-grid;place-items:center;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;font:700 13px Georgia,serif;font-style:italic;background:var(--panel);border:1.5px solid var(--gray);color:var(--ink);vertical-align:middle;cursor:pointer}
+.ib[aria-expanded=true]{background:var(--scar);border-color:var(--scar);color:#fff}
+.tip{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:10px;background:var(--bg);font-size:14px}
+.tip h4{margin:0 0 6px;font-size:15px}.tip ul{margin:6px 0 0;padding-left:18px}.tip li{margin:3px 0}
+.tip .x{float:right;min-height:30px;padding:2px 10px;font-size:13px}
+.rin{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.rin input{font-size:20px;font-weight:700;max-width:12em}.rin span{color:var(--mut);font-size:14px;white-space:nowrap}
+.big.sm{font-size:20px}
 footer{border-top:6px solid var(--gray);padding:16px;font-size:13px;color:var(--mut);margin-top:24px}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="hl">
-  <div class="brand"><img src="logo-128.png" alt=""><span>rate<b>bird</b></span></div>
+  <div class="brand"><span>rate<b>bird</b></span></div>
+  <p class="ohio">📍 Ohio homes only · residential electric &amp; natural gas</p>
   <h1>See if you're overpaying for electricity or gas in Ohio.</h1>
-  <p>60 seconds, no signup. Pick your utility, enter the rate from your bill, and see every offer that beats what you pay now. We're not a supplier and we don't take supplier commissions.</p>
+  <p>Free, 60 seconds, no signup. Covers all 10 Ohio utilities that let you shop for a supplier: AEP Ohio, Ohio Edison, Illuminating Co., Toledo Edison, Duke, AES, Columbia Gas, Enbridge and CenterPoint. We're not a supplier and we don't take supplier commissions.</p>
 </div><img class="mascot" src="mascot.png" alt="Ratebird, a blue cartoon bird with hands on hips, sitting on a power line with a lightning bolt at one end and a gas flame at the other"></div></header>
 
 <main><div class="wrap">
+<ol class="steps"><li><b>Pick</b> electric or gas and your utility.</li><li><b>Enter</b> the rate from your bill <span class="small">(tap ⓘ for where to find it)</span>.</li><li><b>See</b> which offers beat what you pay, then tap one to sign up.</li></ol>
 <div class="controls">
   <div class="seg" role="group" aria-label="Bill type"><button id="bElec" aria-pressed="true" type="button">Electric</button><button id="bGas" aria-pressed="false" type="button">Gas</button></div>
   <div class="u"><label for="util">Your utility</label><select id="util"></select></div>
-  <div><label for="rate" id="rateLab">Your current rate</label><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"></div>
-  <div><label for="use" id="useLab">Monthly usage</label><input id="use" inputmode="numeric"></div>
+  <div><label for="use"><span id="useLab">Monthly usage</span> <button type="button" class="ib" data-tip="use" aria-label="Where to find your usage">i</button></label><input id="use" inputmode="numeric"></div>
 </div>
+<div class="tip" id="tip" hidden></div>
 <p class="hint" id="hint"></p>
 
 <div class="boxes">
-  <div class="box me" id="bMe"><h3>Your rate now</h3><div class="big" id="meBig">?</div><div class="sub" id="meSub">Enter the supply rate from your bill to see if you're overpaying.</div></div>
+  <div class="box me" id="bMe"><h3><label for="rate" id="rateLab">Your rate now</label> <button type="button" class="ib" data-tip="rate" aria-label="Where to find your rate on your bill">i</button></h3><div class="rin"><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"><span id="rateUnit">per kWh</span></div><div class="big sm" id="meBig"></div><div class="sub" id="meSub">Type the supply rate from your bill. Never switched? Leave it blank.</div></div>
   <div class="box" id="bDef"><h3 id="defH">Utility standard price</h3><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
   <div class="box best" id="bBest"><h3>Best safe offer</h3><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
 </div>
@@ -231,13 +246,43 @@ function row(o,worse){
    <div class="o-act">${o.url?`<a class="go" href="${esc(o.url)}" target="_blank" rel="noopener">Sign up with ${esc(o.s)} →</a>`:''}<button type="button" class="addc" data-id="${o.id}" aria-pressed="${CMP.has(o.id)}">${CMP.has(o.id)?'✓ In compare':'+ Compare'}</button><span class="small">or call ${esc(o.ph)}</span></div>
   </div></details>`;
 }
+const TIPS={
+ 'AEP Ohio':'Shopped before? Your supplier has its own section on the AEP Ohio bill, with a generation price per kWh. Never shopped? The bill lists AEP\'s "Price to Compare."',
+ 'Ohio Edison (FirstEnergy)':'Shopped before? Look for your supplier\'s name or "Generation" in the charges section, with a price per kWh. The bill also prints your "Price to Compare."',
+ 'The Illuminating Company (FirstEnergy)':'Shopped before? Look for your supplier\'s name or "Generation" in the charges section, with a price per kWh. The bill also prints your "Price to Compare."',
+ 'Toledo Edison (FirstEnergy)':'Shopped before? Look for your supplier\'s name or "Generation" in the charges section, with a price per kWh. The bill also prints your "Price to Compare."',
+ 'Duke Energy Ohio':'Shopped before? Your supplier\'s charges appear in their own section with a rate per kWh. Never shopped? Look for Duke\'s "Price to Compare."',
+ 'AES Ohio':'Shopped before? Your supplier\'s section shows a generation rate per kWh. Never shopped? Look for AES Ohio\'s "Price to Compare."',
+ 'Columbia Gas of Ohio':'Shopped before? Your supplier (Choice) section shows a gas supply rate per Ccf. Never shopped? You pay Columbia\'s Standard Choice Offer, which changes monthly.',
+ 'Enbridge Gas Ohio (formerly Dominion)':'Enbridge bills gas in Mcf, not ccf. Type the price per Mcf (for example 5.49) and we convert it. Never shopped? You pay the Standard Choice Offer.',
+ 'Duke Energy Ohio (gas)':'Shopped before? Your supplier\'s section shows a gas price per Ccf. Never shopped? You pay Duke\'s standard gas cost rate.',
+ 'CenterPoint Energy Ohio':'Shopped before? Your supplier\'s section shows a gas price per Ccf. Never shopped? You pay CenterPoint\'s Standard Choice Offer.'};
+let TIP=null;
+function showTip(k){
+  const u=cur(),el=cat==='electric',unit=el?'kWh':'ccf',box=$('tip');
+  if(!k||TIP===k){TIP=null;box.hidden=true;document.querySelectorAll('.ib').forEach(b=>b.setAttribute('aria-expanded','false'));return}
+  TIP=k;document.querySelectorAll('.ib').forEach(b=>b.setAttribute('aria-expanded',b.dataset.tip===k));
+  const nm=esc(u.name.replace(/ \(.*\)/,''));
+  box.innerHTML=k==='rate'?`<button type="button" class="x">Close</button><h4>Where to find your rate on your ${nm} bill</h4>${esc(TIPS[u.name]||'')}<ul>
+   <li>Use the <b>supply</b> or <b>generation</b> price, not the total. Delivery charges stay the same whoever supplies you.</li>
+   <li>${el?'Cents work too: type 13.9 for 13.9¢ per kWh.':'Use the price per ccf (per Mcf works too; we convert it).'}</li>
+   <li>No rate printed? Divide the supply charge in dollars by the ${unit} used on the same bill.</li>
+   <li>Never picked a supplier? Leave it blank. You're on the standard price, and we compare against that.</li></ul>`
+  :`<button type="button" class="x">Close</button><h4>Where to find your usage</h4>Your bill shows the ${unit} you used this month, usually near the meter readings or in a usage chart.<ul>
+   <li>${el?'A typical Ohio home uses about 900 kWh a month.':'Gas use swings a lot: maybe 10–20 ccf in summer and 100+ in winter. For a yearly picture, use about 70.'}</li>
+   <li>For the most accurate yearly savings, use your 12-month total ÷ 12 if the bill shows it.</li></ul>`;
+  box.hidden=false;
+  // place the tip right under the control that opened it
+  if(k==='rate')$('bMe').append(box);else document.querySelector('.controls').after(box);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.ib');if(b){e.preventDefault();showTip(b.dataset.tip);return}if(e.target.closest('#tip .x'))showTip(null)});
 function render(){
   if(!D)return;const u=cur();if(!u)return;
   const unit=u.unit, use=parseFloat($('use').value)||useDef[cat], el=cat==='electric';
   const stdName=el?'Price to Compare':'Standard Choice Offer';
   $('use').placeholder=useDef[cat]+' '+unit;$('useLab').textContent='Monthly usage ('+unit+')';
-  $('rateLab').textContent='Your current supply rate ($ per '+unit+')';$('rate').placeholder=el?'e.g. 0.139 or 13.9¢':'e.g. 0.65';
-  $('hint').innerHTML=el?'Find your rate on your bill in the supplier or "generation" section, shown in cents or dollars per kWh. If you\'ve never picked a supplier, leave it blank: you\'re on the utility\'s standard price.':'Find your rate on your bill in the gas supply section, per ccf (per Mcf works too; we convert it). If you\'ve never picked a supplier, leave it blank: you\'re on the utility\'s standard price.';
+  $('rateUnit').textContent=el?'$ per kWh':'$ per ccf';$('rate').placeholder=el?'e.g. 0.139 or 13.9¢':'e.g. 0.65';
+  $('hint').textContent='';
   UNIT=unit;$('hRate').textContent='Rate';
   let rate=parseFloat(String($('rate').value).replace(/[^0-9.]/g,''));if(rate>2)rate/=el?100:10;
   const has=rate>0, base=has?rate*use:u.def*use, defC=u.def*use;DEFC=base;
@@ -251,10 +296,10 @@ function render(){
   // Your rate box
   const me=$('bMe');
   if(has){const d=(rate-u.def)/u.def*100;
-    $('meBig').textContent='$'+rate.toFixed(4)+'/'+unit;
+    $('meBig').textContent=Math.abs(d)<=3?'About standard':`${Math.round(Math.abs(d))}% ${d>0?'above':'below'} standard`;
     me.className='box me '+(d>3?'bad':'ok');
-    $('meSub').textContent=Math.abs(d)<=3?`About the same as the standard price.`:`${Math.round(Math.abs(d))}% ${d>0?'above':'below'} your utility's standard price.`;
-  }else{me.className='box me';$('meBig').textContent='?';$('meSub').textContent='Enter the supply rate from your bill above. Until you do, we compare offers to the standard price.';}
+    $('meSub').textContent=d>3?'Scroll down to see cheaper offers.':'Compared with your utility\'s standard price.';
+  }else{me.className='box me';$('meBig').textContent='';$('meSub').textContent='Type the supply rate from your bill. Never switched? Leave it blank and we compare to the standard price.';}
   // Best safe offer vs baseline
   const best=rows.filter(safe).sort((a,b)=>a.c-b.c)[0];
   if(best&&best.c<base){
@@ -293,8 +338,9 @@ function render(){
   $('worse').hidden=!worse.length;
   $('tb2').innerHTML=worse.map(o=>row(o,true)).join('');
 }
-function setCat(c){cat=c;CMP.clear();$('bElec').setAttribute('aria-pressed',c==='electric');$('bGas').setAttribute('aria-pressed',c==='gas');fill();$('use').value='';$('rate').value='';render()}
+function setCat(c){cat=c;if(TIP)showTip(null);CMP.clear();$('bElec').setAttribute('aria-pressed',c==='electric');$('bGas').setAttribute('aria-pressed',c==='gas');fill();$('use').value='';$('rate').value='';render()}
 $('bElec').onclick=()=>setCat('electric');$('bGas').onclick=()=>setCat('gas');
+$('util').addEventListener('input',()=>{if(TIP){const k=TIP;TIP=null;showTip(k)}});
 ['util','rate','use'].forEach(i=>$(i).addEventListener('input',()=>{LIM=10;if(i==='util')CMP.clear();render()}));
 if(matchMedia('(min-width:901px)').matches)$('fbox').open=true;
 FIDS.forEach(i=>$(i).addEventListener('input',()=>{LIM=10;render()}));
