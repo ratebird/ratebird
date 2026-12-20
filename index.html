@@ -143,6 +143,13 @@ button.tag::after,.pq.t::after{content:" ⓘ";font-weight:400}
 .gloss dl{margin:8px 0 0}.gloss dt{font-weight:700;margin-top:10px}.gloss dd{margin:2px 0 0}
 .zmsg{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:15px}
 .zmsg .zb{margin:6px 8px 0 0;min-height:38px}.zmsg .zb[aria-pressed=true]{background:var(--scar);border-color:var(--scar);color:#fff}
+.catb{display:inline-flex;align-items:center;gap:6px;margin:18px 0 6px;padding:4px 12px 4px 8px;border-radius:999px;font-weight:700;font-size:14px;background:var(--panel);border:1px solid var(--line)}
+.catb svg{width:20px;height:20px;flex:none}
+.olay{display:block}
+@media(min-width:901px){.olay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+ .fside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+ .fside .fbox{margin-top:0}.fside .filters{grid-template-columns:1fr}.fside .fq{grid-column:auto}
+ .fside .fbox>summary{pointer-events:none;list-style:none}.fside .fbox>summary::-webkit-details-marker{display:none}}
 .tip .x{float:right;min-height:30px;padding:2px 10px;font-size:13px}
 .rin{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.rin input{font-size:20px;font-weight:700;max-width:12em}.rin span{color:var(--mut);font-size:14px;white-space:nowrap}
 .big.sm{font-size:20px}
@@ -189,12 +196,15 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 </dl></details>
 
 <section class="cmp" aria-labelledby="cmpH">
+  <p class="catb" data-cb></p>
   <h2 id="cmpH">Compare side by side</h2>
   <p class="small" style="margin:0 0 8px">Our picks for your utility, lined up. Tap "+ Compare" on any offer below to add it here. We leave teaser prices out of our picks on purpose: their low price usually lasts only a month or a few bills before it changes, so it isn't a fair comparison. You can still add one yourself.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
 </section>
 
+<p class="catb" data-cb></p>
 <h2 id="beatH">Offers that beat your rate</h2>
+<div class="olay"><aside class="fside">
 <details class="fbox" id="fbox"><summary id="fsum">Filter and sort</summary>
 <div class="filters" role="group" aria-label="Filter offers">
   <div class="fq"><label for="fq">Supplier name</label><input id="fq" type="search" placeholder="Search suppliers"></div>
@@ -207,6 +217,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
   <div><button type="button" id="fReset">Reset</button></div>
 </div>
 </details>
+</aside><div class="ocol">
 <p class="count" id="count"></p>
 <div class="ohead" aria-hidden="true"><span>Supplier</span><span id="hRate">Rate</span><span id="hSv">vs your rate</span><span></span></div>
 <div class="olist" id="tb"></div>
@@ -215,6 +226,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 <details id="worse"><summary id="worseSum"></summary>
   <div class="olist" id="tb2"></div>
 </details>
+</div></div>
 
 <div class="watch"><p><b>Want us to watch your rate?</b> We'll email you before your contract ends, when your utility's standard price changes, or when a cheaper safe offer shows up.</p>
   <form id="wform"><input id="email" type="email" required placeholder="you@example.com" aria-label="Email"><button type="submit">Watch my rate</button></form>
@@ -382,6 +394,8 @@ function render(){
   const list=rows.filter(pass);
   const beat=list.filter(o=>o.d<0),worse=list.filter(o=>o.d>=0).sort((a,b)=>a.c-b.c);
   const cmp={sv:(a,b)=>b.sv-a.sv,p:(a,b)=>a.p-b.p,termD:(a,b)=>(b.term||0)-(a.term||0)||b.sv-a.sv,term:(a,b)=>(a.term||0)-(b.term||0)||b.sv-a.sv,etf:(a,b)=>(a.etf||0)-(b.etf||0)||b.sv-a.sv,s:(a,b)=>a.s.localeCompare(b.s)}[so];beat.sort(cmp);
+  const ICO=el?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#FFC531" stroke="#1e2833" stroke-width="1.6" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.8 3.6 6.2 6 6.2 12.3a6.2 6.2 0 0 1-12.4 0c0-3.1 1.6-5.2 3.2-6.6.2 1.9 1 3.1 2.2 3.6-.4-3.4.3-6.4.8-9.3z" fill="#2B76BD" stroke="#1e2833" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 13c1.6 1.4 2.6 2.6 2.6 4.3a2.6 2.6 0 0 1-5.2 0c0-1.5.9-2.8 2.6-4.3z" fill="#bfe0ff"/></svg>';
+  document.querySelectorAll('[data-cb]').forEach(b=>b.innerHTML=`${ICO}${el?'Electric':'Natural gas'} · ${esc(u.name.replace(/ \(.*\)/,''))}`);
   $('beatH').textContent=beat.length?`${beat.length} offer${beat.length>1?'s':''} beat ${vs}`:`No offers beat ${vs}`;
   $('hSv').textContent='Savings';
   $('tb').innerHTML=beat.length?beat.slice(0,LIM).map(o=>row(o,false)).join(''):`<div class="empty">Nothing matching these filters beats ${vs} right now. Try loosening a filter.</div>`;
@@ -417,7 +431,7 @@ function setCat(c){cat=c;if(TIP)showTip(null);CMP.clear();$('bElec').setAttribut
 $('bElec').onclick=()=>setCat('electric');$('bGas').onclick=()=>setCat('gas');
 $('util').addEventListener('input',()=>{if(TIP){const k=TIP;TIP=null;showTip(k)}});
 ['util','rate','use'].forEach(i=>$(i).addEventListener('input',()=>{LIM=10;if(i==='util')CMP.clear();render()}));
-if(matchMedia('(min-width:901px)').matches)$('fbox').open=true;
+const MQ=matchMedia('(min-width:901px)');const fOpen=()=>{if(MQ.matches)$('fbox').open=true};fOpen();MQ.addEventListener('change',fOpen);
 FIDS.forEach(i=>$(i).addEventListener('input',()=>{LIM=10;render()}));
 document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;const id=+b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.offer[open] .addc')].map(x=>x.dataset.id);render();op.forEach(i=>{const d=document.querySelector(`.addc[data-id="${i}"]`);if(d)d.closest('details').open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});$('more').onclick=()=>{LIM+=10;render()};$('fReset').onclick=()=>{FIDS.forEach(i=>$(i).selectedIndex!==undefined&&$(i).tagName==='SELECT'?$(i).selectedIndex=0:$(i).value='');render()};
 $('wform').addEventListener('submit',e=>{e.preventDefault();$('wmsg').textContent='Thanks! Signups open at launch. This test version doesn\'t store emails.'});
