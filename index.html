@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratebird</title>
+<link rel="icon" type="image/png" href="favicon-64.png">
+<meta name="claude:search" content="Ratebird: a free Ohio electricity and natural gas offer checker in blue and slate with red alerts, branded with a feisty cartoon bluebird mascot sitting on a power line. Pick your utility and see what you pay now, the default price, and the best safe fixed offer in yearly dollars, then a sortable table of offers that beat the default with plain-language contract tags and sign-up links.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--scar:#2B76BD;--gray:#666666;--slate:#2C3A47;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1a1a1a,#f2f2f2);--mut:light-dark(#5e5e5e,#b3b3b3);--panel:light-dark(#f3f3f3,#1f1f1f);--line:light-dark(#dcdcdc,#383838);--good:light-dark(#137a3a,#5fd38b);--goodbg:light-dark(#eaf7ef,#13261a);--bad:light-dark(#c62834,#ff8a90);--warn:light-dark(#8a5a00,#f2c14e);--warnbg:light-dark(#fff4dc,#2d2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+header{background:var(--slate);color:#fff;padding:24px max(24px,4vw) 28px;border-bottom:6px solid var(--scar)}
+header .wrap{display:flex;align-items:center;gap:32px}
+header .hl{flex:1 1 auto}
+header .mascot{flex:none;width:clamp(120px,20vw,220px);height:auto;display:block;margin:0 8px}
+@media(max-width:560px){header .mascot{display:none}}
+.brand img{width:40px;height:40px;border-radius:10px;display:block}
+.brand b{color:#8cc0f0}
+.wrap{max-width:1180px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font:800 17px Archivo,sans-serif;margin-bottom:12px}
+header h1{font-size:clamp(26px,4.5vw,42px)}
+header p{margin:8px 0 0;color:#dbe4ee;max-width:68ch}
+main{padding:16px}
+.controls label{min-height:2.6em;display:flex;align-items:flex-end}
+.controls{display:grid;grid-template-columns:auto minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+@media(max-width:820px){.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls .seg,.controls .u{grid-column:1/-1}}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+.seg{display:flex;gap:6px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--scar);color:#fff;border-color:var(--scar)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,th:focus-visible,summary:focus-visible{outline:3px solid var(--gray);outline-offset:2px}
+select,input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 6px}
+@media(max-width:820px){.boxes{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-top:5px solid var(--gray);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.box h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.box .big{font:800 28px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.box .sub{font-size:13px;color:var(--mut)}
+.box.best{border-top-color:var(--good);background:var(--goodbg)}
+.box.best .big{color:var(--good)}
+.box.me.bad{border-top-color:var(--bad)}.box.me.bad .big{color:var(--bad)}
+.box.me.ok{border-top-color:var(--good)}
+.box .go{margin-top:8px}
+.hint{font-size:13px;color:var(--mut);margin:8px 2px 0}
+.explain{font-size:13px;color:var(--mut);margin:6px 2px 18px;max-width:100ch}
+h2{font-size:22px;margin:4px 0 8px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:12px;padding:12px;margin:6px 0 8px}
+@media(max-width:900px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .fq{grid-column:1/-1}}
+#fReset{width:100%}
+.fbox{margin:6px 0 8px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:12px;background:var(--panel);padding:0}
+.fbox>summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px}
+.fbox .filters{border:0;border-radius:0;margin:0;padding:0 12px 12px;background:none}
+.count{font-size:13px;color:var(--mut);margin:0 2px 8px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--panel);text-align:left;font-weight:700;padding:10px 8px;border-bottom:2px solid var(--gray);white-space:nowrap;cursor:pointer;user-select:none}
+th.ns{cursor:default}
+th[aria-sort=ascending]::after{content:" ▲";font-size:11px}th[aria-sort=descending]::after{content:" ▼";font-size:11px}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even){background:light-dark(#fafafa,#191919)}
+.sv{color:var(--good);font-weight:700}.up{color:var(--bad);font-weight:600}
+.sup{font-weight:600}
+.ping{transform-origin:98px 22px;animation:ping 2.4s ease-out infinite}@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}@media(prefers-reduced-motion:reduce){.ping{animation:none;opacity:0}}
+.o-name .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note{display:block;font-size:12px;color:var(--mut);max-width:42ch;font-weight:400}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin:0 4px 4px 0;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.tag.w{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.tag.g{background:var(--goodbg);color:var(--good);border-color:transparent}
+.go{display:inline-block;padding:7px 12px;border-radius:8px;background:var(--scar);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.ohead,.srow{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 8.5em 1.5em;gap:10px;align-items:center}
+.ohead{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding:0 12px 6px;border-bottom:2px solid var(--gray)}
+.ohead span:nth-child(n+2){text-align:right}
+.olist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.offer{border:1px solid var(--line);border-left:4px solid var(--good);border-radius:10px;background:var(--bg);margin:0;padding:0}
+.offer.worse{border-left-color:var(--line)}
+.offer>summary{display:block;list-style:none;cursor:pointer;padding:10px 12px;min-height:52px;font-weight:400}
+.offer>summary::-webkit-details-marker{display:none}
+.offer>summary:hover{background:var(--panel);border-radius:10px}
+.offer[open]{border-color:var(--gray);box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.s-name{font-weight:700;line-height:1.25}
+.s-name{overflow-wrap:break-word}
+.s-name small{display:block;font-weight:500;font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px}
+.s-rate,.s-sv{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.25;white-space:nowrap}
+.s-rate small,.s-sv small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.chev{justify-self:end;width:10px;height:10px;border-right:2.5px solid var(--gray);border-bottom:2.5px solid var(--gray);transform:rotate(45deg);transition:transform .15s;margin-top:-4px}
+.offer[open] .chev{transform:rotate(-135deg);margin-top:4px}
+.o-body{padding:2px 12px 12px;border-top:1px solid var(--line)}
+.o-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+@media(max-width:600px){.o-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ohead{display:none}.srow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 14px;gap:4px 10px}.s-name{grid-column:1/-1}.s-rate,.s-sv{text-align:left}.chev{grid-row:2;grid-column:3}}
+.o-f .k{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.o-f .v{font-weight:700;font-variant-numeric:tabular-nums}
+.o-f .v.w{color:var(--warn)}
+.o-note{font-size:13px;color:var(--mut);margin:0 0 10px}
+.o-act{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.o-act .go{padding:10px 16px}
+.swipe{display:none}@media(max-width:700px){.swipe{display:inline}}
+.cmp{margin:6px 0 22px}
+.cscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.ctab{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.ctab th,.ctab td{line-height:1.3;padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:150px}
+.ctab tr:last-child td,.ctab tr:last-child th{border-bottom:0}
+.ctab th[scope=row]{position:sticky;left:0;background:var(--panel);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);min-width:96px;width:96px;z-index:1}
+.ctab thead td{background:var(--panel)}
+.pick{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:var(--gray);border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.pick.top{background:var(--scar)}
+.ctab .cn{font-weight:700;display:block;line-height:1.25}
+.ctab .bigv{font:800 18px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.ctab .w{color:var(--warn);font-weight:700}
+.ctab .go{padding:8px 12px}
+.xbtn{min-height:32px;padding:2px 10px;font-size:12px;margin-top:6px}
+.addc{min-height:40px}
+.addc[aria-pressed=true]{background:var(--gray);border-color:var(--gray);color:#fff}
+.morebtn{display:block;width:100%;margin-top:8px;border:1px dashed var(--gray);background:var(--panel)}
+details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details .scroll{margin-top:10px}
+.empty{padding:14px;color:var(--mut)}
+.watch{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:20px;border:2px solid var(--scar);border-radius:14px;padding:14px}
+.watch form{display:flex;gap:8px;flex:1 1 320px}
+.watch form button{background:var(--scar);color:#fff;border-color:var(--scar)}
+.watch p{margin:0;flex:1 1 300px}
+.small{font-size:13px;color:var(--mut)}
+footer{border-top:6px solid var(--gray);padding:16px;font-size:13px;color:var(--mut);margin-top:24px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="hl">
+  <div class="brand"><img src="logo-128.png" alt="">rate<b>bird</b><svg hidden width="38" height="38" viewBox="0 0 120 120" aria-hidden="true"><rect x="2" y="2" width="116" height="116" rx="28" fill="#1d5fc4" stroke="#fff" stroke-width="4"/><g transform="translate(6 10)"><path d="M34 60 L8 86 L19 90 L44 68 Z" fill="#cfdcf2"/><ellipse cx="56" cy="58" rx="29" ry="19" transform="rotate(-18 56 58)" fill="#ffffff"/><ellipse cx="64" cy="65" rx="19" ry="10" transform="rotate(-18 64 65)" fill="#1d5fc4"/><path d="M36 52 Q58 42 72 56 Q54 68 34 62 Z" fill="#cfdcf2"/><path d="M44 56 L48 61 M52 54 L56 60 M60 54 L63 60" stroke="#1d5fc4" stroke-width="2.4" stroke-linecap="round"/><path d="M72 27 L64 6 L86 24 Z" fill="#ffffff"/><circle cx="82" cy="36" r="15" fill="#ffffff"/><circle cx="87" cy="41" r="9" fill="#1d5fc4"/><path d="M75 47 Q86 56 97 44" stroke="#111" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M95 33 L110 37 L95 42 Z" fill="#111"/><circle cx="88" cy="34" r="2.6" fill="#111"/></g><circle class="ping" cx="98" cy="22" r="8" fill="none" stroke="#fff" stroke-width="3"/><circle cx="98" cy="22" r="8" fill="#bb0000" stroke="#fff" stroke-width="2.5"/></svg></div>
+  <h1>See if you're overpaying for electricity or gas in Ohio.</h1>
+  <p>60 seconds, no signup. Pick your utility, enter the rate from your bill, and see every offer that beats what you pay now. We're not a supplier and we don't take supplier commissions.</p>
+</div><img class="mascot" src="mascot.png" alt="Ratebird, a blue cartoon bird with hands on hips, sitting on a power line with a lightning bolt at one end and a gas flame at the other"></div></header>
+
+<main><div class="wrap">
+<div class="controls">
+  <div class="seg" role="group" aria-label="Bill type"><button id="bElec" aria-pressed="true" type="button">Electric</button><button id="bGas" aria-pressed="false" type="button">Gas</button></div>
+  <div class="u"><label for="util">Your utility</label><select id="util"></select></div>
+  <div><label for="rate" id="rateLab">Your current rate</label><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"></div>
+  <div><label for="use" id="useLab">Monthly usage</label><input id="use" inputmode="numeric"></div>
+</div>
+<p class="hint" id="hint"></p>
+
+<div class="boxes">
+  <div class="box me" id="bMe"><h3>Your rate now</h3><div class="big" id="meBig">?</div><div class="sub" id="meSub">Enter the supply rate from your bill to see if you're overpaying.</div></div>
+  <div class="box" id="bDef"><h3 id="defH">Utility standard price</h3><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
+  <div class="box best" id="bBest"><h3>Best safe offer</h3><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
+</div>
+<p class="explain">Percentages compare price per unit and hold at any usage. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. A "safe" offer is a fixed price for 6 months or more, with no teaser price and no monthly fee.</p>
+
+<section class="cmp" aria-labelledby="cmpH">
+  <h2 id="cmpH">Compare side by side</h2>
+  <p class="small" style="margin:0 0 8px">Our picks for your utility, lined up. Tap "+ Compare" on any offer below to add it here.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
+  <div class="cscroll"><table class="ctab" id="ctab"></table></div>
+</section>
+
+<h2 id="beatH">Offers that beat your rate</h2>
+<details class="fbox" id="fbox"><summary id="fsum">Filter and sort</summary>
+<div class="filters" role="group" aria-label="Filter offers">
+  <div class="fq"><label for="fq">Supplier name</label><input id="fq" type="search" placeholder="Search suppliers"></div>
+  <div><label for="fType">Price type</label><select id="fType"><option value="">Any</option><option value="fixed">Fixed</option><option value="variable">Variable</option></select></div>
+  <div><label for="fTerm">Contract length</label><select id="fTerm"><option value="">Any</option><option value="mtm">Month to month</option><option value="6">6+ months</option><option value="12">12+ months</option><option value="24">24+ months</option><option value="max12">12 months or less</option></select></div>
+  <div><label for="fEtf">Cancellation fee</label><select id="fEtf"><option value="">Any</option><option value="0">None</option><option value="50">$50 or less</option><option value="100">$100 or less</option></select></div>
+  <div><label for="fFee">Monthly fee</label><select id="fFee"><option value="0">None</option><option value="">Any</option></select></div>
+  <div><label for="fIntro">Teaser prices</label><select id="fIntro"><option value="hide">Hide</option><option value="">Show</option></select></div>
+  <div><label for="fSort">Sort by</label><select id="fSort"><option value="sv">Biggest savings</option><option value="p">Lowest rate</option><option value="termD">Longest term</option><option value="term">Shortest term</option><option value="etf">Lowest cancel fee</option><option value="s">Supplier A to Z</option></select></div>
+  <div><button type="button" id="fReset">Reset</button></div>
+</div>
+</details>
+<p class="count" id="count"></p>
+<div class="ohead" aria-hidden="true"><span>Supplier</span><span id="hRate">Rate</span><span id="hSv">vs your rate</span><span></span></div>
+<div class="olist" id="tb"></div>
+<button type="button" id="more" class="morebtn" hidden></button>
+
+<details id="worse"><summary id="worseSum"></summary>
+  <div class="olist" id="tb2"></div>
+</details>
+
+<div class="watch"><p><b>Want us to watch your rate?</b> We'll email you before your contract ends, when your utility's standard price changes, or when a cheaper safe offer shows up.</p>
+  <form id="wform"><input id="email" type="email" required placeholder="you@example.com" aria-label="Email"><button type="submit">Watch my rate</button></form>
+  <span class="small" id="wmsg"></span></div>
+</div></main>
+
+<footer><div class="wrap">Offers and default prices from PUCO's Apples to Apples chart. <span id="upd"></span> "You'd pay" = price × usage + any monthly fee. Savings are estimates, not guarantees; your actual bill depends on your usage. Always confirm price and terms on the supplier's page before signing up. Ratebird is independent. It is not affiliated with PUCO, any utility or supplier, or The Ohio State University, and it doesn't take supplier commissions. Test version.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m2=n=>'$'+n.toFixed(2);
+const m0=n=>'$'+Math.round(n).toLocaleString();
+let DEFC=1;const pc=d=>Math.round(Math.abs(d)/DEFC*100)+'%';
+let D=null,cat='electric',UNIT='kWh',LIM=10;const CMP=new Set();
+const FIDS=['fq','fType','fTerm','fEtf','fFee','fIntro','fSort'];const fv=i=>$(i).value;
+const useDef={electric:900,gas:70};
+const utils=()=>D.utilities.filter(u=>u.cat===cat);
+const cur=()=>utils()[+$('util').value||0];
+const fixed=o=>/fixed/i.test(o.t);
+const safe=o=>fixed(o)&&o.term>=6&&!o.intro&&!o.fee;
+function fill(){$('util').innerHTML=utils().map((u,i)=>`<option value="${i}">${esc(u.name)} (${esc(u.area)})</option>`).join('')}
+function tags(o){
+  const t=[];
+  if(o.intro)t.push(`<span class="tag w">Teaser price</span>`);
+  if(fixed(o)&&o.term>0&&o.term<6)t.push(`<span class="tag w">Short, then may change</span>`);
+  return t.join('');
+}
+function signup(o){return `${o.url?`<a class="go" href="${esc(o.url)}" target="_blank" rel="noopener">Switch →</a>`:''}<span class="note ph">${esc(o.ph)}</span>`}
+function row(o,worse){
+  const yr=Math.abs(o.d)*12, tl=fixed(o)?'Fixed':'Variable', term=o.term>1?o.term+' mo':'Monthly';
+  return `<details class="offer${worse?' worse':''}"><summary><div class="srow">
+  <span class="s-name">${esc(o.s)}<small>${tl} · ${term}${o.etf?' · $'+o.etf+' to cancel':''}${o.fee?' · $'+o.fee+'/mo fee':''}</small></span>
+  <span class="s-rate">$${o.p.toFixed(4)}<small>per ${UNIT}</small></span>
+  <span class="s-sv ${worse?'up':'sv'}">${pc(o.d)} ${worse?'more':'less'}<small>${worse?'+':''}${m0(yr)}/yr</small></span>
+  <span class="chev" aria-hidden="true"></span></div></summary>
+  <div class="o-body">
+   <div class="o-grid">
+    <div class="o-f"><span class="k">Price type</span><span class="v">${tl}</span></div>
+    <div class="o-f"><span class="k">Term</span><span class="v">${o.term>1?o.term+' months':'Month to month'}</span></div>
+    <div class="o-f"><span class="k">Cancel fee</span><span class="v${o.etf?' w':''}">${o.etf?'$'+o.etf:'None'}</span></div>
+    <div class="o-f"><span class="k">Monthly fee</span><span class="v${o.fee?' w':''}">${o.fee?'$'+o.fee:'None'}</span></div>
+   </div>
+   <div style="margin-bottom:8px">${tags(o)}</div>
+   <p class="o-note">Estimated ${m2(o.c)}/mo for supply at your usage.${o.note?' '+esc(o.note):''}</p>
+   <div class="o-act">${o.url?`<a class="go" href="${esc(o.url)}" target="_blank" rel="noopener">Sign up with ${esc(o.s)} →</a>`:''}<button type="button" class="addc" data-id="${o.id}" aria-pressed="${CMP.has(o.id)}">${CMP.has(o.id)?'✓ In compare':'+ Compare'}</button><span class="small">or call ${esc(o.ph)}</span></div>
+  </div></details>`;
+}
+function render(){
+  if(!D)return;const u=cur();if(!u)return;
+  const unit=u.unit, use=parseFloat($('use').value)||useDef[cat], el=cat==='electric';
+  const stdName=el?'Price to Compare':'Standard Choice Offer';
+  $('use').placeholder=useDef[cat]+' '+unit;$('useLab').textContent='Monthly usage ('+unit+')';
+  $('rateLab').textContent='Your current supply rate ($ per '+unit+')';$('rate').placeholder=el?'e.g. 0.139 or 13.9¢':'e.g. 0.65';
+  $('hint').innerHTML=el?'Find your rate on your bill in the supplier or "generation" section, shown in cents or dollars per kWh. If you\'ve never picked a supplier, leave it blank: you\'re on the utility\'s standard price.':'Find your rate on your bill in the gas supply section, per ccf (per Mcf works too; we convert it). If you\'ve never picked a supplier, leave it blank: you\'re on the utility\'s standard price.';
+  UNIT=unit;$('hRate').textContent='Rate';
+  let rate=parseFloat(String($('rate').value).replace(/[^0-9.]/g,''));if(rate>2)rate/=el?100:10;
+  const has=rate>0, base=has?rate*use:u.def*use, defC=u.def*use;DEFC=base;
+  const vs=has?'your rate':'the standard price';
+  const typ=!($('use').value)?' (a typical Ohio home)':'';
+  const rows=u.offers.map((o,i)=>({...o,id:i,c:o.p*use+(o.fee||0)})).map(o=>({...o,d:o.c-base,sv:(base-o.c)*12}));
+  // Standard price box
+  $('defH').textContent='Utility standard price';
+  $('defBig').textContent='$'+u.def.toFixed(4)+'/'+unit;
+  $('defSub').innerHTML=`What ${esc(u.name.replace(/ \(.*\)/,''))} charges if you've never picked a supplier. Your bill calls it the <b>${stdName}</b>. No contract; it resets every few months.`;
+  // Your rate box
+  const me=$('bMe');
+  if(has){const d=(rate-u.def)/u.def*100;
+    $('meBig').textContent='$'+rate.toFixed(4)+'/'+unit;
+    me.className='box me '+(d>3?'bad':'ok');
+    $('meSub').textContent=Math.abs(d)<=3?`About the same as the standard price.`:`${Math.round(Math.abs(d))}% ${d>0?'above':'below'} your utility's standard price.`;
+  }else{me.className='box me';$('meBig').textContent='?';$('meSub').textContent='Enter the supply rate from your bill above. Until you do, we compare offers to the standard price.';}
+  // Best safe offer vs baseline
+  const best=rows.filter(safe).sort((a,b)=>a.c-b.c)[0];
+  if(best&&best.c<base){
+    $('bestBig').textContent=pc(base-best.c)+' cheaper';
+    $('bestSub').textContent=`than ${vs}. ${best.s}, fixed for ${best.term} months${best.etf?', $'+best.etf+' to cancel':', no cancel fee'}. About ${m0((base-best.c)*12)}/yr less at ${use} ${unit}/mo${typ}.`;
+    $('bestGo').innerHTML=best.url?`<a class="go" href="${esc(best.url)}" target="_blank" rel="noopener">Switch →</a>`:'';
+  }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No safe fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
+  // Compare
+  const lo=f=>rows.filter(f).sort((a,b)=>a.c-b.c)[0];
+  const picks=[['Lowest rate',lo(o=>true),1],['Lowest, no fees',lo(o=>!o.etf&&!o.fee&&!o.intro)],['Lowest fixed 12+ mo',lo(o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee)],['No contract',lo(o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee)]].filter(x=>x[1]);
+  const seen=new Set(),cols=[];
+  for(const [lab,o,top] of picks){const ex=cols.find(c=>c.o.id===o.id);if(ex){ex.labs.push(lab);continue}cols.push({o,labs:[lab],top});seen.add(o.id)}
+  for(const id of CMP){if(!seen.has(id)&&rows[id])cols.push({o:rows[id],labs:['Your pick'],mine:true})}
+  const cell=f=>cols.map(f).join('');
+  $('ctab').innerHTML=`<thead><tr><th scope="row">Offer</th>${cell(c=>`<td>${c.labs.map(l=>`<span class="pick${c.top?' top':''}">${esc(l)}</span> `).join('')}<span class="cn">${esc(c.o.s)}</span>${c.mine?`<button type="button" class="xbtn" data-id="${c.o.id}">Remove</button>`:''}</td>`)}</tr></thead><tbody>
+  <tr><th scope="row">Rate</th>${cell(c=>`<td><span class="bigv">$${c.o.p.toFixed(4)}</span><br><span class="small">per ${unit}</span></td>`)}</tr>
+  <tr><th scope="row">vs ${has?'you':'standard'}</th>${cell(c=>`<td class="${c.o.d<0?'sv':'up'}">${pc(c.o.d)} ${c.o.d<0?'less':'more'}<br><span class="small">${c.o.d<0?'':'+'}${m0(Math.abs(c.o.d)*12)}/yr</span></td>`)}</tr>
+  <tr><th scope="row">Type</th>${cell(c=>`<td>${fixed(c.o)?'Fixed':'<span class="w">Variable</span>'}${c.o.intro?' <span class="w">(teaser)</span>':''}</td>`)}</tr>
+  <tr><th scope="row">Term</th>${cell(c=>`<td>${c.o.term>1?c.o.term+' months':'Month to month'}</td>`)}</tr>
+  <tr><th scope="row">Cancel fee</th>${cell(c=>`<td>${c.o.etf?`<span class="w">$${c.o.etf}</span>`:'None'}</td>`)}</tr>
+  <tr><th scope="row">Monthly fee</th>${cell(c=>`<td>${c.o.fee?`<span class="w">$${c.o.fee}</span>`:'None'}</td>`)}</tr>
+  <tr><th scope="row">Sign up</th>${cell(c=>`<td>${c.o.url?`<a class="go" href="${esc(c.o.url)}" target="_blank" rel="noopener">Sign up →</a>`:''}<br><span class="small">${esc(c.o.ph)}</span></td>`)}</tr></tbody>`;
+  // Tables
+  const q=fv('fq').trim().toLowerCase(),ty=fv('fType'),tm=fv('fTerm'),ef=fv('fEtf'),ff=fv('fFee'),fi=fv('fIntro'),so=fv('fSort');
+  const pass=o=>(!q||o.s.toLowerCase().includes(q))&&(!ty||(ty==='fixed'?fixed(o):!fixed(o)))&&(!tm||(tm==='mtm'?(o.term||0)<=1:tm==='max12'?(o.term||0)<=12:o.term>=+tm))&&(ef===''||(o.etf||0)<=+ef)&&(ff===''||!o.fee)&&(!fi||!o.intro);
+  const list=rows.filter(pass);
+  const beat=list.filter(o=>o.d<0),worse=list.filter(o=>o.d>=0).sort((a,b)=>a.c-b.c);
+  const cmp={sv:(a,b)=>b.sv-a.sv,p:(a,b)=>a.p-b.p,termD:(a,b)=>(b.term||0)-(a.term||0)||b.sv-a.sv,term:(a,b)=>(a.term||0)-(b.term||0)||b.sv-a.sv,etf:(a,b)=>(a.etf||0)-(b.etf||0)||b.sv-a.sv,s:(a,b)=>a.s.localeCompare(b.s)}[so];beat.sort(cmp);
+  $('beatH').textContent=beat.length?`${beat.length} offer${beat.length>1?'s':''} beat ${vs}`:`No offers beat ${vs}`;
+  $('hSv').textContent='Savings';
+  $('tb').innerHTML=beat.length?beat.slice(0,LIM).map(o=>row(o,false)).join(''):`<div class="empty">Nothing matching these filters beats ${vs} right now. Try loosening a filter.</div>`;
+  const mb=$('more'),left=beat.length-LIM;mb.hidden=left<=0;mb.textContent=`Show ${Math.min(10,left)} more (${left} left)`;
+  const act=['fq','fType','fTerm','fEtf'].filter(i=>fv(i)).length+(fv('fFee')?0:1)*0+(fv('fFee')===''?1:0)+(fv('fIntro')?0:1);$('fsum').textContent='Filter and sort'+(act?` (${act} changed)`:'')+' · '+$('fSort').selectedOptions[0].text;
+  $('count').textContent=`${list.length} of ${rows.length} offers match your filters`;
+  $('worseSum').textContent=`${worse.length} offer${worse.length===1?'':'s'} cost more than ${vs} (show)`;
+  $('worse').hidden=!worse.length;
+  $('tb2').innerHTML=worse.map(o=>row(o,true)).join('');
+}
+function setCat(c){cat=c;CMP.clear();$('bElec').setAttribute('aria-pressed',c==='electric');$('bGas').setAttribute('aria-pressed',c==='gas');fill();$('use').value='';$('rate').value='';render()}
+$('bElec').onclick=()=>setCat('electric');$('bGas').onclick=()=>setCat('gas');
+['util','rate','use'].forEach(i=>$(i).addEventListener('input',()=>{LIM=10;if(i==='util')CMP.clear();render()}));
+if(matchMedia('(min-width:901px)').matches)$('fbox').open=true;
+FIDS.forEach(i=>$(i).addEventListener('input',()=>{LIM=10;render()}));
+document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;const id=+b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.offer[open] .addc')].map(x=>x.dataset.id);render();op.forEach(i=>{const d=document.querySelector(`.addc[data-id="${i}"]`);if(d)d.closest('details').open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});$('more').onclick=()=>{LIM+=10;render()};$('fReset').onclick=()=>{FIDS.forEach(i=>$(i).selectedIndex!==undefined&&$(i).tagName==='SELECT'?$(i).selectedIndex=0:$(i).value='');render()};
+$('wform').addEventListener('submit',e=>{e.preventDefault();$('wmsg').textContent='Thanks! Signups open at launch. This test version doesn\'t store emails.'});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('upd').textContent='Last updated '+d.updated+'.';fill();render()}).catch(()=>{$('hint').textContent='Could not load today\'s offers. Please try again shortly.'});
+addEventListener('claude:export',e=>{const u=D&&cur();if(!u)return;e.detail.setRows('table',u.offers.map(o=>({Supplier:o.s,Price:o.p,Type:o.t,Term:o.term,'Cancel fee':o.etf,'Monthly fee':o.fee,'Sign up':o.url})))});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
