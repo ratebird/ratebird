@@ -186,7 +186,7 @@ footer{border-top:6px solid var(--gray);padding:16px;font-size:13px;color:var(--
 
 <section class="cmp" aria-labelledby="cmpH">
   <h2 id="cmpH">Compare side by side</h2>
-  <p class="small" style="margin:0 0 8px">Our picks for your utility, lined up. Tap "+ Compare" on any offer below to add it here.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
+  <p class="small" style="margin:0 0 8px">Our picks for your utility, lined up. Tap "+ Compare" on any offer below to add it here. We leave teaser prices out of our picks on purpose: their low price usually lasts only a month or a few bills before it changes, so it isn't a fair comparison. You can still add one yourself.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
 </section>
 
@@ -356,7 +356,7 @@ function render(){
   const lo=f=>rows.filter(f).sort((a,b)=>a.c-b.c)[0];
   // Same offer winning several picks shares one column; empty slots are filled with runners-up from other suppliers so there are always up to 4.
   const seen=new Set(),cols=[];
-  const PK=[['Lowest rate',o=>true,1],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];
+  const PK=[['Lowest rate',o=>!o.intro,1],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];
   for(const [lab,f,top] of PK){const o=lo(f);if(!o)continue;const ex=cols.find(c=>c.o.id===o.id);if(ex){ex.labs.push(lab);continue}cols.push({o,labs:[lab],top});seen.add(o.id)}
   const used=new Set(cols.map(c=>c.o.s));
   for(const [lab,f] of [['Next best safe offer',safe],['Next lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro]]){while(cols.length<4){const o=lo(x=>f(x)&&!seen.has(x.id)&&!used.has(x.s));if(!o)break;cols.push({o,labs:[lab]});seen.add(o.id);used.add(o.s)}}
