@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohio Internet Providers by ZIP Code: Compare Plans and Prices | Ratebird</title>
+<meta name="description" content="Free Ohio internet checker. See every home internet provider in your ZIP code from the FCC National Broadband Map, with fastest speeds and starting prices for fiber, cable, 5G home and satellite.">
+<link rel="canonical" href="https://ratebird.github.io/ratebird/internet.html">
+<meta name="google-site-verification" content="jHHIAoDaZIGsVS28i4XajrYbZ2N5YL4mzQN8i8Ph68A">
+<meta name="theme-color" content="#2C3A47">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ratebird">
+<meta property="og:title" content="Are you overpaying for internet in Ohio?">
+<meta property="og:description" content="Free rate check. Compare your rate with every supplier offer on PUCO's Apples to Apples chart, updated daily.">
+<meta property="og:url" content="https://ratebird.github.io/ratebird/internet.html">
+<meta property="og:image" content="https://ratebird.github.io/ratebird/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ratebird: are you overpaying for electricity or gas in Ohio?">
+<meta name="twitter:card" content="summary_large_image">
+<script data-goatcounter="https://ratebird.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Nunito:wght@900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--scar:#2B76BD;--gray:#666666;--slate:#2C3A47;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1a1a1a,#f2f2f2);--mut:light-dark(#5e5e5e,#b3b3b3);--panel:light-dark(#f3f3f3,#1f1f1f);--line:light-dark(#dcdcdc,#383838);--good:light-dark(#137a3a,#5fd38b);--goodbg:light-dark(#eaf7ef,#13261a);--bad:light-dark(#c62834,#ff8a90);--warn:light-dark(#8a5a00,#f2c14e);--warnbg:light-dark(#fff4dc,#2d2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+header{background:var(--slate);color:#fff;padding:24px max(24px,4vw) 28px;border-bottom:6px solid var(--scar)}
+header .wrap{display:flex;align-items:center;gap:32px}
+header .hl{flex:1 1 auto}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-size:clamp(26px,4.5vw,42px)}
+header p{margin:8px 0 0;color:#dbe4ee;max-width:68ch}
+main{padding:16px}
+.controls label{min-height:2.6em;display:flex;align-items:flex-end}
+.controls{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+@media(max-width:820px){.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls .seg,.controls .u{grid-column:1/-1}}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+.seg{display:flex;gap:6px}
+.segl{display:inline-flex;align-items:center;font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}.segl:hover{border-color:var(--scar)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--scar);color:#fff;border-color:var(--scar)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,th:focus-visible,summary:focus-visible{outline:3px solid var(--gray);outline-offset:2px}
+select,input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 6px}
+@media(max-width:820px){.boxes{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-top:5px solid var(--gray);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.box h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.box .big{font:800 28px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.box .sub{font-size:13px;color:var(--mut)}
+.box.best{border-top-color:var(--good);background:var(--goodbg)}
+.box.best .big{color:var(--good)}
+.box.me.bad{border-top-color:var(--bad)}.box.me.bad .big{color:var(--bad)}
+.box.me.ok{border-top-color:var(--good)}
+.box .go{margin-top:8px}
+.hint{font-size:13px;color:var(--mut);margin:8px 2px 0}
+.explain{font-size:13px;color:var(--mut);margin:6px 2px 18px;max-width:100ch}
+h2{font-size:22px;margin:4px 0 8px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:12px;padding:12px;margin:6px 0 8px}
+@media(max-width:900px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .fq{grid-column:1/-1}}
+#fReset{width:100%}
+.fbox{margin:6px 0 8px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:12px;background:var(--panel);padding:0}
+.fbox>summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px}
+.fbox .filters{border:0;border-radius:0;margin:0;padding:0 12px 12px;background:none}
+.count{font-size:13px;color:var(--mut);margin:0 2px 8px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--panel);text-align:left;font-weight:700;padding:10px 8px;border-bottom:2px solid var(--gray);white-space:nowrap;cursor:pointer;user-select:none}
+th.ns{cursor:default}
+th[aria-sort=ascending]::after{content:" ▲";font-size:11px}th[aria-sort=descending]::after{content:" ▼";font-size:11px}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even){background:light-dark(#fafafa,#191919)}
+.sv{color:var(--good);font-weight:700}.up{color:var(--bad);font-weight:600}
+.sup{font-weight:600}
+.ping{transform-origin:98px 22px;animation:ping 2.4s ease-out infinite}@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}@media(prefers-reduced-motion:reduce){.ping{animation:none;opacity:0}}
+.o-name .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note{display:block;font-size:12px;color:var(--mut);max-width:42ch;font-weight:400}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin:0 4px 4px 0;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.tag.w{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.tag.g{background:var(--goodbg);color:var(--good);border-color:transparent}
+.go{display:inline-block;padding:7px 12px;border-radius:8px;background:var(--scar);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.ohead,.srow{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 8.5em 1.5em;gap:10px;align-items:center}
+.ohead{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding:0 12px 6px;border-bottom:2px solid var(--gray)}
+.ohead span:nth-child(n+2){text-align:right}
+.olist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.offer{border:1px solid var(--line);border-left:4px solid var(--good);border-radius:10px;background:var(--bg);margin:0;padding:0}
+.offer.worse{border-left-color:var(--line)}
+.offer>summary{display:block;list-style:none;cursor:pointer;padding:10px 12px;min-height:52px;font-weight:400}
+.offer>summary::-webkit-details-marker{display:none}
+.offer>summary:hover{background:var(--panel);border-radius:10px}
+.offer[open]{border-color:var(--gray);box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.s-name{font-weight:700;line-height:1.25}
+.s-name{overflow-wrap:break-word}
+.s-name small{display:block;font-weight:500;font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px}
+.s-rate,.s-sv{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.25;white-space:nowrap}
+.s-rate small,.s-sv small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.chev{justify-self:end;width:10px;height:10px;border-right:2.5px solid var(--gray);border-bottom:2.5px solid var(--gray);transform:rotate(45deg);transition:transform .15s;margin-top:-4px}
+.offer[open] .chev{transform:rotate(-135deg);margin-top:4px}
+.o-body{padding:2px 12px 12px;border-top:1px solid var(--line)}
+.o-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+@media(max-width:600px){.o-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ohead{display:none}.srow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 14px;gap:4px 10px}.s-name{grid-column:1/-1}.s-rate,.s-sv{text-align:left}.chev{grid-row:2;grid-column:3}}
+.o-f .k{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.o-f .v{font-weight:700;font-variant-numeric:tabular-nums}
+.o-f .v.w{color:var(--warn)}
+.o-note{font-size:13px;color:var(--mut);margin:0 0 10px}
+.o-act{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.o-act .go{padding:10px 16px}
+.swipe{display:none}@media(max-width:700px){.swipe{display:inline}}
+.cmp{margin:6px 0 22px}
+.cscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.ctab{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.ctab th,.ctab td{line-height:1.3;padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:150px}
+.ctab tr:last-child td,.ctab tr:last-child th{border-bottom:0}
+.ctab th[scope=row]{position:sticky;left:0;background:var(--panel);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);min-width:96px;width:96px;z-index:1}
+.ctab thead td{background:var(--panel)}
+.pick{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:var(--gray);border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.pick.top{background:var(--scar)}
+.ctab .cn{font-weight:700;display:block;line-height:1.25}
+.ctab .bigv{font:800 18px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.ctab .w{color:var(--warn);font-weight:700}
+.ctab .go{padding:8px 12px}
+.xbtn{min-height:32px;padding:2px 10px;font-size:12px;margin-top:6px}
+.addc{min-height:40px}
+.addc[aria-pressed=true]{background:var(--gray);border-color:var(--gray);color:#fff}
+.morebtn{display:block;width:100%;margin-top:8px;border:1px dashed var(--gray);background:var(--panel)}
+details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details .scroll{margin-top:10px}
+.empty{padding:14px;color:var(--mut)}
+.abtn{display:inline-flex;align-items:center;gap:8px;background:var(--scar);color:#fff;border:2px solid var(--scar);border-radius:10px;padding:0 16px;min-height:44px;font-weight:700;cursor:pointer;white-space:nowrap}.abtn svg{width:18px;height:18px;flex:none}.abtn:hover{filter:brightness(1.08)}
+.hbtn{margin-left:auto;align-self:center;background:#fff;color:var(--slate);border-color:#fff;font:700 15px/1 system-ui,sans-serif}.hbtn svg{color:var(--scar)}
+.acta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:18px 0 8px;padding:14px 18px;border-radius:14px;background:var(--panel)}.acta p{margin:0}.abot{margin-top:28px;border:2px solid var(--scar);background:none}.abot h2{font-size:22px;margin:0 0 4px}.abot div{flex:1 1 320px}
+.drawer{position:fixed;inset:0;z-index:50}.dscrim{position:absolute;inset:0;background:rgb(0 0 0/.45);animation:fd .2s}
+.dpanel{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);overflow:auto;background:var(--bg);box-shadow:-8px 0 30px rgb(0 0 0/.25);padding:22px 22px 28px;animation:sl .25s ease-out}
+.dclose{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;font-size:30px;line-height:1;color:var(--mut);cursor:pointer}.dpanel .whead{padding-right:36px;display:block}.dpanel .whead p{margin-top:4px}
+@keyframes sl{from{transform:translateX(100%)}}@keyframes su{from{transform:translateY(100%)}}@keyframes fd{from{opacity:0}}
+@media(max-width:700px){.dpanel{top:auto;left:0;width:auto;max-height:90vh;border-radius:18px 18px 0 0;animation-name:su;padding-top:26px}.dpanel::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}.hbtn{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.dpanel,.dscrim{animation:none}}
+body.noscroll{overflow:hidden}
+.whead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:8px}.whead h2{font-size:22px}.whead p{margin:0}
+.watch form{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.watch fieldset{border:0;margin:0;padding:0;min-width:0}.watch legend{font-weight:700;margin-bottom:4px;padding:0}
+.wck{display:flex;gap:8px;align-items:flex-start;margin:6px 0;min-height:0;font-size:15px;cursor:pointer}.wck input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--scar)}
+.wend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 8px 28px}.wend label{min-height:0;display:inline;font-weight:600}.wend input{width:auto;min-height:38px}.wend input[type=radio]{min-height:0;width:18px;height:18px;margin:0 4px 0 0;vertical-align:-3px}.wtl{font-weight:600;font-size:.9em}.wrt input{width:110px}.wrh{margin:6px 0 0}#wTypeBox label{font-weight:400}
+.wsend{grid-column:1/-1;display:flex;gap:8px;max-width:560px}.wsend input{flex:1 1 auto}.wsend button{flex:none;padding:0 18px;background:var(--scar);color:#fff;border-color:var(--scar);white-space:nowrap}
+.small{font-size:13px;color:var(--mut)}
+.box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
+.boxes{align-items:start}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;position:relative;padding-left:40px;flex:1 1 0;min-width:220px;line-height:1.4;font-size:18px;text-wrap:balance}.nw{white-space:nowrap}
+.steps li::before{content:counter(st);position:absolute;left:0;top:-1px;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--scar);color:#fff;font-weight:800;font-size:16px}
+.ib{display:inline-grid;place-items:center;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;font:700 13px Georgia,serif;font-style:italic;background:var(--panel);border:1.5px solid var(--gray);color:var(--ink);vertical-align:middle;cursor:pointer}
+.ib[aria-expanded=true]{background:var(--scar);border-color:var(--scar);color:#fff}
+.tip{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:10px;background:var(--bg);font-size:14px}
+.tip h4{margin:0 0 6px;font-size:15px}.tip ul{margin:6px 0 0;padding-left:18px}.tip li{margin:3px 0}
+.pq{all:unset;cursor:pointer;color:inherit;font:inherit;border-bottom:1.5px dotted currentColor;line-height:1.2}
+.pq:focus-visible{outline:2px solid var(--scar);outline-offset:2px;border-radius:3px}
+button.tag{font-family:inherit;cursor:pointer;min-height:0;line-height:1.4}
+button.tag::after,.pq.t::after{content:" ⓘ";font-weight:400}
+#pop{position:absolute;z-index:50;max-width:min(360px,calc(100vw - 24px));padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;font-weight:400;line-height:1.45;text-transform:none;letter-spacing:0}
+#pop h4{margin:0 0 6px;font-size:15px;padding-right:56px}#pop p{margin:6px 0 0}#pop .x{position:absolute;top:8px;right:8px;min-height:28px;padding:2px 10px;font-size:13px}
+.gloss dl{margin:8px 0 0}.gloss dt{font-weight:700;margin-top:10px}.gloss dd{margin:2px 0 0}
+.zmsg{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+.zmsg .zb{margin:6px 8px 0 0;min-height:38px}.zmsg .zb[aria-pressed=true]{background:var(--scar);border-color:var(--scar);color:#fff}
+.catb{display:inline-flex;align-items:center;gap:6px;margin:18px 0 6px;padding:4px 12px 4px 8px;border-radius:999px;font-weight:700;font-size:14px;background:var(--panel);border:1px solid var(--line)}
+.catb svg{width:20px;height:20px;flex:none}
+.olay{display:block}
+@media(min-width:901px){.olay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+ .fside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+ .fside .fbox{margin-top:0}.fside .filters{grid-template-columns:1fr}.fside .fq{grid-column:auto}
+ .fside .fbox>summary{pointer-events:none;list-style:none}.fside .fbox>summary::-webkit-details-marker{display:none}}
+.tip .x{float:right;min-height:30px;padding:2px 10px;font-size:13px}
+.rin{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.rin input{font-size:20px;font-weight:700;max-width:12em}.rin span{color:var(--mut);font-size:14px;white-space:nowrap}
+.big.sm{font-size:20px}
+footer{border-top:6px solid var(--gray);padding:20px 16px 28px;font-size:13px;color:var(--mut);margin-top:28px;background:var(--panel)}
+footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;font-weight:600;margin-bottom:6px}.fnav a{color:var(--ink);text-decoration:none}.fnav a:hover{text-decoration:underline}.fcopy{margin-top:12px!important}
+
+.wm{font:900 clamp(36px,4vw,48px)/1 Nunito,Archivo,sans-serif;letter-spacing:-.01em;color:#fff}.wm b{color:#8cc0f0}
+header h1{font-size:clamp(30px,4.3vw,52px);max-width:22ch;margin:0 auto}
+header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
+.hA{padding:28px max(24px,4vw) 30px}.hA .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 40px}.hA .wm{grid-column:1/-1}.hA .hl{flex:1;text-align:center}.hA .wm{margin-bottom:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}.tgA{font:600 clamp(17px,1.8vw,21px) Inter,sans-serif;color:#cfe0f2}
+.deco{width:clamp(120px,13vw,190px);height:auto;display:block}@media(max-width:900px){.deco{display:none}.hA .wrap{grid-template-columns:minmax(0,1fr) auto}}
+.mA{flex:none;width:clamp(150px,20vw,230px);height:auto}@media(max-width:600px){.mA{display:none}.hA .wrap{grid-template-columns:1fr;gap:20px}}
+.faq{margin:28px 0 8px}.faq h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:10px}.faq details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:0 0 8px}.faq summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}.faq p{margin:0 0 12px;color:var(--mut);max-width:80ch}.faq a{color:var(--scar)}
+</style>
+<style>
+.pcard .s-name small{white-space:normal}
+.pcard .s-sv small{white-space:normal}
+.pl{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.pl td,.pl th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;cursor:default;background:none;white-space:normal}
+.pl td.n,.pl th.n{text-align:right}
+.cov{font-size:12px;color:var(--mut)}
+.ictl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+@media(max-width:820px){.ictl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ictl .seg{grid-column:1/-1}}
+.zipmsg{font-size:14px;margin:10px 2px}
+.ifil{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.ifil button{min-height:36px;padding:4px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<header class="hA"><div class="wrap"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span></div>
+<div class="hl">
+<h1>See every internet option at your Ohio address.</h1>
+<p class="sub">Free, no signup. Every provider the FCC lists for your ZIP, paying us or not.</p></div>
+<img class="mA" src="mascot.png" alt="Ratebird, a blue cartoon bird with hands on hips, sitting on a power line"></div></header>
+<main><div class="wrap">
+<ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span>.</li><li><b>Add</b> what you pay now and your speed, if you know them.</li><li><b>See</b> who serves you and what it costs. Tap a provider for plans.</li></ol>
+<div class="ictl">
+ <div class="seg" role="group" aria-label="Bill type"><a class="segl" href="index.html">Electric</a><a class="segl" href="index.html#gas">Gas</a><button aria-pressed="true" type="button">Internet</button></div>
+ <div><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 43215" autocomplete="postal-code"></div>
+ <div><label for="pay">What you pay a month (optional)</label><input id="pay" inputmode="decimal" placeholder="e.g. 75" autocomplete="off"></div>
+ <div><label for="spd">Your speed in Mbps (optional)</label><input id="spd" inputmode="numeric" placeholder="e.g. 300" autocomplete="off"></div>
+</div>
+<p class="zipmsg" id="zmsg"></p>
+<div class="ifil" role="group" aria-label="Connection type" id="types"></div>
+<p class="count" id="cnt"></p>
+<div class="olist" id="list"></div>
+<p class="explain"><b>How to read this:</b> "Homes covered" is the share of homes in your ZIP where the FCC says the provider offers service. Prices are advertised starting prices and often rise after a promo year, so the plan notes say when. Prices don't include taxes, fees or equipment.</p>
+</div></main>
+<footer><div class="wrap">
+<nav class="fnav"><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html#disclaimer" target="_blank" rel="noopener">Disclaimer</a><a href="terms.html#money" target="_blank" rel="noopener">How Ratebird makes money</a><a href="terms.html#contact" target="_blank" rel="noopener">Contact</a></nav>
+<p><b>Data:</b> which providers serve each ZIP comes from the FCC National Broadband Map (<span id="asof">updated twice a year</span>). Prices are advertised starting prices, <span id="chk"></span>.</p>
+<p><b>Information only.</b> Availability can differ by street address, so check your exact address on the provider's site before you order. Ratebird is independent and not affiliated with the FCC or any provider.</p>
+<p class="fcopy">© 2026 Ratebird · Beta</p>
+</div></footer>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P=null,Z=null,ZTRY=false,TYPE='All';
+const KIND={'5G home':'5G home','Fixed wireless':'Fixed wireless','Fiber':'Fiber','Cable':'Cable','DSL':'DSL','Satellite':'Satellite'};
+const money=v=>'$'+(Math.round(v*100)/100).toFixed(v%1?2:0);
+const sp=m=>m>=1000?(m/1000).toFixed(m%1000?1:0)+' Gig':m+' Mbps';
+function prov(brand){const b=brand.toLowerCase();return P.providers.find(p=>p.match.some(m=>b.includes(m)))}
+function rows(){const z=$('zip').value.trim(),out=[];
+ const zd=Z&&Z.zips&&Z.zips[z];
+ if(zd){const seen=new Map();
+  for(const [brand,tech,down,share] of zd.p){const pr=prov(brand),key=pr?pr.name:brand;
+   const kind=pr&&pr.kind==='5G home'&&tech==='Fixed wireless'?'5G home':tech;
+   const o=seen.get(key);if(o){o.share=Math.max(o.share,share);o.down=Math.max(o.down,down);if(!o.kinds.includes(kind))o.kinds.push(kind);continue}
+   const r={name:key,pr,share,down,kinds:[kind]};seen.set(key,r);out.push(r)}}
+ else for(const pr of P.providers)out.push({name:pr.name,pr,share:null,down:Math.max(...pr.plans.map(x=>x.down)),kinds:[pr.kind]});
+ return {out,zd}}
+function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value.trim(),pay=parseFloat($('pay').value),spd=parseFloat($('spd').value)||0;
+ const kinds=['All',...new Set(out.flatMap(r=>r.kinds))];if(!kinds.includes(TYPE))TYPE='All';
+ $('types').innerHTML=kinds.map(k=>`<button type="button" aria-pressed="${k===TYPE}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
+ if(/^\d{5}$/.test(z)){$('zmsg').innerHTML=zd?`<b>${out.length} providers</b> offer home internet somewhere in ${esc(z)} (about ${zd.homes.toLocaleString()} homes).`:(Z?`We don't have FCC data for ${esc(z)}. It may not be an Ohio home ZIP. Showing the main Ohio providers instead.`:`Provider-by-ZIP data is coming soon. For now these are the main Ohio providers; check your address on each provider's site.`)}
+ else $('zmsg').textContent='Enter your ZIP to see who serves your area. Showing the main Ohio providers until then.';
+ let list=out.filter(r=>TYPE==='All'||r.kinds.includes(TYPE));
+ const cheapest=r=>r.pr?Math.min(...r.pr.plans.filter(p=>p.down>=spd).map(p=>p.price).concat(spd?[]:r.pr.plans.map(p=>p.price))):Infinity;
+ list.sort((a,b)=>(cheapest(a)-cheapest(b))||((b.share||0)-(a.share||0)));
+ $('cnt').textContent=list.length+' shown'+(spd?` · prices for plans with at least ${sp(spd)}`:'');
+ $('list').innerHTML=list.map(r=>{const c=cheapest(r),pr=r.pr;
+  const cp=pr&&pr.plans.find(p=>p.price===c),save=pay>0&&isFinite(c)&&c<pay?`<small class="sv">Save about ${money((pay-c)*12)}/yr${cp&&cp.warn?' the first year':''}</small>`:'';
+  const plans=pr?`<table class="pl"><thead><tr><th>Plan</th><th class="n">Speed</th><th class="n">Price/mo</th></tr></thead><tbody>${pr.plans.map(p=>`<tr><td><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span>${p.warn?`<span class="tag w">${esc(p.warn)}</span>`:''}</td><td class="n">${sp(p.down)}</td><td class="n">${money(p.price)}</td></tr>`).join('')}</tbody></table>`:`<p class="o-note">We don't have prices for this provider yet. Check their site for plans at your address.</p>`;
+  const link=pr?`<a class="go" href="${esc(pr.url)}" target="_blank" rel="noopener nofollow">Check your address</a>`:`<a href="https://www.google.com/search?q=${encodeURIComponent(r.name+' internet Ohio')}" target="_blank" rel="noopener nofollow">Search for ${esc(r.name)}</a>`;
+  return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate">${sp(r.down)}<small>fastest</small></div><div class="s-sv">${isFinite(c)?'from '+money(c):'—'}<small>a month</small>${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">Prices from ${esc(P.checked)}; confirm on the provider's site.</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
+}
+$('types').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){TYPE=b.dataset.k;render()}});
+for(const i of ['pay','spd'])$(i).addEventListener('input',render);
+$('zip').addEventListener('input',()=>{const z=$('zip').value.trim();if(/^\d{5}$/.test(z)&&!ZTRY){ZTRY=true;fetch('isp_zips.json').then(r=>r.ok?r.json():null).then(d=>{Z=d;if(d)$('asof').textContent='data as of '+d.as_of;render()}).catch(()=>render())}else render()});
+fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render()}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
+</script>
+</body>
+</html>
