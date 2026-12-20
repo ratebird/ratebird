@@ -140,6 +140,13 @@ details .scroll{margin-top:10px}
 .ib[aria-expanded=true]{background:var(--scar);border-color:var(--scar);color:#fff}
 .tip{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:10px;background:var(--bg);font-size:14px}
 .tip h4{margin:0 0 6px;font-size:15px}.tip ul{margin:6px 0 0;padding-left:18px}.tip li{margin:3px 0}
+.pq{all:unset;cursor:pointer;color:inherit;font:inherit;border-bottom:1.5px dotted currentColor;line-height:1.2}
+.pq:focus-visible{outline:2px solid var(--scar);outline-offset:2px;border-radius:3px}
+button.tag{font-family:inherit;cursor:pointer;min-height:0;line-height:1.4}
+button.tag::after,.pq.t::after{content:" ⓘ";font-weight:400}
+#pop{position:absolute;z-index:50;max-width:min(360px,calc(100vw - 24px));padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;font-weight:400;line-height:1.45;text-transform:none;letter-spacing:0}
+#pop h4{margin:0 0 6px;font-size:15px;padding-right:56px}#pop p{margin:6px 0 0}#pop .x{position:absolute;top:8px;right:8px;min-height:28px;padding:2px 10px;font-size:13px}
+.gloss dl{margin:8px 0 0}.gloss dt{font-weight:700;margin-top:10px}.gloss dd{margin:2px 0 0}
 .tip .x{float:right;min-height:30px;padding:2px 10px;font-size:13px}
 .rin{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.rin input{font-size:20px;font-weight:700;max-width:12em}.rin span{color:var(--mut);font-size:14px;white-space:nowrap}
 .big.sm{font-size:20px}
@@ -169,7 +176,13 @@ footer{border-top:6px solid var(--gray);padding:16px;font-size:13px;color:var(--
   <div class="box" id="bDef"><h3 id="defH">Utility standard price</h3><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
   <div class="box best" id="bBest"><h3>Best safe offer</h3><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
 </div>
-<p class="explain">Percentages compare price per unit and hold at any usage. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. A "safe" offer is a fixed price for 6 months or more, with no teaser price and no monthly fee.</p>
+<p class="explain">Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. A "safe" offer is a fixed price for 6 months or more, with no teaser price and no monthly fee.</p>
+<details class="gloss" id="gloss"><summary>What do Fixed, Variable and Teaser mean?</summary><dl>
+<dt>Fixed price</dt><dd>The price per unit stays the same for the whole contract (the term). When the term ends, most suppliers move you to a new price, often variable, unless you pick another plan. Ratebird can remind you before that happens.</dd>
+<dt>Variable price</dt><dd>The price can change during the contract, usually every month, for as long as you stay. The rate shown is only today's starting price, so the savings shown are based on today's price and could shrink or flip later. Month-to-month variable plans let you leave anytime; a variable plan with a term (say 12 months) can still change every month during those 12 months.</dd>
+<dt>Teaser (intro) price</dt><dd>PUCO marks these as introductory offers. The low price lasts only a short time, often just the first month or first few bills, and then switches to a different price, usually a variable one that can be higher. We hide them by default; turn them on with the Teaser prices filter.</dd>
+<dt>Percent figures</dt><dd>Every percentage compares price per unit, including any monthly fee, against your rate (or the utility's standard price if you left your rate blank). Tap any percentage on the page to see the exact math.</dd>
+</dl></details>
 
 <section class="cmp" aria-labelledby="cmpH">
   <h2 id="cmpH">Compare side by side</h2>
@@ -203,6 +216,7 @@ footer{border-top:6px solid var(--gray);padding:16px;font-size:13px;color:var(--
   <form id="wform"><input id="email" type="email" required placeholder="you@example.com" aria-label="Email"><button type="submit">Watch my rate</button></form>
   <span class="small" id="wmsg"></span></div>
 </div></main>
+<div id="pop" role="dialog" aria-live="polite" hidden></div>
 
 <footer><div class="wrap">Offers and default prices from PUCO's Apples to Apples chart. <span id="upd"></span> "You'd pay" = price × usage + any monthly fee. Savings are estimates, not guarantees; your actual bill depends on your usage. Always confirm price and terms on the supplier's page before signing up. Ratebird is independent. It is not affiliated with PUCO, any utility or supplier, or The Ohio State University, and it doesn't take supplier commissions. Test version.</div></footer>
 
@@ -213,7 +227,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const m2=n=>'$'+n.toFixed(2);
 const m0=n=>'$'+Math.round(n).toLocaleString();
 let DEFC=1;const pc=d=>Math.round(Math.abs(d)/DEFC*100)+'%';
-let D=null,cat='electric',UNIT='kWh',LIM=10;const CMP=new Set();
+let CTX=null,D=null,cat='electric',UNIT='kWh',LIM=10;const CMP=new Set();
 const FIDS=['fq','fType','fTerm','fEtf','fFee','fIntro','fSort'];const fv=i=>$(i).value;
 const useDef={electric:900,gas:70};
 const utils=()=>D.utilities.filter(u=>u.cat===cat);
@@ -223,7 +237,8 @@ const safe=o=>fixed(o)&&o.term>=6&&!o.intro&&!o.fee;
 function fill(){$('util').innerHTML=utils().map((u,i)=>`<option value="${i}">${esc(u.name)} (${esc(u.area)})</option>`).join('')}
 function tags(o){
   const t=[];
-  if(o.intro)t.push(`<span class="tag w">Teaser price</span>`);
+  if(o.intro)t.push(`<button type="button" class="tag w pq0" data-k="intro" data-id="${o.id}">Teaser price</button>`);
+  if(!fixed(o))t.push(`<button type="button" class="tag w pq0" data-k="var" data-id="${o.id}">Variable: can change</button>`);
   if(fixed(o)&&o.term>0&&o.term<6)t.push(`<span class="tag w">Short, then may change</span>`);
   return t.join('');
 }
@@ -233,11 +248,11 @@ function row(o,worse){
   return `<details class="offer${worse?' worse':''}"><summary><div class="srow">
   <span class="s-name">${esc(o.s)}<small>${tl} · ${term}${o.etf?' · $'+o.etf+' to cancel':''}${o.fee?' · $'+o.fee+'/mo fee':''}</small></span>
   <span class="s-rate">$${o.p.toFixed(4)}<small>per ${UNIT}</small></span>
-  <span class="s-sv ${worse?'up':'sv'}">${pc(o.d)} ${worse?'more':'less'}<small>${worse?'+':''}${m0(yr)}/yr</small></span>
+  <span class="s-sv ${worse?'up':'sv'}"><button type="button" class="pq" data-k="o" data-id="${o.id}">${pc(o.d)} ${worse?'more':'less'}</button><small>${worse?'+':''}${m0(yr)}/yr</small></span>
   <span class="chev" aria-hidden="true"></span></div></summary>
   <div class="o-body">
    <div class="o-grid">
-    <div class="o-f"><span class="k">Price type</span><span class="v">${tl}</span></div>
+    <div class="o-f"><span class="k">Price type</span><span class="v"><button type="button" class="pq t" data-k="${fixed(o)?'fix':'var'}" data-id="${o.id}">${tl}</button></span></div>
     <div class="o-f"><span class="k">Term</span><span class="v">${o.term>1?o.term+' months':'Month to month'}</span></div>
     <div class="o-f"><span class="k">Cancel fee</span><span class="v${o.etf?' w':''}">${o.etf?'$'+o.etf:'None'}</span></div>
     <div class="o-f"><span class="k">Monthly fee</span><span class="v${o.fee?' w':''}">${o.fee?'$'+o.fee:'None'}</span></div>
@@ -277,8 +292,36 @@ function showTip(k){
   if(k==='rate')$('bMe').append(box);else document.querySelector('.controls').after(box);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.ib');if(b){e.preventDefault();showTip(b.dataset.tip);return}if(e.target.closest('#tip .x'))showTip(null)});
+const r4=n=>'$'+n.toFixed(4);
+function hidePop(){const p=$('pop');if(p&&!p.hidden){p.hidden=true;POPB&&POPB.setAttribute('aria-expanded','false');POPB=null}}
+let POPB=null;
+function varText(o){const t=o.term>1?`This is a variable price on a ${o.term}-month contract: the price can change, usually every month, for all ${o.term} months.`:`This is a month-to-month variable price: it can change every month, and you can leave when you like${o.etf?` (there is a $${o.etf} cancel fee)`:''}.`;
+  return `<p>${t}</p><p>${r4(o.p)} per ${CTX.unit} is only today's starting price, not a promise. The savings we show use today's price, so they could shrink or turn into a loss later. Check the supplier's terms for how often the price can change and whether there's a cap.</p>`}
+function popHtml(k,o){
+  const C=CTX,U=C.unit,bl=C.has?`your rate of ${r4(C.rate)} per ${U}`:`the ${C.stdName} of ${r4(C.u.def)} per ${U} (what you pay if you've never picked a supplier)`;
+  if(k==='o'){const less=o.d<0,diff=Math.abs(o.d),cost=C.base;
+    return `<h4>${pc(o.d)} ${less?'less':'more'} than ${C.has?'your rate':'the standard price'}</h4><p>${esc(o.s)} charges ${r4(o.p)} per ${U}${o.fee?` plus a $${o.fee} monthly fee`:''}. We compare that with ${bl}.</p>
+    <p>At ${C.use} ${U} a month${C.typ}: about ${m2(o.c)} a month with this offer vs ${m2(cost)} now for supply. That's ${m2(diff)} a month ${less?'saved':'extra'}, about ${m0(diff*12)} a year.</p>
+    <p>The percent holds at any usage${o.fee?' (except the fixed monthly fee, which matters more for small users)':''}. Delivery charges aren't included; they stay the same whoever supplies you.</p>${o.intro?'<p><b>Teaser price:</b> this low price lasts only a short time, then changes.</p>':''}${!fixed(o)?'<p><b>Variable:</b> this is today\'s price and it can change, so the savings can too.</p>':''}`}
+  if(k==='me'){const d=(C.rate-C.u.def)/C.u.def*100;return `<h4>${Math.round(Math.abs(d))}% ${d>0?'above':'below'} standard</h4><p>Your rate of ${r4(C.rate)} per ${U} compared with ${esc(C.u.name.replace(/ \(.*\)/,''))}'s ${C.stdName} of ${r4(C.u.def)} per ${U}.</p><p>At ${C.use} ${U} a month that's about ${m2(Math.abs(C.rate-C.u.def)*C.use)} a month ${d>0?'more':'less'} than the standard price, around ${m0(Math.abs(C.rate-C.u.def)*C.use*12)} a year.</p>`}
+  if(k==='intro')return `<h4>What "teaser price" means</h4><p>PUCO lists this as an introductory offer. The ${r4(o.p)} per ${U} price lasts only a short time, often just the first month or first few bills, and then switches to another price, usually a variable one that can be higher.</p>${o.note?`<p>The supplier says: "${esc(o.note)}"</p>`:''}<p>Read the supplier's terms before signing up so you know what you'll pay after the teaser ends.</p>`;
+  if(k==='var')return `<h4>What "variable" means</h4>${varText(o)}${o.note?`<p>The supplier says: "${esc(o.note)}"</p>`:''}`;
+  if(k==='fix')return `<h4>What "fixed" means</h4><p>${o.term>1?`${r4(o.p)} per ${U} stays the same for the full ${o.term} months.`:'The price is fixed, but this plan has no set term, so check how long the price is held.'} When the term ends, most suppliers move you to a new price, often variable, unless you choose another plan. We can remind you before it ends.</p>${o.etf?`<p>Leaving early costs $${o.etf}.</p>`:''}`;
+  return ''}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.pq,.pq0');const p=$('pop');
+  if(!b){if(e.target.closest('#pop .x')||!e.target.closest('#pop'))hidePop();return}
+  e.preventDefault();e.stopPropagation();
+  if(POPB===b){hidePop();return}
+  const o=b.dataset.id!=null?CTX.rows[+b.dataset.id]:null;
+  p.innerHTML='<button type="button" class="x">Close</button>'+popHtml(b.dataset.k,o);p.hidden=false;
+  POPB&&POPB.setAttribute('aria-expanded','false');POPB=b;b.setAttribute('aria-expanded','true');
+  const r=b.getBoundingClientRect(),w=p.offsetWidth,vw=document.documentElement.clientWidth;
+  p.style.left=Math.max(12,Math.min(r.left+scrollX,vw-w-12+scrollX))+'px';p.style.top=(r.bottom+scrollY+8)+'px';
+},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'){const b=POPB;hidePop();b&&b.focus()}});
 function render(){
-  if(!D)return;const u=cur();if(!u)return;
+  if(!D)return;hidePop();const u=cur();if(!u)return;
   const unit=u.unit, use=parseFloat($('use').value)||useDef[cat], el=cat==='electric';
   const stdName=el?'Price to Compare':'Standard Choice Offer';
   $('use').placeholder=useDef[cat]+' '+unit;$('useLab').textContent='Monthly usage ('+unit+')';
@@ -290,6 +333,7 @@ function render(){
   const vs=has?'your rate':'the standard price';
   const typ=!($('use').value)?' (a typical Ohio home)':'';
   const rows=u.offers.map((o,i)=>({...o,id:i,c:o.p*use+(o.fee||0)})).map(o=>({...o,d:o.c-base,sv:(base-o.c)*12}));
+  CTX={u,unit,use,has,rate,base,vs,typ,rows,stdName,el};
   // Standard price box
   $('defH').textContent='Utility standard price';
   $('defBig').textContent='$'+u.def.toFixed(4)+'/'+unit;
@@ -297,28 +341,31 @@ function render(){
   // Your rate box
   const me=$('bMe');
   if(has){const d=(rate-u.def)/u.def*100;
-    $('meBig').textContent=Math.abs(d)<=3?'About standard':`${Math.round(Math.abs(d))}% ${d>0?'above':'below'} standard`;
+    $('meBig').innerHTML=Math.abs(d)<=3?'About standard':`<button type="button" class="pq" data-k="me">${Math.round(Math.abs(d))}% ${d>0?'above':'below'} standard</button>`;
     me.className='box me '+(d>3?'bad':'ok');
     $('meSub').textContent=d>3?'Scroll down to see cheaper offers.':'Compared with your utility\'s standard price.';
   }else{me.className='box me';$('meBig').textContent='';$('meSub').textContent='Type the supply rate from your bill. Never switched? Leave it blank and we compare to the standard price.';}
   // Best safe offer vs baseline
   const best=rows.filter(safe).sort((a,b)=>a.c-b.c)[0];
   if(best&&best.c<base){
-    $('bestBig').textContent=pc(base-best.c)+' cheaper';
+    $('bestBig').innerHTML=`<button type="button" class="pq" data-k="o" data-id="${best.id}">${pc(base-best.c)} cheaper</button>`;
     $('bestSub').textContent=`than ${vs}. ${best.s}, fixed for ${best.term} months${best.etf?', $'+best.etf+' to cancel':', no cancel fee'}. About ${m0((base-best.c)*12)}/yr less at ${use} ${unit}/mo${typ}.`;
     $('bestGo').innerHTML=best.url?`<a class="go" href="${esc(best.url)}" target="_blank" rel="noopener">Switch →</a>`:'';
   }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No safe fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
   // Compare
   const lo=f=>rows.filter(f).sort((a,b)=>a.c-b.c)[0];
-  const picks=[['Lowest rate',lo(o=>true),1],['Lowest, no fees',lo(o=>!o.etf&&!o.fee&&!o.intro)],['Lowest fixed 12+ mo',lo(o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee)],['No contract',lo(o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee)]].filter(x=>x[1]);
+  // Same offer winning several picks shares one column; empty slots are filled with runners-up from other suppliers so there are always up to 4.
   const seen=new Set(),cols=[];
-  for(const [lab,o,top] of picks){const ex=cols.find(c=>c.o.id===o.id);if(ex){ex.labs.push(lab);continue}cols.push({o,labs:[lab],top});seen.add(o.id)}
+  const PK=[['Lowest rate',o=>true,1],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];
+  for(const [lab,f,top] of PK){const o=lo(f);if(!o)continue;const ex=cols.find(c=>c.o.id===o.id);if(ex){ex.labs.push(lab);continue}cols.push({o,labs:[lab],top});seen.add(o.id)}
+  const used=new Set(cols.map(c=>c.o.s));
+  for(const [lab,f] of [['Next best safe offer',safe],['Next lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro]]){while(cols.length<4){const o=lo(x=>f(x)&&!seen.has(x.id)&&!used.has(x.s));if(!o)break;cols.push({o,labs:[lab]});seen.add(o.id);used.add(o.s)}}
   for(const id of CMP){if(!seen.has(id)&&rows[id])cols.push({o:rows[id],labs:['Your pick'],mine:true})}
   const cell=f=>cols.map(f).join('');
   $('ctab').innerHTML=`<thead><tr><th scope="row">Offer</th>${cell(c=>`<td>${c.labs.map(l=>`<span class="pick${c.top?' top':''}">${esc(l)}</span> `).join('')}<span class="cn">${esc(c.o.s)}</span>${c.mine?`<button type="button" class="xbtn" data-id="${c.o.id}">Remove</button>`:''}</td>`)}</tr></thead><tbody>
   <tr><th scope="row">Rate</th>${cell(c=>`<td><span class="bigv">$${c.o.p.toFixed(4)}</span><br><span class="small">per ${unit}</span></td>`)}</tr>
-  <tr><th scope="row">vs ${has?'you':'standard'}</th>${cell(c=>`<td class="${c.o.d<0?'sv':'up'}">${pc(c.o.d)} ${c.o.d<0?'less':'more'}<br><span class="small">${c.o.d<0?'':'+'}${m0(Math.abs(c.o.d)*12)}/yr</span></td>`)}</tr>
-  <tr><th scope="row">Type</th>${cell(c=>`<td>${fixed(c.o)?'Fixed':'<span class="w">Variable</span>'}${c.o.intro?' <span class="w">(teaser)</span>':''}</td>`)}</tr>
+  <tr><th scope="row">vs ${has?'you':'standard'}</th>${cell(c=>`<td class="${c.o.d<0?'sv':'up'}"><button type="button" class="pq" data-k="o" data-id="${c.o.id}">${pc(c.o.d)} ${c.o.d<0?'less':'more'}</button><br><span class="small">${c.o.d<0?'':'+'}${m0(Math.abs(c.o.d)*12)}/yr</span></td>`)}</tr>
+  <tr><th scope="row">Type</th>${cell(c=>`<td>${fixed(c.o)?`<button type="button" class="pq t" data-k="fix" data-id="${c.o.id}">Fixed</button>`:`<button type="button" class="pq t w" data-k="var" data-id="${c.o.id}">Variable</button>`}${c.o.intro?`<br><button type="button" class="pq t w" data-k="intro" data-id="${c.o.id}">Teaser price</button>`:''}</td>`)}</tr>
   <tr><th scope="row">Term</th>${cell(c=>`<td>${c.o.term>1?c.o.term+' months':'Month to month'}</td>`)}</tr>
   <tr><th scope="row">Cancel fee</th>${cell(c=>`<td>${c.o.etf?`<span class="w">$${c.o.etf}</span>`:'None'}</td>`)}</tr>
   <tr><th scope="row">Monthly fee</th>${cell(c=>`<td>${c.o.fee?`<span class="w">$${c.o.fee}</span>`:'None'}</td>`)}</tr>
