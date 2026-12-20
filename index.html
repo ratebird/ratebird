@@ -134,7 +134,7 @@ body.noscroll{overflow:hidden}
 .watch form{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
 .watch fieldset{border:0;margin:0;padding:0;min-width:0}.watch legend{font-weight:700;margin-bottom:4px;padding:0}
 .wck{display:flex;gap:8px;align-items:flex-start;margin:6px 0;min-height:0;font-size:15px;cursor:pointer}.wck input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--scar)}
-.wend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 8px 28px}.wend label{min-height:0;display:inline;font-weight:600}.wend input{width:auto;min-height:38px}.wend input[type=radio]{min-height:0;width:18px;height:18px;margin:0 4px 0 0;vertical-align:-3px}.wtl{font-weight:600;font-size:.9em}#wTypeBox label{font-weight:400}
+.wend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 8px 28px}.wend label{min-height:0;display:inline;font-weight:600}.wend input{width:auto;min-height:38px}.wend input[type=radio]{min-height:0;width:18px;height:18px;margin:0 4px 0 0;vertical-align:-3px}.wtl{font-weight:600;font-size:.9em}.wrt input{width:110px}.wrh{margin:6px 0 0}#wTypeBox label{font-weight:400}
 .wsend{grid-column:1/-1;display:flex;gap:8px;max-width:560px}.wsend input{flex:1 1 auto}.wsend button{flex:none;padding:0 18px;background:var(--scar);color:#fff;border-color:var(--scar);white-space:nowrap}
 .small{font-size:13px;color:var(--mut)}
 .box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
@@ -251,7 +251,10 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
   <form id="wform">
     <fieldset><legend>Watch my</legend>
       <label class="wck"><input type="checkbox" id="wE"> Electric <span class="small" id="wEu"></span></label>
+      <div class="wend wrt" id="wErow" hidden><label for="wEv">Your electric rate</label><input id="wEv" inputmode="decimal" placeholder="e.g. 0.139" autocomplete="off"><span class="small">$ per kWh</span></div>
       <label class="wck"><input type="checkbox" id="wG"> Gas <span class="small" id="wGu"></span></label>
+      <div class="wend wrt" id="wGrow" hidden><label for="wGv">Your gas rate</label><input id="wGv" inputmode="decimal" placeholder="e.g. 0.65" autocomplete="off"><span class="small">$ per ccf</span></div>
+      <p class="small wrh">Your rate is the supply or generation price on your bill. Leave it blank and we'll compare to the utility's standard price.</p>
     </fieldset>
     <fieldset><legend>Email me when</legend>
       <label class="wck"><input type="checkbox" id="wDrop" checked> <span>An offer beats my rate <span class="small" id="wRate"></span></span></label>
@@ -465,15 +468,16 @@ function zipCheck(){
 }
 $('zip').addEventListener('input',zipCheck);
 document.addEventListener('click',e=>{const b=e.target.closest('.zb');if(!b)return;$('util').value=b.dataset.u;LIM=10;CMP.clear();render();document.querySelectorAll('.zb').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-function setCat(c){cat=c;if(TIP)showTip(null);CMP.clear();$('bElec').setAttribute('aria-pressed',c==='electric');$('bGas').setAttribute('aria-pressed',c==='gas');fill();$('use').value='';$('rate').value='';render();zipCheck()}
+function setCat(c){cat=c;if(TIP)showTip(null);CMP.clear();$('bElec').setAttribute('aria-pressed',c==='electric');$('bGas').setAttribute('aria-pressed',c==='gas');fill();$('use').value=USE[c];$('rate').value=RATE[c];render();zipCheck()}
 $('bElec').onclick=()=>setCat('electric');$('bGas').onclick=()=>setCat('gas');
 $('util').addEventListener('input',()=>{if(TIP){const k=TIP;TIP=null;showTip(k)}});
+$('rate').addEventListener('input',()=>{RATE[cat]=$('rate').value;WRT[cat]=false});$('use').addEventListener('input',()=>{USE[cat]=$('use').value});
 ['util','rate','use'].forEach(i=>$(i).addEventListener('input',()=>{LIM=10;if(i==='util')CMP.clear();render()}));
 const MQ=matchMedia('(min-width:901px)');const fOpen=()=>{if(MQ.matches)$('fbox').open=true};fOpen();MQ.addEventListener('change',fOpen);
 FIDS.forEach(i=>$(i).addEventListener('input',()=>{LIM=10;render()}));
 document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;const id=+b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.offer[open] .addc')].map(x=>x.dataset.id);render();op.forEach(i=>{const d=document.querySelector(`.addc[data-id="${i}"]`);if(d)d.closest('details').open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});$('more').onclick=()=>{LIM+=10;render()};$('fReset').onclick=()=>{FIDS.forEach(i=>$(i).selectedIndex!==undefined&&$(i).tagName==='SELECT'?$(i).selectedIndex=0:$(i).value='');render()};
 // Rate alerts form (UI only until the email service is connected)
-const SEL={};let WTOUCH=false;
+const SEL={},RATE={electric:'',gas:''},USE={electric:'',gas:''},WRT={};let WTOUCH=false;
 function watchSync(){
   if(!D)return;const u=cur();SEL[cat]=+$('util').value;
   if(!WTOUCH){$('wE').checked=cat==='electric';$('wG').checked=cat==='gas'}
@@ -481,10 +485,12 @@ function watchSync(){
     if(i==null&&ZIPS){const z=ZIPS[$('zip').value];const n=z&&z[c==='electric'?'e':'g'];if(n&&n.length)i=L.findIndex(x=>x.name===n[0])}
     return i!=null&&i>=0&&L[i]?'('+L[i].name.replace(/ \(.*\)/,'')+')':'(pick on the '+(c==='electric'?'Electric':'Gas')+' tab)'};
   $('wEu').textContent=nm('electric');$('wGu').textContent=nm('gas');
-  let r=parseFloat(String($('rate').value).replace(/[^0-9.]/g,''));const el=cat==='electric';if(r>2)r/=el?100:10;
-  $('wRate').textContent=r>0?`(your rate: $${r.toFixed(4)}/${u.unit})`:'(the standard price, until you enter your rate)';
+  RATE[cat]=$('rate').value;
+  for(const [c,f,row,box] of [['electric','wEv','wErow','wE'],['gas','wGv','wGrow','wG']]){if(!WRT[c])$(f).value=RATE[c];$(row).hidden=!$(box).checked}
+  $('wRate').textContent=($('wE').checked&&$('wEv').value)||($('wG').checked&&$('wGv').value)?'':'(or the standard price, if you leave your rate blank)';
 }
-['wE','wG'].forEach(i=>$(i).addEventListener('change',()=>{WTOUCH=true}));
+['wE','wG'].forEach(i=>$(i).addEventListener('change',()=>{WTOUCH=true;watchSync()}));
+[['wEv','electric'],['wGv','gas']].forEach(([i,c])=>$(i).addEventListener('input',()=>{WRT[c]=true;watchSync()}));
 let ALB=null;function openAlerts(b){ALB=b||document.activeElement;watchSync();$('adr').hidden=false;document.body.classList.add('noscroll');$('adr').querySelector('.dpanel').focus()}
 function closeAlerts(){if($('adr').hidden)return;$('adr').hidden=true;document.body.classList.remove('noscroll');ALB&&ALB.focus&&ALB.focus()}
 document.querySelectorAll('[data-alerts]').forEach(b=>b.addEventListener('click',()=>openAlerts(b)));document.querySelectorAll('#adr [data-close]').forEach(b=>b.addEventListener('click',closeAlerts));
