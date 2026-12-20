@@ -21,14 +21,7 @@ a{color:inherit}
 header{background:var(--slate);color:#fff;padding:24px max(24px,4vw) 28px;border-bottom:6px solid var(--scar)}
 header .wrap{display:flex;align-items:center;gap:32px}
 header .hl{flex:1 1 auto}
-header .scene{flex:none;width:clamp(240px,34vw,420px);height:auto;display:block;margin:-8px 0 -28px}
-@media(max-width:700px){header .scene{display:none}}
-.brand img{width:56px;height:56px;border-radius:14px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.brand .wm{font:900 clamp(34px,4.2vw,46px)/1 Nunito,Archivo,sans-serif;letter-spacing:-.01em}
-.brand .tag2{display:block;font:600 15px/1.3 Inter,sans-serif;color:#cfe0f2;letter-spacing:0;margin-top:4px}
-.brand b{color:#8cc0f0}
 .wrap{max-width:1180px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:14px;margin-bottom:16px}
 header h1{font-size:clamp(26px,4.5vw,42px)}
 header p{margin:8px 0 0;color:#dbe4ee;max-width:68ch}
 main{padding:16px}
@@ -134,7 +127,6 @@ details .scroll{margin-top:10px}
 .small{font-size:13px;color:var(--mut)}
 .box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
 .boxes{align-items:start}
-.ohio{display:inline-block;margin:0 0 10px!important;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);font-weight:700;font-size:14px;color:#fff!important}
 .steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:0;list-style:none;counter-reset:st}
 .steps li{counter-increment:st;position:relative;padding-left:32px;flex:1 1 220px;line-height:1.4}
 .steps li::before{content:counter(st);position:absolute;left:0;top:-1px;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--scar);color:#fff;font-weight:800;font-size:13px}
@@ -153,44 +145,20 @@ button.tag::after,.pq.t::after{content:" ⓘ";font-weight:400}
 .rin{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.rin input{font-size:20px;font-weight:700;max-width:12em}.rin span{color:var(--mut);font-size:14px;white-space:nowrap}
 .big.sm{font-size:20px}
 footer{border-top:6px solid var(--gray);padding:16px;font-size:13px;color:var(--mut);margin-top:24px}
+
+.wm{font:900 34px/1 Nunito,Archivo,sans-serif;letter-spacing:-.01em;color:#fff}.wm b{color:#8cc0f0}
+header h1{font-size:clamp(28px,3.8vw,42px);max-width:21ch}
+header .sub{font-size:17px;color:#dbe4ee;margin:12px 0 0}
+.hA{padding:28px max(24px,4vw) 30px}.hA .wrap{display:flex;align-items:center;gap:40px}.hA .hl{flex:1}.hA .wm{margin-bottom:22px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px}.tgA{font:600 15px Inter,sans-serif;color:#cfe0f2}
+.mA{flex:none;width:clamp(150px,20vw,230px);height:auto}@media(max-width:600px){.mA{display:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="hl">
-  <div class="brand"><img src="logo-128.png" alt="" width="56" height="56"><div><span class="wm">rate<b>bird</b></span><span class="tag2">We watch your rates. You keep the savings.</span></div></div>
-  <p class="ohio">📍 Ohio homes only · residential electric &amp; natural gas</p>
-  <h1>See if you're overpaying for electricity or gas in Ohio.</h1>
-  <p>Free, 60 seconds, no signup. Covers all 10 Ohio utilities that let you shop for a supplier: AEP Ohio, Ohio Edison, Illuminating Co., Toledo Edison, Duke, AES, Columbia Gas, Enbridge and CenterPoint. We're not a supplier and we don't take supplier commissions.</p>
-</div><svg class="scene" viewBox="0 0 640 460" role="img" aria-label="Ratebird, a blue cartoon bird with hands on hips, sitting on the power line that runs from a utility pole to a house with a gas meter">
-  <defs><radialGradient id="glow" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#3d5266"/><stop offset="1" stop-color="#2C3A47" stop-opacity="0"/></radialGradient></defs>
-  <ellipse cx="330" cy="250" rx="320" ry="220" fill="url(#glow)"/>
-  <g fill="#fff" opacity=".55"><circle cx="70" cy="70" r="2.5"/><circle cx="560" cy="50" r="2"/><circle cx="600" cy="140" r="2.5"/><circle cx="120" cy="170" r="1.8"/></g>
-  <path d="M0 448 H640" stroke="#4a5d70" stroke-width="4" stroke-linecap="round"/>
-  <!-- pole -->
-  <g stroke="#1e2833" stroke-width="5" stroke-linejoin="round">
-    <rect x="42" y="300" width="20" height="150" rx="3" fill="#8a6a4a"/>
-    <rect x="12" y="338" width="80" height="12" rx="3" fill="#8a6a4a"/>
-    <circle cx="20" cy="332" r="6" fill="#cfd6de"/><circle cx="84" cy="332" r="6" fill="#cfd6de"/>
-    <path d="M58 370 l-14 24 h12 l-6 22 l20 -30 h-12 l8 -16z" fill="#FFC531" stroke-width="3.5"/>
-  </g>
-  <!-- wire -->
-  <path d="M84 332 H466" stroke="#7a8192" stroke-width="6" stroke-linecap="round"/>
-  <!-- house -->
-  <g stroke="#1e2833" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-    <rect x="566" y="190" width="24" height="56" fill="#9aa5b1"/>
-    <path d="M470 300 V446 H628 V300" fill="#ffffff"/>
-    <path d="M448 308 L549 214 L650 308 Z" fill="#E63946"/>
-    <rect x="490" y="340" width="40" height="40" rx="4" fill="#FFE27A"/>
-    <path d="M510 340 V380 M490 360 H530" stroke-width="3.5"/>
-    <path d="M556 446 V384 a18 18 0 0 1 36 0 V446" fill="#2B76BD"/>
-    <circle cx="582" cy="414" r="3" fill="#1e2833" stroke="none"/>
-    <circle cx="549" cy="268" r="14" fill="#FFE27A"/>
-    <rect x="602" y="400" width="22" height="26" rx="4" fill="#cfd6de" stroke-width="3.5"/>
-    <path d="M613 394 c-6 -6 -2 -12 0 -16 c2 4 6 10 0 16z" fill="#5aa9ff" stroke-width="2.5"/>
-    <circle cx="474" cy="332" r="5" fill="#cfd6de" stroke-width="3"/>
-  </g>
-  <image href="mascot-perch.png" x="150" y="0" width="320" height="360"/>
-</svg></div></header>
+<header class="hA"><div class="wrap">
+<div class="hl"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span></div>
+<h1>See if you're overpaying for electricity or gas in Ohio.</h1>
+<p class="sub">Free for Ohio homes. 60 seconds, no signup.</p></div>
+<img class="mA" src="mascot.png" alt="Ratebird, a blue cartoon bird with hands on hips, sitting on a power line"></div></header>
 
 <main><div class="wrap">
 <ol class="steps"><li><b>Pick</b> electric or gas and your utility.</li><li><b>Enter</b> the rate from your bill <span class="small">(tap ⓘ for where to find it)</span>.</li><li><b>See</b> which offers beat what you pay, then tap one to sign up.</li></ol>
@@ -249,7 +217,7 @@ footer{border-top:6px solid var(--gray);padding:16px;font-size:13px;color:var(--
 </div></main>
 <div id="pop" role="dialog" aria-live="polite" hidden></div>
 
-<footer><div class="wrap">Offers and default prices from PUCO's Apples to Apples chart. <span id="upd"></span> "You'd pay" = price × usage + any monthly fee. Savings are estimates, not guarantees; your actual bill depends on your usage. Always confirm price and terms on the supplier's page before signing up. Ratebird is independent. It is not affiliated with PUCO, any utility or supplier, or The Ohio State University, and it doesn't take supplier commissions. Test version.</div></footer>
+<footer><div class="wrap">Covers all 10 Ohio utilities that let you shop for a supplier: AEP Ohio, Ohio Edison, Illuminating Co., Toledo Edison, Duke, AES, Columbia Gas, Enbridge and CenterPoint. Offers and default prices from PUCO's Apples to Apples chart. <span id="upd"></span> "You'd pay" = price × usage + any monthly fee. Savings are estimates, not guarantees; your actual bill depends on your usage. Always confirm price and terms on the supplier's page before signing up. Ratebird is independent. It is not affiliated with PUCO, any utility or supplier, or The Ohio State University, and it doesn't take supplier commissions. Test version.</div></footer>
 
 <script>
 {
