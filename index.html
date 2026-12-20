@@ -6,7 +6,7 @@
 <title>Ratebird</title>
 <link rel="icon" type="image/png" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
-<meta name="claude:search" content="Ratebird: a free Ohio electricity and natural gas offer checker in blue and slate with red alerts, branded with a feisty cartoon bluebird mascot sitting on a power line. Pick your utility and see what you pay now, the default price, and the best safe fixed offer in yearly dollars, then a sortable table of offers that beat the default with plain-language contract tags and sign-up links.">
+<meta name="claude:search" content="Ratebird: a free Ohio electricity and natural gas offer checker in blue and slate with red alerts, branded with a feisty cartoon bluebird mascot sitting on a power line. Pick your utility and see what you pay now, the default price, and the lowest fixed offer in yearly dollars, then a sortable table of offers that beat the default with plain-language contract tags and sign-up links.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Nunito:wght@900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -125,7 +125,7 @@ details .scroll{margin-top:10px}
 .watch form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 24px;align-items:start}
 .watch fieldset{border:0;margin:0;padding:0;min-width:0}.watch legend{font-weight:700;margin-bottom:4px;padding:0}
 .wck{display:flex;gap:8px;align-items:flex-start;margin:6px 0;min-height:0;font-size:15px;cursor:pointer}.wck input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--scar)}
-.wend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 8px 28px}.wend label{min-height:0;display:inline;font-weight:600}.wend input{width:auto;min-height:38px}
+.wend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 8px 28px}.wend label{min-height:0;display:inline;font-weight:600}.wend input{width:auto;min-height:38px}.wend input[type=radio]{min-height:0;width:18px;height:18px;margin:0 4px 0 0;vertical-align:-3px}.wtl{font-weight:600;font-size:.9em}#wTypeBox label{font-weight:400}
 .wsend{grid-column:1/-1;display:flex;gap:8px;max-width:560px}.wsend input{flex:1 1 auto}.wsend button{flex:none;padding:0 18px;background:var(--scar);color:#fff;border-color:var(--scar);white-space:nowrap}
 @media(max-width:700px){.watch form{grid-template-columns:1fr}}
 .small{font-size:13px;color:var(--mut)}
@@ -190,9 +190,9 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 <div class="boxes">
   <div class="box me" id="bMe"><h3><label for="rate" id="rateLab">Your rate now</label> <button type="button" class="ib" data-tip="rate" aria-label="Where to find your rate on your bill">i</button></h3><div class="rin"><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"><span id="rateUnit">per kWh</span></div><div class="big sm" id="meBig"></div><div class="sub" id="meSub">Type the supply rate from your bill. Never switched? Leave it blank.</div></div>
   <div class="box" id="bDef"><h3 id="defH">Utility standard price</h3><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
-  <div class="box best" id="bBest"><h3>Best safe offer</h3><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
+  <div class="box best" id="bBest"><h3>Lowest fixed offer</h3><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
 </div>
-<p class="explain">Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. A "safe" offer is a fixed price for 6 months or more, with no teaser price and no monthly fee.</p>
+<p class="explain">Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. The "Lowest fixed offer" box counts only offers with a fixed price for 6 months or more, no teaser price and no monthly fee.</p>
 <details class="gloss" id="gloss"><summary>What do Fixed, Variable and Teaser mean?</summary><dl>
 <dt>Fixed price</dt><dd>The price per unit stays the same for the whole contract (the term). When the term ends, most suppliers move you to a new price, often variable, unless you pick another plan. Ratebird can remind you before that happens.</dd>
 <dt>Variable price</dt><dd>The price can change during the contract, usually every month, for as long as you stay. The rate shown is only today's starting price, so the savings shown are based on today's price and could shrink or flip later. Month-to-month variable plans let you leave anytime; a variable plan with a term (say 12 months) can still change every month during those 12 months.</dd>
@@ -241,7 +241,8 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
       <label class="wck"><input type="checkbox" id="wG"> Gas <span class="small" id="wGu"></span></label>
     </fieldset>
     <fieldset><legend>Email me when</legend>
-      <label class="wck"><input type="checkbox" id="wDrop" checked> <span>A safe offer beats my rate <span class="small" id="wRate"></span></span></label>
+      <label class="wck"><input type="checkbox" id="wDrop" checked> <span>An offer beats my rate <span class="small" id="wRate"></span></span></label>
+      <div class="wend" id="wTypeBox" role="radiogroup" aria-label="Offer type"><span class="wtl">Offer type</span><label><input type="radio" name="wType" value="fixed" checked> Fixed</label><label><input type="radio" name="wType" value="variable"> Variable</label><label><input type="radio" name="wType" value="both"> Both</label></div>
       <label class="wck"><input type="checkbox" id="wEnd"> <span>My contract is about to end</span></label>
       <div class="wend" id="wEndBox" hidden><label for="wEndM">Contract ends</label><input type="month" id="wEndM"><span class="small">We'll email you about 6 weeks before, so you can pick a new plan in time.</span></div>
       <label class="wck"><input type="checkbox" id="wNews"> <span>Occasional Ohio energy news <span class="small">(a few times a year)</span></span></label>
@@ -275,7 +276,7 @@ const cur=()=>utils()[+$('util').value||0];
 const fixed=o=>/fixed/i.test(o.t);
 const shortT=o=>fixed(o)&&o.term>0&&o.term<6;
 const termB=(o,long)=>{const t=o.term>1?o.term+(long?' months':' mo'):(long?'Month to month':'Monthly');return shortT(o)?`${t} <button type="button" class="tag w pq0" data-k="short" data-id="${o.id}">Price resets sooner</button>`:t};
-const safe=o=>fixed(o)&&o.term>=6&&!o.intro&&!o.fee;
+const fx6=o=>fixed(o)&&o.term>=6&&!o.intro&&!o.fee;
 function fill(){$('util').innerHTML=utils().map((u,i)=>`<option value="${i}">${esc(u.name)} (${esc(u.area)})</option>`).join('')}
 function tags(o){
   const t=[];
@@ -387,13 +388,13 @@ function render(){
     me.className='box me '+(d>3?'bad':'ok');
     $('meSub').textContent=d>3?'Scroll down to see cheaper offers.':'Compared with your utility\'s standard price.';
   }else{me.className='box me';$('meBig').textContent='';$('meSub').textContent='Type the supply rate from your bill. Never switched? Leave it blank and we compare to the standard price.';}
-  // Best safe offer vs baseline
-  const best=rows.filter(safe).sort((a,b)=>a.c-b.c)[0];
+  // Lowest fixed offer (6+ mo, no teaser, no monthly fee) vs baseline
+  const best=rows.filter(fx6).sort((a,b)=>a.c-b.c)[0];
   if(best&&best.c<base){
     $('bestBig').innerHTML=`<button type="button" class="pq" data-k="o" data-id="${best.id}">${pc(base-best.c)} cheaper</button>`;
     $('bestSub').textContent=`than ${vs}. ${best.s}, fixed for ${best.term} months${best.etf?', $'+best.etf+' to cancel':', no cancel fee'}. About ${m0((base-best.c)*12)}/yr less at ${use} ${unit}/mo${typ}.`;
     $('bestGo').innerHTML=best.url?`<a class="go" href="${esc(best.url)}" target="_blank" rel="noopener">Switch →</a>`:'';
-  }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No safe fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
+  }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
   // Compare
   const lo=f=>rows.filter(f).sort((a,b)=>a.c-b.c)[0];
   // Same offer winning several picks shares one column; empty slots are filled with runners-up from other suppliers so there are always up to 4.
@@ -401,7 +402,7 @@ function render(){
   const PK=[['Lowest rate',o=>!o.intro,1],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];
   for(const [lab,f,top] of PK){const o=lo(f);if(!o)continue;const ex=cols.find(c=>c.o.id===o.id);if(ex){ex.labs.push(lab);continue}cols.push({o,labs:[lab],top});seen.add(o.id)}
   const used=new Set(cols.map(c=>c.o.s));
-  for(const [lab,f] of [['Next best safe offer',safe],['Next lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro]]){while(cols.length<4){const o=lo(x=>f(x)&&!seen.has(x.id)&&!used.has(x.s));if(!o)break;cols.push({o,labs:[lab]});seen.add(o.id);used.add(o.s)}}
+  for(const [lab,f] of [['Next lowest fixed offer',fx6],['Next lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro]]){while(cols.length<4){const o=lo(x=>f(x)&&!seen.has(x.id)&&!used.has(x.s));if(!o)break;cols.push({o,labs:[lab]});seen.add(o.id);used.add(o.s)}}
   for(const id of CMP){if(!seen.has(id)&&rows[id])cols.push({o:rows[id],labs:['Your pick'],mine:true})}
   const cell=f=>cols.map(f).join('');
   $('ctab').innerHTML=`<thead><tr><th scope="row">Offer</th>${cell(c=>`<td>${c.labs.map(l=>`<span class="pick${c.top?' top':''}">${esc(l)}</span> `).join('')}<span class="cn">${esc(c.o.s)}</span>${c.mine?`<button type="button" class="xbtn" data-id="${c.o.id}">Remove</button>`:''}</td>`)}</tr></thead><tbody>
@@ -473,6 +474,7 @@ function watchSync(){
 }
 ['wE','wG'].forEach(i=>$(i).addEventListener('change',()=>{WTOUCH=true}));
 $('wEnd').addEventListener('change',()=>{$('wEndBox').hidden=!$('wEnd').checked});
+$('wDrop').addEventListener('change',()=>{$('wTypeBox').hidden=!$('wDrop').checked});
 $('wform').addEventListener('submit',e=>{e.preventDefault();
   if(!$('wE').checked&&!$('wG').checked){$('wmsg').textContent='Pick electric, gas or both.';return}
   if(!$('wDrop').checked&&!$('wEnd').checked&&!$('wNews').checked){$('wmsg').textContent='Pick at least one kind of email.';return}
