@@ -260,6 +260,16 @@ def terms(o):
                       f'{money(o["fee"], True)} monthly fee' if o.get("fee") else "no monthly fee"])
 
 
+def short_term(o):
+    return o["t"] == "Fixed" and 1 <= (o.get("term") or 0) < 12
+
+
+def saving(o, cat, cmp_):
+    """(amount, 'a year' | 'over the N-month term'): short fixed contracts can only save for their term."""
+    m = (cmp_ - eff(o, cat)) * USAGE[cat]
+    return (m * o["term"], f'over the {o["term"]}-month term') if short_term(o) else (m * 12, "a year")
+
+
 def sname(o):
     return " ".join(o["s"].split())
 
@@ -283,11 +293,13 @@ def energy_section(cat, u, rate, otype, offers, why):
                       "Check your supplier's renewal letter, then compare.")
     if offers:
         b = offers[0]
-        yr = (cmp_ - eff(b, cat)) * USAGE[cat] * 12
-        inner += big("Save about", f"{money(yr)} a year", f"at {USAGE[cat]:,} {UNIT[cat]} a month, supply only")
+        amt, span = saving(b, cat, cmp_)
+        inner += big("Save about", f"{money(amt)} {span}" if span == "a year" else money(amt),
+                     ("" if span == "a year" else span + ", ") + f"at {USAGE[cat]:,} {UNIT[cat]} a month, supply only")
         top = ("Your rate", per(cat, rate)) if rate else (f"{util} standard price", per(cat, u["def"]))
         rows = [(sname(o), f'{o["t"]} · {terms(o)}', per(cat, o["p"]),
-                 f'-{money((cmp_ - eff(o, cat)) * USAGE[cat] * 12)}/yr', o.get("url")) for o in offers[:3]]
+                 (lambda a, sp: f'-{money(a)}/yr' if sp == "a year" else f'-{money(a)} over {o["term"]} mo')(*saving(o, cat, cmp_)),
+                 o.get("url")) for o in offers[:3]]
         inner += offer_table(top, rows)
         n = len(offers)
         inner += button("See the full comparison", page)

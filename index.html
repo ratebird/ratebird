@@ -326,6 +326,8 @@ const useDef={electric:900,gas:70};
 const utils=()=>D.utilities.filter(u=>u.cat===cat);
 const cur=()=>utils()[+$('util').value||0];
 const fixed=o=>/fixed/i.test(o.t);
+// Savings for a monthly difference m: over the term for fixed contracts under 12 months, else per year.
+const shortK=o=>fixed(o)&&o.term>=1&&o.term<12;const savT=(o,m)=>shortK(o)?m0(m*o.term)+' over '+o.term+' mo':m0(m*12)+'/yr';
 const shortT=o=>fixed(o)&&o.term>0&&o.term<6;
 const termB=(o,long)=>{const t=o.term>1?o.term+(long?' months':' mo'):(long?'Month to month':'Monthly');return shortT(o)?`${t} <button type="button" class="tag w pq0" data-k="short" data-id="${o.id}">Price resets sooner</button>`:t};
 const fx6=o=>fixed(o)&&o.term>=6&&!o.intro&&!o.fee;
@@ -338,11 +340,11 @@ function tags(o){
 }
 function signup(o){return `${o.url?`<a class="go" href="${esc(o.url)}" target="_blank" rel="noopener">Switch →</a>`:''}<span class="note ph">${esc(o.ph)}</span>`}
 function row(o,worse){
-  const yr=Math.abs(o.d)*12, tl=fixed(o)?'Fixed':'Variable', term=o.term>1?o.term+' mo':'Monthly';
+  const tl=fixed(o)?'Fixed':'Variable', term=o.term>1?o.term+' mo':'Monthly';
   return `<details class="offer${worse?' worse':''}"><summary><div class="srow">
   <span class="s-name">${esc(o.s)}<small>${tl} · ${term}${shortT(o)?' (resets sooner)':''}${o.etf?' · $'+o.etf+' to cancel':''}${o.fee?' · $'+o.fee+'/mo fee':''}</small></span>
   <span class="s-rate">$${o.p.toFixed(4)}<small>per ${UNIT}</small></span>
-  <span class="s-sv ${worse?'up':'sv'}"><button type="button" class="pq" data-k="o" data-id="${o.id}">${pc(o.d)} ${worse?'more':'less'}</button><small>${worse?'+':''}${m0(yr)}/yr</small></span>
+  <span class="s-sv ${worse?'up':'sv'}"><button type="button" class="pq" data-k="o" data-id="${o.id}">${pc(o.d)} ${worse?'more':'less'}</button><small>${worse?'+':''}${savT(o,Math.abs(o.d))}</small></span>
   <span class="chev" aria-hidden="true"></span></div></summary>
   <div class="o-body">
    <div class="o-grid">
@@ -395,7 +397,7 @@ function popHtml(k,o){
   const C=CTX,U=C.unit,bl=C.has?`your rate of ${r4(C.rate)} per ${U}`:`the ${C.stdName} of ${r4(C.u.def)} per ${U} (what you pay if you've never picked a supplier)`;
   if(k==='o'){const less=o.d<0,diff=Math.abs(o.d),cost=C.base;
     return `<h4>${pc(o.d)} ${less?'less':'more'} than ${C.has?'your rate':'the standard price'}</h4><p>${esc(o.s)} charges ${r4(o.p)} per ${U}${o.fee?` plus a $${o.fee} monthly fee`:''}. We compare that with ${bl}.</p>
-    <p>At ${C.use} ${U} a month${C.typ}: about ${m2(o.c)} a month with this offer vs ${m2(cost)} now for supply. That's ${m2(diff)} a month ${less?'saved':'extra'}, about ${m0(diff*12)} a year.</p>
+    <p>At ${C.use} ${U} a month${C.typ}: about ${m2(o.c)} a month with this offer vs ${m2(cost)} now for supply. That's ${m2(diff)} a month ${less?'saved':'extra'}, ${shortK(o)?`about ${m0(diff*o.term)} over the ${o.term}-month term`:`about ${m0(diff*12)} a year`}.</p>
     <p>The percent holds at any usage${o.fee?' (except the fixed monthly fee, which matters more for small users)':''}. Delivery charges aren't included; they stay the same whoever supplies you.</p>${o.intro?'<p><b>Teaser price:</b> this low price lasts only a short time, then changes.</p>':''}${!fixed(o)?'<p><b>Variable:</b> this is today\'s price and it can change, so the savings can too.</p>':''}`}
   if(k==='me'){const d=(C.rate-C.u.def)/C.u.def*100;return `<h4>${Math.round(Math.abs(d))}% ${d>0?'above':'below'} standard</h4><p>Your rate of ${r4(C.rate)} per ${U} compared with ${esc(C.u.name.replace(/ \(.*\)/,''))}'s ${C.stdName} of ${r4(C.u.def)} per ${U}.</p><p>At ${C.use} ${U} a month that's about ${m2(Math.abs(C.rate-C.u.def)*C.use)} a month ${d>0?'more':'less'} than the standard price, around ${m0(Math.abs(C.rate-C.u.def)*C.use*12)} a year.</p>`}
   if(k==='intro')return `<h4>What "teaser price" means</h4><p>PUCO lists this as an introductory offer. The ${r4(o.p)} per ${U} price lasts only a short time, often just the first month or first few bills, and then switches to another price, usually a variable one that can be higher.</p>${o.note?`<p>The supplier says: "${esc(o.note)}"</p>`:''}<p>Read the supplier's terms before signing up so you know what you'll pay after the teaser ends.</p>`;
@@ -444,7 +446,7 @@ function render(){
   const best=rows.filter(fx6).sort((a,b)=>a.c-b.c)[0];
   if(best&&best.c<base){
     $('bestBig').innerHTML=`<button type="button" class="pq" data-k="o" data-id="${best.id}">${pc(base-best.c)} cheaper</button>`;
-    $('bestSub').textContent=`than ${vs}. ${best.s}, fixed for ${best.term} months${best.etf?', $'+best.etf+' to cancel':', no cancel fee'}. About ${m0((base-best.c)*12)}/yr less at ${use} ${unit}/mo${typ}.`;
+    $('bestSub').textContent=`than ${vs}. ${best.s}, fixed for ${best.term} months${best.etf?', $'+best.etf+' to cancel':', no cancel fee'}. About ${shortK(best)?m0((base-best.c)*best.term)+' less over the '+best.term+'-month term':m0((base-best.c)*12)+' a year less'} at ${use} ${unit}/mo${typ}.`;
     $('bestGo').innerHTML=best.url?`<a class="go" href="${esc(best.url)}" target="_blank" rel="noopener">Switch →</a>`:'';
   }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
   // Compare
@@ -466,7 +468,7 @@ function render(){
   const cell=f=>cols.map(f).join('');
   $('ctab').innerHTML=`<thead><tr><th scope="row">Offer</th>${cell(c=>`<td>${c.labs.map(l=>`<span class="pick${c.top?' top':''}">${esc(l)}</span> `).join('')}<span class="cn">${esc(c.o.s)}</span>${c.mine?`<button type="button" class="xbtn" data-id="${c.o.id}">Remove</button>`:''}</td>`)}</tr></thead><tbody>
   <tr><th scope="row">Rate</th>${cell(c=>`<td><span class="bigv">$${c.o.p.toFixed(4)}</span><br><span class="small">per ${unit}</span></td>`)}</tr>
-  <tr><th scope="row">vs ${has?'you':'standard'}</th>${cell(c=>`<td class="${c.o.d<0?'sv':'up'}"><button type="button" class="pq" data-k="o" data-id="${c.o.id}">${pc(c.o.d)} ${c.o.d<0?'less':'more'}</button><br><span class="small">${c.o.d<0?'':'+'}${m0(Math.abs(c.o.d)*12)}/yr</span></td>`)}</tr>
+  <tr><th scope="row">vs ${has?'you':'standard'}</th>${cell(c=>`<td class="${c.o.d<0?'sv':'up'}"><button type="button" class="pq" data-k="o" data-id="${c.o.id}">${pc(c.o.d)} ${c.o.d<0?'less':'more'}</button><br><span class="small">${c.o.d<0?'':'+'}${savT(c.o,Math.abs(c.o.d))}</span></td>`)}</tr>
   <tr><th scope="row">Type</th>${cell(c=>`<td>${fixed(c.o)?`<button type="button" class="pq t" data-k="fix" data-id="${c.o.id}">Fixed</button>`:`<button type="button" class="pq t w" data-k="var" data-id="${c.o.id}">Variable</button>`}${c.o.intro?`<br><button type="button" class="pq t w" data-k="intro" data-id="${c.o.id}">Teaser price</button>`:''}</td>`)}</tr>
   <tr><th scope="row">Term</th>${cell(c=>`<td>${termB(c.o,1)}</td>`)}</tr>
   <tr><th scope="row">Cancel fee</th>${cell(c=>`<td>${c.o.etf?`<span class="w">$${c.o.etf}</span>`:'None'}</td>`)}</tr>
