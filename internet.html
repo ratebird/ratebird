@@ -64,6 +64,27 @@ h2{font-size:22px;margin:4px 0 8px}
 .fbox{margin:6px 0 8px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:12px;background:var(--panel);padding:0}
 .fbox>summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px}
 .fbox .filters{border:0;border-radius:0;margin:0;padding:0 12px 12px;background:none}
+.cmp{margin:10px 0 22px}
+.cmp h2{margin:0 0 4px}
+.cscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.ctab{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.ctab th,.ctab td{line-height:1.3;padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:150px;white-space:normal;cursor:auto;font-weight:400}
+.ctab tr:last-child td,.ctab tr:last-child th{border-bottom:0}
+.ctab th[scope=row]{position:sticky;left:0;background:var(--panel);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);min-width:96px;width:96px;z-index:1}
+.ctab thead td{background:var(--panel)}
+.ctab .cn{font-weight:700;display:block;line-height:1.25}
+.ctab .bigv{font:800 18px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.ctab .sv{color:var(--good);font-weight:700}.ctab .up{color:var(--bad);font-weight:700}
+.pick{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:var(--gray);border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.pick.top{background:#E63946}
+.xbtn{min-height:32px;padding:2px 10px;font-size:12px;margin-top:6px}
+.lnk{background:none;border:0;padding:0;min-height:0;color:#2B76BD;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.chow{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 10px}.chow ul{margin:0;padding-left:18px}.chow li{margin:3px 0}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.cbar select{flex:1 1 260px;max-width:460px;width:auto}.cbar button{min-height:40px}
+.cnote{margin:0 0 8px;color:var(--mut)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.addc{min-height:40px}
+.swipe{display:none}@media(max-width:700px){.swipe{display:inline}}
 .count{font-size:13px;color:var(--mut);margin:0 2px 8px}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -228,6 +249,14 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 </div></details>
 <p class="zipmsg" id="zmsg"></p>
 <div class="ifil" role="group" aria-label="Connection type" id="types"></div>
+<section class="cmp" aria-labelledby="cmpH">
+  <h2 id="cmpH">Compare side by side</h2>
+  <p class="small" style="margin:0 0 8px">Our picks from the providers in your ZIP, lined up. If you typed what you pay, every pick costs less; if you typed a speed, every pick is at least that fast. <button type="button" class="lnk" id="cWhy" aria-expanded="false" aria-controls="cHow">How we pick</button> Want something else? Add any plan from the list, or tap "+ Compare" on a plan below.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
+  <div class="small chow" id="cHow" hidden><ul><li><b>Lowest price:</b> the plan with the lowest advertised starting price.</li><li><b>No 1st-year jump:</b> the lowest price that, as advertised, doesn't go up after a first-year promo.</li><li><b>Lowest per Mbps:</b> the plan where each dollar buys the most speed.</li><li><b>Fastest:</b> the fastest plan we have a price for, and the cheapest one if there's a tie.</li><li>If one plan wins two picks, it gets one column, and the next lowest prices from other providers fill the rest.</li><li>Picks come from the providers the FCC lists for your ZIP, so they change with your ZIP, and with the connection type, speed and price you enter. A provider serving part of your ZIP may not reach your street, so check your address.</li></ul></div>
+  <div class="cbar"><label for="cAdd" class="vh">Add a plan to compare</label><select id="cAdd"><option value="">+ Add any plan to compare</option></select><button type="button" id="cMine" aria-pressed="false">Show only my picks</button><button type="button" id="cClr" hidden>Clear my picks</button></div>
+  <p class="small cnote" id="cNote" hidden></p>
+  <div class="cscroll"><table class="ctab" id="ctab"></table></div>
+</section>
 <p class="count" id="cnt"></p>
 <div class="olist" id="list"></div>
 <p class="explain"><b>How to read this:</b> Each provider shows its lowest advertised starting price and the speed that price buys, plus the top speed the FCC says it offers in your ZIP. Speeds are all in Mbps (1,000 Mbps is 1 Gig). A <b>1st-year price</b> tag means that starting price goes up after the first year; tap the provider to see by how much. "Homes covered" is the share of homes in your ZIP where the FCC says the provider offers service. Prices are advertised starting prices and often rise after a promo year, so the plan notes say when. Prices don't include taxes, fees or equipment.</p>
@@ -240,7 +269,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 </div></footer>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let P=null,Z=null,ZTRY=false,TYPE='All';
+let P=null,Z=null,ZTRY=false,TYPE='All',MINE=false;const CMP=new Set();
 const KIND={'5G home':'5G home','Fixed wireless':'Fixed wireless','Fiber':'Fiber','Cable':'Cable','DSL':'DSL','Satellite':'Satellite'};
 const money=v=>'$'+(Math.round(v*100)/100).toFixed(v%1?2:0);
 // One unit everywhere: Mbps, with gig tiers spelled out, e.g. "1,000 Mbps (1 Gig)".
@@ -267,12 +296,43 @@ function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value.trim(),pay
  const sat=r=>r.kinds.length===1&&r.kinds[0]==='Satellite'?1:0;
  list.sort((a,b)=>(sat(a)-sat(b))||(cheapest(a)-cheapest(b))||((b.share||0)-(a.share||0)));
  $('cnt').textContent=list.length+' shown'+(spd?` · prices for plans with at least ${sp(spd)}`:'');
+ compare(list,pay,spd);
  $('list').innerHTML=list.map(r=>{const c=cheapest(r),pr=r.pr;
   const U=usable(r),top=Math.max(r.down,...U.map(p=>p.down)),cp=U.find(p=>p.price===c),save=pay>0&&isFinite(c)&&c<pay?`<small class="sv">Save about ${money((pay-c)*12)}/yr${cp&&cp.warn?' the first year':''}</small>`:'';
-  const plans=U.length?`<table class="pl"><thead><tr><th>Plan</th><th class="n">Speed</th><th class="n">Price/mo</th></tr></thead><tbody>${U.map(p=>`<tr><td><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span>${p.warn?`<span class="tag w">${esc(p.warn)}</span>`:''}</td><td class="n">${sp(p.down)}</td><td class="n">${money(p.price)}</td></tr>`).join('')}</tbody></table>`:`<p class="o-note">We don't have prices for this provider yet. Check their site for plans at your address.</p>`;
+  const plans=U.length?`<table class="pl"><thead><tr><th>Plan</th><th class="n">Speed</th><th class="n">Price/mo</th></tr></thead><tbody>${U.map(p=>`<tr><td><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span>${p.warn?`<span class="tag w">${esc(p.warn)}</span>`:''}</td><td class="n">${sp(p.down)}</td><td class="n">${money(p.price)}<br><button type="button" class="addc" data-id="${esc(r.name+'|'+p.name)}" aria-pressed="${CMP.has(r.name+'|'+p.name)}">${CMP.has(r.name+'|'+p.name)?'✓ In compare':'+ Compare'}</button></td></tr>`).join('')}</tbody></table>`:`<p class="o-note">We don't have prices for this provider yet. Check their site for plans at your address.</p>`;
   const link=pr?`<a class="go" href="${esc(pr.url)}" target="_blank" rel="noopener nofollow">Check your address</a>`:`<a href="https://www.google.com/search?q=${encodeURIComponent(r.name+' internet Ohio')}" target="_blank" rel="noopener nofollow">Search for ${esc(r.name)}</a>`;
   return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate"><small>Up to</small>${top.toLocaleString('en-US')} Mbps<small>${top>=1000?+(top/1000).toFixed(1)+' Gig ':''}available here</small></div><div class="s-sv">${isFinite(c)?'from '+money(c)+'/mo':'—'}<small>${cp?'for '+sp(cp.down):'no price yet'}</small>${teaser(cp)?'<small class="tz">1st-year price</small>':''}${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">${U.length?`Prices from ${esc(P.checked)}; confirm on the provider's site.`:''}</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
 }
+// Compare table: our picks only show plans that beat what you pay (if typed) and meet your speed (if typed).
+function compare(list,pay,spd){
+ const all=[];for(const r of list)for(const p of usable(r))all.push({id:r.name+'|'+p.name,r,p,kind:p.kind||r.kinds[0]});
+ const byId=new Map(all.map(x=>[x.id,x]));for(const id of [...CMP])if(!byId.has(id))CMP.delete(id);
+ const ok=x=>x.p.down>=spd&&!(pay>0&&x.p.price>=pay);
+ const lo=(f,k=(a,b)=>a.p.price-b.p.price||b.p.down-a.p.down)=>all.filter(x=>ok(x)&&f(x)).sort(k)[0];
+ const cols=[],seen=new Set();
+ const PK=[['Lowest price',()=>1,undefined,1],['No 1st-year jump',x=>!teaser(x.p)],['Lowest per Mbps',()=>1,(a,b)=>a.p.price/a.p.down-b.p.price/b.p.down||a.p.price-b.p.price],['Fastest',()=>1,(a,b)=>b.p.down-a.p.down||a.p.price-b.p.price]];
+ if(!MINE){for(const [lab,f,k,top] of PK){const x=lo(f,k);if(!x)continue;const ex=cols.find(c=>c.x.id===x.id);if(ex){ex.labs.push(lab);continue}cols.push({x,labs:[lab],top});seen.add(x.id)}
+  const used=new Set(cols.map(c=>c.x.r.name));while(cols.length<4){const x=lo(y=>!seen.has(y.id)&&!used.has(y.r.name));if(!x)break;cols.push({x,labs:['Next lowest price']});seen.add(x.id);used.add(x.r.name)}}
+ for(const id of CMP)if(!seen.has(id))cols.push({x:byId.get(id),labs:['Your pick'],mine:true});
+ const picks=cols.filter(c=>!c.mine).length,nm=cols.length-picks,want=[spd?'at least '+sp(spd):'',pay>0?'under the '+money(pay)+' you pay':''].filter(Boolean).join(' and ');
+ $('cMine').setAttribute('aria-pressed',MINE);$('cClr').hidden=!CMP.size;
+ const cn=$('cNote');cn.textContent=MINE?(nm?'Showing only the plans you added.':'Add plans with the list above to build your own comparison.'):!all.length?'We have no prices for the providers shown yet.':!picks?`No plan we have a price for is ${want} right now. You can still add any plan yourself.`:picks<4?`Only ${picks} provider${picks>1?'s have':' has'} a plan${want?' '+want:''} priced here, so we show ${picks} pick${picks>1?'s':''} instead of 4.`:'';cn.hidden=!cn.textContent;
+ $('cAdd').innerHTML='<option value="">+ Add any plan to compare</option>'+[...all].sort((a,b)=>a.p.price-b.p.price||b.p.down-a.p.down).map(x=>`<option value="${esc(x.id)}"${CMP.has(x.id)?' disabled':''}>${esc(x.r.name)} · ${esc(x.p.name)} · ${money(x.p.price)}/mo · ${sp(x.p.down)}${CMP.has(x.id)?' (added)':''}</option>`).join('');
+ $('ctab').closest('.cscroll').hidden=!cols.length;
+ const cell=f=>cols.map(f).join(''),hasPay=pay>0;
+ $('ctab').innerHTML=!cols.length?'':`<thead><tr><th scope="row">Plan</th>${cell(c=>`<td>${c.labs.map(l=>`<span class="pick${c.top?' top':''}">${esc(l)}</span> `).join('')}<span class="cn">${esc(c.x.r.name)}</span>${esc(c.x.p.name)}${c.mine?`<br><button type="button" class="xbtn" data-id="${esc(c.x.id)}">Remove</button>`:''}</td>`)}</tr></thead><tbody>
+ <tr><th scope="row">Price</th>${cell(c=>`<td><span class="bigv">${money(c.x.p.price)}</span><br><span class="small">per month</span>${teaser(c.x.p)?'<br><span class="tz">1st-year price</span>':''}</td>`)}</tr>
+ ${hasPay?`<tr><th scope="row">vs you</th>${cell(c=>{const d=c.x.p.price-pay;return `<td class="${d<0?'sv':'up'}">${money(Math.abs(d))}/mo ${d<0?'less':'more'}<br><span class="small">about ${money(Math.abs(d)*12)}/yr${teaser(c.x.p)&&d<0?', first year':''}</span></td>`})}</tr>`:''}
+ <tr><th scope="row">Speed</th>${cell(c=>`<td><b>${sp(c.x.p.down)}</b><br><span class="small">download</span></td>`)}</tr>
+ <tr><th scope="row">Type</th>${cell(c=>`<td>${esc(c.x.kind)}</td>`)}</tr>
+ <tr><th scope="row">Price notes</th>${cell(c=>`<td>${esc(c.x.p.note||'None')}${c.x.p.warn?`<br><span class="tag w">${esc(c.x.p.warn)}</span>`:''}</td>`)}</tr>
+ <tr><th scope="row">Homes covered</th>${cell(c=>`<td>${c.x.r.share!=null?Math.round(c.x.r.share*100)+'% of your ZIP':'Enter your ZIP'}</td>`)}</tr>
+ <tr><th scope="row">Sign up</th>${cell(c=>`<td><a class="go" href="${esc(c.x.r.pr.url)}" target="_blank" rel="noopener nofollow">Check your address</a></td>`)}</tr></tbody>`;
+}
+$('cAdd').addEventListener('change',e=>{const v=e.target.value;if(!v)return;CMP.add(v);render();$('ctab').closest('.cscroll').scrollLeft=1e5});
+$('cMine').onclick=()=>{MINE=!MINE;render()};$('cClr').onclick=()=>{CMP.clear();MINE=false;render()};
+$('cWhy').onclick=()=>{const h=$('cHow'),o=h.hidden;h.hidden=!o;$('cWhy').setAttribute('aria-expanded',o)};
+document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;e.preventDefault();const id=b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.pcard[open] .s-name')].map(x=>x.firstChild.textContent);render();document.querySelectorAll('details.pcard').forEach(d=>{if(op.includes(d.querySelector('.s-name').firstChild.textContent))d.open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});
 $('types').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){TYPE=b.dataset.k;render()}});
 for(const i of ['pay','spd'])$(i).addEventListener('input',render);
 $('zip').addEventListener('input',()=>{const z=$('zip').value.trim();if(/^\d{5}$/.test(z))try{sessionStorage.setItem('rbZip',z)}catch(_){}if(/^\d{5}$/.test(z)&&!ZTRY){ZTRY=true;fetch('isp_zips.json').then(r=>r.ok?r.json():null).then(d=>{Z=d;if(d)$('asof').textContent='data as of '+d.as_of;render()}).catch(()=>render())}else render()});
