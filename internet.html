@@ -245,22 +245,24 @@ function rows(){const z=$('zip').value.trim(),out=[];
    const kind=pr&&pr.kind==='5G home'&&tech==='Fixed wireless'?'5G home':tech;
    const o=seen.get(key);if(o){o.share=Math.max(o.share,share);o.down=Math.max(o.down,down);if(!o.kinds.includes(kind))o.kinds.push(kind);continue}
    const r={name:key,pr,share,down,kinds:[kind]};seen.set(key,r);out.push(r)}}
- else for(const pr of P.providers)out.push({name:pr.name,pr,share:null,down:Math.max(...pr.plans.map(x=>x.down)),kinds:[pr.kind]});
+ else for(const pr of P.providers.filter(x=>x.plans.length))out.push({name:pr.name,pr,share:null,down:Math.max(...pr.plans.map(x=>x.down)),kinds:[pr.kind]});
  return {out,zd}}
+const usable=r=>r.pr?r.pr.plans.filter(p=>!p.kind||r.share==null||r.kinds.includes(p.kind)):[];
 function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value.trim(),pay=parseFloat($('pay').value),spd=parseFloat($('spd').value)||0;
  const kinds=['All',...new Set(out.flatMap(r=>r.kinds))];if(!kinds.includes(TYPE))TYPE='All';
  $('types').innerHTML=kinds.map(k=>`<button type="button" aria-pressed="${k===TYPE}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
- if(/^\d{5}$/.test(z)){$('zmsg').innerHTML=zd?`<b>${out.length} providers</b> offer home internet somewhere in ${esc(z)} (about ${zd.homes.toLocaleString()} homes).`:(Z?`We don't have FCC data for ${esc(z)}. It may not be an Ohio home ZIP. Showing the main Ohio providers instead.`:`Provider-by-ZIP data is coming soon. For now these are the main Ohio providers; check your address on each provider's site.`)}
+ if(/^\d{5}$/.test(z)){$('zmsg').innerHTML=zd?`<b>${out.length} providers</b> offer home internet somewhere in ${esc(z)} (about ${zd.homes.toLocaleString()} homes).`:(Z?`We don't have FCC data for ${esc(z)}. It may not be an Ohio home ZIP. Showing the main Ohio providers instead.`:`Could not load provider data. Showing the main Ohio providers; check your address on each provider's site.`)}
  else $('zmsg').textContent='Enter your ZIP to see who serves your area. Showing the main Ohio providers until then.';
  let list=out.filter(r=>TYPE==='All'||r.kinds.includes(TYPE));
- const cheapest=r=>r.pr?Math.min(...r.pr.plans.filter(p=>p.down>=spd).map(p=>p.price).concat(spd?[]:r.pr.plans.map(p=>p.price))):Infinity;
- list.sort((a,b)=>(cheapest(a)-cheapest(b))||((b.share||0)-(a.share||0)));
+ const cheapest=r=>{const u=usable(r);return Math.min(...u.filter(p=>p.down>=spd).map(p=>p.price).concat(spd?[]:u.map(p=>p.price)))};
+ const sat=r=>r.kinds.length===1&&r.kinds[0]==='Satellite'?1:0;
+ list.sort((a,b)=>(sat(a)-sat(b))||(cheapest(a)-cheapest(b))||((b.share||0)-(a.share||0)));
  $('cnt').textContent=list.length+' shown'+(spd?` · prices for plans with at least ${sp(spd)}`:'');
  $('list').innerHTML=list.map(r=>{const c=cheapest(r),pr=r.pr;
-  const cp=pr&&pr.plans.find(p=>p.price===c),save=pay>0&&isFinite(c)&&c<pay?`<small class="sv">Save about ${money((pay-c)*12)}/yr${cp&&cp.warn?' the first year':''}</small>`:'';
-  const plans=pr?`<table class="pl"><thead><tr><th>Plan</th><th class="n">Speed</th><th class="n">Price/mo</th></tr></thead><tbody>${pr.plans.map(p=>`<tr><td><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span>${p.warn?`<span class="tag w">${esc(p.warn)}</span>`:''}</td><td class="n">${sp(p.down)}</td><td class="n">${money(p.price)}</td></tr>`).join('')}</tbody></table>`:`<p class="o-note">We don't have prices for this provider yet. Check their site for plans at your address.</p>`;
+  const U=usable(r),cp=U.find(p=>p.price===c),save=pay>0&&isFinite(c)&&c<pay?`<small class="sv">Save about ${money((pay-c)*12)}/yr${cp&&cp.warn?' the first year':''}</small>`:'';
+  const plans=U.length?`<table class="pl"><thead><tr><th>Plan</th><th class="n">Speed</th><th class="n">Price/mo</th></tr></thead><tbody>${U.map(p=>`<tr><td><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span>${p.warn?`<span class="tag w">${esc(p.warn)}</span>`:''}</td><td class="n">${sp(p.down)}</td><td class="n">${money(p.price)}</td></tr>`).join('')}</tbody></table>`:`<p class="o-note">We don't have prices for this provider yet. Check their site for plans at your address.</p>`;
   const link=pr?`<a class="go" href="${esc(pr.url)}" target="_blank" rel="noopener nofollow">Check your address</a>`:`<a href="https://www.google.com/search?q=${encodeURIComponent(r.name+' internet Ohio')}" target="_blank" rel="noopener nofollow">Search for ${esc(r.name)}</a>`;
-  return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate">${sp(r.down)}<small>fastest</small></div><div class="s-sv">${isFinite(c)?'from '+money(c):'—'}<small>a month</small>${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">Prices from ${esc(P.checked)}; confirm on the provider's site.</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
+  return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate">${sp(r.down)}<small>fastest</small></div><div class="s-sv">${isFinite(c)?'from '+money(c):'—'}<small>a month</small>${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">${U.length?`Prices from ${esc(P.checked)}; confirm on the provider's site.`:''}</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
 }
 $('types').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){TYPE=b.dataset.k;render()}});
 for(const i of ['pay','spd'])$(i).addEventListener('input',render);

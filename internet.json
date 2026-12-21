@@ -48,7 +48,16 @@
      "down": 500,
      "price": 45,
      "note": "With AutoPay; $35 with AT&T wireless (300 Mbps)",
-     "warn": ""
+     "warn": "",
+     "kind": "Fiber"
+    },
+    {
+     "name": "AT&T Internet Air (5G home)",
+     "down": 300,
+     "price": 60,
+     "note": "With AutoPay; less with AT&T wireless",
+     "warn": "",
+     "kind": "Fixed wireless"
     }
    ]
   },
@@ -234,6 +243,102 @@
      "warn": ""
     }
    ]
+  },
+  {
+   "name": "Frontier",
+   "match": [
+    "frontier"
+   ],
+   "url": "https://frontier.com/shop/internet",
+   "kind": "Fiber",
+   "plans": []
+  },
+  {
+   "name": "Brightspeed",
+   "match": [
+    "brightspeed"
+   ],
+   "url": "https://www.brightspeed.com/",
+   "kind": "Fiber",
+   "plans": []
+  },
+  {
+   "name": "Xfinity",
+   "match": [
+    "xfinity",
+    "comcast"
+   ],
+   "url": "https://www.xfinity.com/learn/internet-service",
+   "kind": "Cable",
+   "plans": []
+  },
+  {
+   "name": "Kinetic by Windstream",
+   "match": [
+    "windstream",
+    "kinetic"
+   ],
+   "url": "https://www.windstream.com/",
+   "kind": "Fiber",
+   "plans": []
+  },
+  {
+   "name": "Buckeye Broadband",
+   "match": [
+    "buckeye cablesystem",
+    "buckeye broadband",
+    "buckeye wireless"
+   ],
+   "url": "https://www.buckeyebroadband.com/",
+   "kind": "Cable",
+   "plans": []
+  },
+  {
+   "name": "Armstrong",
+   "match": [
+    "armstrong"
+   ],
+   "url": "https://armstrongonewire.com/",
+   "kind": "Cable",
+   "plans": []
+  },
+  {
+   "name": "Glo Fiber",
+   "match": [
+    "glo fiber",
+    "glo internet"
+   ],
+   "url": "https://www.glofiber.com/",
+   "kind": "Fiber",
+   "plans": []
+  },
+  {
+   "name": "Omni Fiber",
+   "match": [
+    "omni fiber"
+   ],
+   "url": "https://omnifiber.com/",
+   "kind": "Fiber",
+   "plans": []
+  },
+  {
+   "name": "Optimum",
+   "match": [
+    "optimum"
+   ],
+   "url": "https://www.optimum.com/internet",
+   "kind": "Cable",
+   "plans": []
+  },
+  {
+   "name": "WATCH Communications",
+   "match": [
+    "w a t c h",
+    "watch communications"
+   ],
+   "url": "https://www.watchcomm.net/",
+   "kind": "Fixed wireless",
+   "plans": []
   }
  ]
 }
