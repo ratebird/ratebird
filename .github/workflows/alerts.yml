@@ -31,4 +31,5 @@ jobs:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           ALERTS_MODE: ${{ inputs.mode || vars.ALERTS_MODE || 'live' }}
           ALERTS_TEST_IDS: ${{ vars.ALERTS_TEST_IDS || 'sub_2011n1fr7d861bzp833k64pwav' }}
+          BUTTONDOWN_SUB_CAP: ${{ vars.BUTTONDOWN_SUB_CAP || '100' }}   # set to 1000 after upgrading
         run: python scripts/alerts.py

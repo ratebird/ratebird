@@ -567,6 +567,23 @@ def preview(outdir):
             print("no email for", name)
 
 
+# Buttondown's free plan covers 100 subscribers; the $9/month tier covers 1,000 (checked 2026-12-21).
+SUB_CAP = int(os.environ.get("BUTTONDOWN_SUB_CAP") or 100)
+
+
+def cap_warning(n):
+    """Flag the run when the list nears the plan's cap, so there's time to upgrade before signups stop."""
+    if n < SUB_CAP * 0.8:
+        return
+    msg = (f"Ratebird alerts list has {n} subscribers, {SUB_CAP - n} below the plan's {SUB_CAP} cap. "
+           "Upgrade Buttondown (next tier: $9/month for up to 1,000) before it fills.")
+    print(f"::warning title=Subscriber cap::{msg}")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a") as f:
+            f.write(f"### Subscriber cap\n{msg}\n")
+
+
 def main():
     if len(sys.argv) > 2 and sys.argv[1] == "--preview":
         return preview(sys.argv[2])
@@ -631,6 +648,7 @@ def main():
             saved += 1
     hidden = bd.hide_archived() if mode != "dry-run" else 0
     print(f"mode={mode} subscribers={n} emails_sent={sent} states_saved={saved} hidden_from_archive={hidden}")
+    cap_warning(n)
     for k, v in sorted(kinds.items()):
         print(f"  would send / sent: {v} x '{k}'")
 
