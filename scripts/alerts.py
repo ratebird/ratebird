@@ -486,6 +486,9 @@ def main():
             if mode == "test" and r2 and r2[0]:
                 bd.send(sub["id"], "[TEST] " + r2[0], r2[1])
                 sent += 1
+        if mode == "test":     # prove metadata writes work on this plan, without touching alert state
+            bd.save(sub["id"], {**md, "rb_test_saved": today.isoformat()})
+            saved += 1
         if mode == "live":
             bd.save(sub["id"], newmd)   # stops the run if Buttondown refuses, so no one gets repeats
             saved += 1
