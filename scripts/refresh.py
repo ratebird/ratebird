@@ -64,16 +64,27 @@ def fetch(cat, tid):
         if p <= 0:
             continue
         offers.append({
-            "s": (r.get("SupplierCompanyName") or "").strip(), "p": round(p, 4),
+            "s": " ".join((r.get("SupplierCompanyName") or "").split()), "p": round(p, 4),
             "t": r.get("RateType", ""), "term": int(num(r.get("TermLength"))),
             "etf": num(r.get("EarlyTerminationFee")), "fee": num(r.get("MonthlyFee")),
             "intro": r.get("IsIntroductoryOffer") == "Yes",
+            "bundle": bundle_only(r.get("OfferDetails")),
             "note": re.sub(r"\s+", " ", r.get("OfferDetails") or "").strip()[:220],
             "ph": r.get("SupplierPhone", ""),
             "url": fix_url(r.get("SignUpNowURL") or r.get("SupplierWebSiteUrl", "")),
         })
     return {"def": round(dprice * scale, 4), "unit": "kWh" if dunit == "kwh" else "ccf",
             "defText": m.group(1).strip(), "offers": offers}
+
+
+BUNDLE_RE = re.compile(r"\b(only|must|requires?|required)\b[^.]{0,80}\bbundl", re.I)
+
+
+def bundle_only(note):
+    """True when PUCO's offer note says you must also buy the other fuel from the supplier
+    (e.g. "ONLY AVAILABLE TO NEW CUSTOMERS WHO BUNDLE GAS & ELECTRIC"). Ken, 2026-12-21:
+    such offers stay in the full list but never count as a pick or the lowest offer."""
+    return bool(BUNDLE_RE.search(note or ""))
 
 
 def fix_url(u):

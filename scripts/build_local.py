@@ -64,7 +64,7 @@ def fixed(o):
 
 
 def safe(o):
-    return fixed(o) and (o.get('term') or 0) >= 6 and not o.get('intro') and not o.get('fee')
+    return fixed(o) and (o.get('term') or 0) >= 6 and not o.get('intro') and not o.get('fee') and not o.get('bundle')
 
 
 def unit(u):
@@ -228,7 +228,7 @@ def utility_page(u):
     clinks = ('<h2>Cities served</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in cs) + '</p>') if cs else ''
     body = f'''{boxes}
 <h2>Lowest fixed {kind} offers today</h2>
-<p class="note">Fixed price for 6 months or more, no teaser price, no monthly fee, lowest price first. <a href="{tool}{q}">See every offer, including variable and teaser prices</a>.</p>
+<p class="note">Fixed price for 6 months or more, no teaser price, no monthly fee, and open to anyone (no gas + electric bundle required), lowest price first. <a href="{tool}{q}">See every offer, including variable and teaser prices</a>.</p>
 {offer_table(u)}
 {chart(u)}
 {clinks}
@@ -436,7 +436,7 @@ def rank_page():
 <ul>
 <li>Offers are sorted by what they cost you: the price per kWh or ccf, plus any monthly fee spread over your usage. Nothing else moves an offer up or down.</li>
 <li>We compare against the rate on your bill if you type it in, or the utility's standard price if you don't.</li>
-<li><b>Our picks</b> and the <b>Lowest fixed offer</b> box only count offers with a fixed price for 6 months or more, no teaser price and no monthly fee. Teaser prices usually last a month or a few bills before they change, so they aren't a fair comparison. You can still see and compare them.</li>
+<li><b>Our picks</b> and the <b>Lowest fixed offer</b> box only count offers with a fixed price for 6 months or more, no teaser price and no monthly fee, and that anyone can sign up for. Teaser prices usually last a month or a few bills before they change, so they aren't a fair comparison. Offers a supplier only gives to customers who buy both gas and electric from it are left out too. You can still see and compare them.</li>
 <li>Variable prices, short terms, cancel fees and monthly fees get a plain-language tag on every offer.</li>
 <li>Internet providers are sorted by the cheapest plan that meets the speed you ask for. Satellite goes last because it's slower and costs more almost everywhere.</li>
 </ul>

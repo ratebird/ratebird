@@ -235,7 +235,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
   <p class="catb" data-cb></p>
   <h2 id="cmpH">Compare side by side</h2>
   <p class="small" style="margin:0 0 8px">Our picks for your utility, lined up. Every pick costs less than your rate (or the standard price, if you left your rate blank), and none are teaser prices. <button type="button" class="lnk" id="cWhy" aria-expanded="false" aria-controls="cHow">How we pick</button> Want something else? Add any offer from the list, or tap "+ Compare" on an offer below.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
-  <div class="small chow" id="cHow" hidden><ul><li><b>Lowest rate:</b> the lowest price per unit, monthly fee included.</li><li><b>Lowest, no fees:</b> the lowest price with no cancel fee and no monthly fee.</li><li><b>Lowest fixed 12+ mo:</b> the lowest price that stays the same for at least a year, with no monthly fee.</li><li><b>No contract:</b> the lowest month-to-month offer with no fees. You can leave any time, but the price can change monthly.</li><li>If one offer wins two picks, it gets one column, and the next lowest offers from other suppliers fill the rest.</li><li>We leave teaser prices out of our picks: their low price usually lasts only a month or a few bills, so it isn't a fair comparison. You can still add one yourself.</li><li>Picks depend on your utility (your ZIP picks it), the rate you type and your usage. Two ZIPs with the same utility get the same picks.</li></ul></div>
+  <div class="small chow" id="cHow" hidden><ul><li><b>Lowest rate:</b> the lowest price per unit, monthly fee included.</li><li><b>Lowest, no fees:</b> the lowest price with no cancel fee and no monthly fee.</li><li><b>Lowest fixed 12+ mo:</b> the lowest price that stays the same for at least a year, with no monthly fee.</li><li><b>No contract:</b> the lowest month-to-month offer with no fees. You can leave any time, but the price can change monthly.</li><li>If one offer wins two picks, it gets one column, and the next lowest offers from other suppliers fill the rest.</li><li>We leave teaser prices out of our picks: their low price usually lasts only a month or a few bills, so it isn't a fair comparison. We also leave out offers you can only get by buying both gas and electric from the supplier. You can still add either yourself.</li><li>Picks depend on your utility (your ZIP picks it), the rate you type and your usage. Two ZIPs with the same utility get the same picks.</li></ul></div>
   <div class="cbar"><label for="cAdd" class="vh">Add an offer to compare</label><select id="cAdd"><option value="">+ Add any offer to compare</option></select><button type="button" id="cMine" aria-pressed="false">Show only my picks</button><button type="button" id="cClr" hidden>Clear my picks</button></div>
   <p class="small cnote" id="cNote" hidden></p>
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
@@ -329,19 +329,20 @@ const cur=()=>utils()[+$('util').value||0];
 const fixed=o=>/fixed/i.test(o.t);
 const shortT=o=>fixed(o)&&o.term>0&&o.term<6;
 const termB=(o,long)=>{const t=o.term>1?o.term+(long?' months':' mo'):(long?'Month to month':'Monthly');return shortT(o)?`${t} <button type="button" class="tag w pq0" data-k="short" data-id="${o.id}">Price resets sooner</button>`:t};
-const fx6=o=>fixed(o)&&o.term>=6&&!o.intro&&!o.fee;
+const fx6=o=>fixed(o)&&o.term>=6&&!o.intro&&!o.fee&&!o.bundle;
 function fill(){$('util').innerHTML=utils().map((u,i)=>`<option value="${i}">${esc(u.name)} (${esc(u.area)})</option>`).join('')}
 function tags(o){
   const t=[];
   if(o.intro)t.push(`<button type="button" class="tag w pq0" data-k="intro" data-id="${o.id}">Teaser price</button>`);
   if(!fixed(o))t.push(`<button type="button" class="tag w pq0" data-k="var" data-id="${o.id}">Variable: can change</button>`);
+  if(o.bundle)t.push(`<button type="button" class="tag w pq0" data-k="bundle" data-id="${o.id}">Gas + electric only</button>`);
   return t.join('');
 }
 function signup(o){return `${o.url?`<a class="go" href="${esc(o.url)}" target="_blank" rel="noopener">Switch →</a>`:''}<span class="note ph">${esc(o.ph)}</span>`}
 function row(o,worse){
   const yr=Math.abs(o.d)*12, tl=fixed(o)?'Fixed':'Variable', term=o.term>1?o.term+' mo':'Monthly';
   return `<details class="offer${worse?' worse':''}"><summary><div class="srow">
-  <span class="s-name">${esc(o.s)}<small>${tl} · ${term}${shortT(o)?' (resets sooner)':''}${o.etf?' · $'+o.etf+' to cancel':''}${o.fee?' · $'+o.fee+'/mo fee':''}</small></span>
+  <span class="s-name">${esc(o.s)}<small>${tl} · ${term}${shortT(o)?' (resets sooner)':''}${o.bundle?' · Gas + electric only':''}${o.etf?' · $'+o.etf+' to cancel':''}${o.fee?' · $'+o.fee+'/mo fee':''}</small></span>
   <span class="s-rate">$${o.p.toFixed(4)}<small>per ${UNIT}</small></span>
   <span class="s-sv ${worse?'up':'sv'}"><button type="button" class="pq" data-k="o" data-id="${o.id}">${pc(o.d)} ${worse?'more':'less'}</button><small>${worse?'+':''}${m0(yr)}/yr</small></span>
   <span class="chev" aria-hidden="true"></span></div></summary>
@@ -399,6 +400,7 @@ function popHtml(k,o){
     <p>At ${C.use} ${U} a month${C.typ}: about ${m2(o.c)} a month with this offer vs ${m2(cost)} now for supply. That's ${m2(diff)} a month ${less?'saved':'extra'}, about ${m0(diff*12)} a year.</p>
     <p>The percent holds at any usage${o.fee?' (except the fixed monthly fee, which matters more for small users)':''}. Delivery charges aren't included; they stay the same whoever supplies you.</p>${o.intro?'<p><b>Teaser price:</b> this low price lasts only a short time, then changes.</p>':''}${!fixed(o)?'<p><b>Variable:</b> this is today\'s price and it can change, so the savings can too.</p>':''}`}
   if(k==='me'){const d=(C.rate-C.u.def)/C.u.def*100;return `<h4>${Math.round(Math.abs(d))}% ${d>0?'above':'below'} standard</h4><p>Your rate of ${r4(C.rate)} per ${U} compared with ${esc(C.u.name.replace(/ \(.*\)/,''))}'s ${C.stdName} of ${r4(C.u.def)} per ${U}.</p><p>At ${C.use} ${U} a month that's about ${m2(Math.abs(C.rate-C.u.def)*C.use)} a month ${d>0?'more':'less'} than the standard price, around ${m0(Math.abs(C.rate-C.u.def)*C.use*12)} a year.</p>`}
+  if(k==='bundle')return `<h4>Why "gas + electric only"</h4><p>The supplier says this price is only for new customers who buy both gas and electric from them. If you only want to switch one bill, you can't get it. That's why we leave it out of our picks and the lowest-offer box. Check the details on the supplier's site.</p>`;
   if(k==='intro')return `<h4>What "teaser price" means</h4><p>PUCO lists this as an introductory offer. The ${r4(o.p)} per ${U} price lasts only a short time, often just the first month or first few bills, and then switches to another price, usually a variable one that can be higher.</p>${o.note?`<p>The supplier says: "${esc(o.note)}"</p>`:''}<p>Read the supplier's terms before signing up so you know what you'll pay after the teaser ends.</p>`;
   if(k==='var')return `<h4>What "variable" means</h4>${varText(o)}${o.note?`<p>The supplier says: "${esc(o.note)}"</p>`:''}`;
   if(k==='short')return `<h4>Why "price resets sooner"</h4><p>This fixed price is only locked for ${o.term} month${o.term>1?'s':''}. After that, the supplier re-evaluates your price and sets a new one, which may be higher, unless you pick another plan.</p><p>A 12-month fixed price, by comparison, stays locked for a full year. Short terms can still be a good deal if you're ready to shop again when they end. Ratebird can remind you before it ends.</p>`;
@@ -450,7 +452,7 @@ function render(){
   }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
   // Compare
   // Our picks only ever show offers that cost less than your rate (or the standard price).
-  const lo=f=>rows.filter(o=>o.c<base&&f(o)).sort((a,b)=>a.c-b.c)[0];
+  const lo=f=>rows.filter(o=>o.c<base&&!o.bundle&&f(o)).sort((a,b)=>a.c-b.c)[0];
   // Same offer winning several picks shares one column; empty slots are filled with runners-up from other suppliers so there are always up to 4.
   const seen=new Set(),cols=[];
   const PK=[['Lowest rate',o=>!o.intro,1],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];

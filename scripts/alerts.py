@@ -102,7 +102,7 @@ def eff(o, cat):
 
 def energy_offers(u, cat, otype, compare):
     want = {"fixed": {"Fixed"}, "variable": {"Variable"}}.get(otype, {"Fixed", "Variable"})
-    out = [o for o in u["offers"] if o["t"] in want and not o.get("intro")
+    out = [o for o in u["offers"] if o["t"] in want and not o.get("intro") and not o.get("bundle")
            and not (o["t"] == "Fixed" and (o.get("term") or 0) < MIN_TERM)
            and eff(o, cat) <= compare * (1 - MIN_SAVE)]
     out.sort(key=lambda o: (eff(o, cat), -o.get("term", 0)))

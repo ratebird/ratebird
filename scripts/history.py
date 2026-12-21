@@ -3,7 +3,7 @@
 Reads data.json and adds today's numbers to history.json:
   {"<utility name>": [[date, standard_price, lowest_fixed_6mo, median_fixed], ...]}
 "Lowest fixed" uses the same rule as the site's "Lowest fixed offer" box:
-fixed price, 6+ months, no teaser price, no monthly fee.
+fixed price, 6+ months, no teaser price, no monthly fee, no gas + electric bundle required.
 
     python scripts/history.py data.json history.json
 """
@@ -11,7 +11,7 @@ import json, pathlib, statistics, sys
 
 
 def safe(o):
-    return 'fixed' in o['t'].lower() and (o.get('term') or 0) >= 6 and not o.get('intro') and not o.get('fee')
+    return 'fixed' in o['t'].lower() and (o.get('term') or 0) >= 6 and not o.get('intro') and not o.get('fee') and not o.get('bundle')
 
 
 def point(u, date):
