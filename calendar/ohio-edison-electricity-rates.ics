@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ratebird//Price changes//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Ratebird: Ohio Edison price changes
+X-PUBLISHED-TTL:P1D
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+BEGIN:VEVENT
+UID:ohio-edison-electricity-rates-20270101@ratebird
+DTSTAMP:20261221T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Ohio Edison: new Price to Compare
+DESCRIPTION:Ohio Edison starts a new Price to Compare today (January 1\, 20
+ 27). On 2026-12-21 it was $0.1107/kWh. If you pay the standard price\, com
+ pare fixed offers before and after it changes. Prices from PUCO Apples to 
+ Apples. Ratebird: https://ratebird.github.io/ratebird/ohio/ohio-edison-ele
+ ctricity-rates.html
+URL:https://ratebird.github.io/ratebird/ohio/ohio-edison-electricity-rates.
+ html
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Ohio Edison: new Price to Compare
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

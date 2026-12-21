@@ -2,6 +2,11 @@ name: Daily offer refresh
 on:
   schedule:
     - cron: "15 11 * * *"   # 6:15 AM Eastern (standard time)
+    # Backups: GitHub sometimes runs scheduled jobs hours late or skips them (Dec 21 never ran).
+    # A rerun is harmless: no commit if nothing changed, and alerts.py sends each person at most
+    # one update per week/month (rb_m_date), so extra alert runs send nothing new.
+    - cron: "47 13 * * *"   # 8:47 AM Eastern
+    - cron: "23 17 * * *"   # 12:23 PM Eastern
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,10 +29,10 @@ jobs:
           python scripts/build_local.py
       - name: Commit if anything changed
         run: |
-          git add -N ohio bill.html how-we-rank.html history.json 2>/dev/null || true
-          if git diff --quiet -- data.json history.json ohio bill.html how-we-rank.html sitemap.xml; then echo "No changes"; exit 0; fi
+          git add -N ohio calendar bill.html how-we-rank.html history.json 2>/dev/null || true
+          if git diff --quiet -- data.json history.json ohio calendar bill.html how-we-rank.html sitemap.xml; then echo "No changes"; exit 0; fi
           git config user.name "ratebird-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json history.json ohio bill.html how-we-rank.html sitemap.xml
+          git add data.json history.json ohio calendar bill.html how-we-rank.html sitemap.xml
           git commit -m "Daily offer refresh $(date -u +%F)"
           git push

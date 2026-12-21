@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ratebird//Price changes//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Ratebird: Toledo Edison price changes
+X-PUBLISHED-TTL:P1D
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+BEGIN:VEVENT
+UID:toledo-edison-electricity-rates-20270101@ratebird
+DTSTAMP:20261221T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Toledo Edison: new Price to Compare
+DESCRIPTION:Toledo Edison starts a new Price to Compare today (January 1\, 
+ 2027). On 2026-12-21 it was $0.1126/kWh. If you pay the standard price\, c
+ ompare fixed offers before and after it changes. Prices from PUCO Apples t
+ o Apples. Ratebird: https://ratebird.github.io/ratebird/ohio/toledo-edison
+ -electricity-rates.html
+URL:https://ratebird.github.io/ratebird/ohio/toledo-edison-electricity-rate
+ s.html
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Toledo Edison: new Price to Compare
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

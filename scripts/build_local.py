@@ -146,7 +146,7 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=()):
 {body}
 </div></main>
 <footer><div class="wrap">
-<nav class="fnav"><a href="{up}ohio/">Rates by city and utility</a><a href="{up}bill.html">Find your rate on your bill</a><a href="{up}how-we-rank.html">How we rank</a><a href="{up}terms.html">Terms of use</a><a href="{up}privacy.html">Privacy</a><a href="{up}terms.html#money">How Ratebird makes money</a></nav>
+<nav class="fnav"><a href="{up}ohio/">Rates by city and utility</a><a href="{up}ohio/price-changes.html">When prices change</a><a href="{up}bill.html">Find your rate on your bill</a><a href="{up}how-we-rank.html">How we rank</a><a href="{up}terms.html">Terms of use</a><a href="{up}privacy.html">Privacy</a><a href="{up}terms.html#money">How Ratebird makes money</a></nav>
 <p><b>Data:</b> electric and gas offers and standard prices from PUCO's public Apples to Apples charts, updated {UPDATED}. Internet providers from the FCC National Broadband Map ({E(ISP.get('as_of', ''))}); prices are advertised starting prices, checked {E(NET.get('checked', ''))}.</p>
 <p><b>Information only.</b> Savings are estimates for supply at typical usage, not guarantees. Always confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent and is not affiliated with PUCO, any utility, supplier or provider.</p>
 <p class="fcopy">© 2026 Ratebird · Beta</p>
@@ -340,7 +340,8 @@ def hub():
         d = u.get('def')
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
                  f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{price(b["p"], u) if b else "–"}</td><td class="n">{len(u["offers"])}</td></tr>')
-    body = (f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Lowest fixed</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
+    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a></p>'
+            f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Lowest fixed</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
     return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
                 f'Standard prices and the lowest fixed electric and gas offers for every Ohio utility that lets you shop, plus internet providers for {len(CITIES)} Ohio cities. Updated {UPDATED}.',
@@ -350,7 +351,7 @@ def hub():
 
 def main():
     OUT.mkdir(exist_ok=True)
-    pages = {'index.html': hub()}
+    pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files())}
     for u in DATA['utilities']:
         pages[u['slug'] + '.html'] = utility_page(u)
     for c in CITIES:
@@ -367,6 +368,169 @@ def main():
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
     print(f'wrote {len(pages)} pages')
 
+
+
+# ---------- "When does my price change?" page + calendar files ----------
+import datetime as _dt
+
+MONTHS = {m: i for i, m in enumerate(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                                      'September', 'October', 'November', 'December'], 1)}
+CAL = ROOT / 'calendar'
+
+
+def _date(txt):
+    m = re.match(r'([A-Z][a-z]+)\s+(\d{1,2}),\s*(\d{4})', txt.strip())
+    return _dt.date(int(m.group(3)), MONTHS[m.group(1)], int(m.group(2))) if m and m.group(1) in MONTHS else None
+
+
+def change_info(u, today=None):
+    """When this utility's standard price changes next, from the period PUCO prints with it.
+
+    Electric Prices to Compare carry a period ("October 1, 2026 through December 31, 2026") in defText;
+    gas prices carry one in defPeriod (refresh.py). The new price starts the day after it ends. With no
+    period, gas falls back to "about the 1st of next month" since gas prices are set monthly. Returns (next date, period text, 'posted' | 'monthly' | 'late' | None)."""
+    today = today or _dt.date.fromisoformat(UPDATED)
+    t = re.sub(r'\s+', ' ', u.get('defText', ''))
+    m = (re.match(r'([A-Z][a-z]+ \d{1,2}, ?\d{4}) through ([A-Z][a-z]+ \d{1,2}, ?\d{4})', u.get('defPeriod') or '')
+         or re.search(r'period(?: of)? ([A-Z][a-z]+ \d{1,2}, ?\d{4}) (?:through|to|-) ([A-Z][a-z]+ \d{1,2}, ?\d{4})', t))
+    if m:
+        a, b = _date(m.group(1)), _date(m.group(2))
+        if b:
+            nxt = b + _dt.timedelta(days=1)
+            per = f'{a:%b %-d, %Y} to {b:%b %-d, %Y}' if a else f'until {b:%b %-d, %Y}'
+            return nxt, per, ('late' if nxt <= today else 'posted')
+    if u['cat'] == 'gas' or 'monthly' in t.lower():
+        nxt = (today.replace(day=1) + _dt.timedelta(days=32)).replace(day=1)
+        return nxt, 'Set each month', 'monthly'
+    return None, 'Not posted', None
+
+
+def std_name(u):
+    if u['cat'] == 'electric':
+        return 'Price to Compare'
+    return 'Standard Service Offer' if 'Duke' in u['name'] else 'Standard Choice Offer'
+
+
+def _ics_text(s):
+    return s.replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\n', '\\n')
+
+
+def ics(events, name):
+    """A small iCalendar file. Stable UIDs, so a subscribed calendar updates in place."""
+    stamp = f'{UPDATED.replace("-", "")}T000000Z'
+    out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ratebird//Price changes//EN', 'CALSCALE:GREGORIAN',
+           'METHOD:PUBLISH', f'X-WR-CALNAME:{_ics_text(name)}', 'X-PUBLISHED-TTL:P1D',
+           'REFRESH-INTERVAL;VALUE=DURATION:P1D']
+    for uid, day, summary, desc, url in events:
+        out += ['BEGIN:VEVENT', f'UID:{uid}@ratebird', f'DTSTAMP:{stamp}', f'DTSTART;VALUE=DATE:{day:%Y%m%d}',
+                f'DTEND;VALUE=DATE:{day + _dt.timedelta(days=1):%Y%m%d}', f'SUMMARY:{_ics_text(summary)}',
+                f'DESCRIPTION:{_ics_text(desc)}', f'URL:{url}', 'TRANSP:TRANSPARENT',
+                'BEGIN:VALARM', 'ACTION:DISPLAY', f'DESCRIPTION:{_ics_text(summary)}', 'TRIGGER:-P7D', 'END:VALARM',
+                'END:VEVENT']
+    out.append('END:VCALENDAR')
+    folded = []  # RFC 5545: CRLF line ends, lines folded at 75 octets
+    for line in out:
+        b = line.encode()
+        while len(b) > 75:
+            cut = 75
+            while (b[cut] & 0xC0) == 0x80:
+                cut -= 1
+            folded.append(b[:cut].decode())
+            b = b' ' + b[cut:]
+        folded.append(b.decode())
+    return '\r\n'.join(folded) + '\r\n'
+
+
+def calendar_files():
+    """calendar/<utility>.ics and calendar/ohio-all.ics, rebuilt every morning."""
+    CAL.mkdir(exist_ok=True)
+    files, allev = {}, []
+    for u in DATA['utilities']:
+        nxt, per, how = change_info(u)
+        if not nxt or how == 'late':
+            continue
+        sn = std_name(u)
+        word = 'about ' if how == 'monthly' else ''
+        summary = f'{u["label"]}: new {sn}'
+        desc = (f'{u["label"]} starts a new {sn} {word}today ({nxt:%B %-d, %Y}). On {UPDATED} it was {price(u["def"], u)}. '
+                f'If you pay the standard price, compare fixed offers before and after it changes. '
+                f'Prices from PUCO Apples to Apples. Ratebird: {BASE}ohio/{u["slug"]}.html')
+        ev = (f'{u["slug"]}-{nxt:%Y%m%d}', nxt, summary, desc, f'{BASE}ohio/{u["slug"]}.html')
+        allev.append(ev)
+        files[f'{u["slug"]}.ics'] = ics([ev], f'Ratebird: {u["label"]} price changes')
+    files['ohio-all.ics'] = ics(sorted(allev, key=lambda e: e[1]), 'Ratebird: Ohio price changes')
+    for f in CAL.glob('*.ics'):
+        if f.name not in files:
+            f.unlink()
+    for n, t in files.items():
+        (CAL / n).write_bytes(t.encode())
+    return files
+
+
+CONTRACT_JS = r"""<script>
+document.getElementById('cendb').addEventListener('click',function(){
+ var v=document.getElementById('cend').value,n=document.getElementById('cendn');
+ if(!/^\d{4}-\d{2}$/.test(v)){n.textContent='Pick the month your contract ends first.';return}
+ var y=+v.slice(0,4),m=+v.slice(5,7),last=new Date(Date.UTC(y,m,0)).getUTCDate(),d=v.replace('-','')+String(last).padStart(2,'0');
+ var e=new Date(Date.UTC(y,m-1,last+1)).toISOString().slice(0,10).replace(/-/g,''),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ratebird//Contract end//EN','BEGIN:VEVENT','UID:contract-'+d+'-'+Math.random().toString(36).slice(2)+'@ratebird','DTSTAMP:'+st,
+  'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+e,'SUMMARY:My energy contract ends','DESCRIPTION:Your energy contract ends this month. Compare fixed offers before it rolls onto a variable price: __BASE__','URL:__BASE__','TRANSP:TRANSPARENT',
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Energy contract ends in 45 days. Time to compare offers.','TRIGGER:-P45D','END:VALARM',
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Energy contract ends in 10 days. Compare offers now.','TRIGGER:-P10D','END:VALARM','END:VEVENT','END:VCALENDAR'];
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'}));a.download='ratebird-contract-end.ics';
+ document.body.appendChild(a);a.click();a.remove();n.textContent='Saved. Open the file to add it to your calendar. Your date stays on your device.';
+ if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'contract-ics',event:true});
+});
+</script>""".replace('__BASE__', BASE)
+
+
+def changes_page(files):
+    today = _dt.date.fromisoformat(UPDATED)
+    rows, rows_by = '', {}
+    for cat in ('electric', 'gas'):
+        for u in sorted((x for x in DATA['utilities'] if x['cat'] == cat), key=lambda x: change_info(x)[0] or _dt.date.max):
+            nxt, per, how = change_info(u)
+            d = u.get('def')
+            if how == 'late':
+                when = "<b>Any day now</b><span class=\"sm\">New price not posted yet</span>"
+            elif nxt:
+                days = (nxt - today).days
+                when = (f'<b>{"About " if how == "monthly" else ""}{nxt:%b %-d}</b><span class="sm">{nxt:%Y} · in {days} day{"s" if days != 1 else ""}</span>')
+            else:
+                when = '<b>Not posted</b>'
+            now = f'{price(d, u)} now' if d else 'No standard price posted'
+            if how in ('posted', 'late') and nxt:
+                now += f', through {nxt - _dt.timedelta(days=1):%b %-d}'
+            cal = (f'<a href="../calendar/{u["slug"]}.ics" download aria-label="Add {E(u["label"])} price change to calendar">Add</a>' if f'{u["slug"]}.ics' in files else '–')
+            rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a>{'<span class="sm">' + E(std_name(u)) + ', changes monthly</span>' if cat == 'gas' else ''}<span class="sm">{E(now)}</span></td>'
+                     f'<td class="nw">{when}</td><td>{cal}</td></tr>')
+        rows_by[cat] = rows
+        rows = ''
+    sub_url = f'{BASE}calendar/ohio-all.ics'
+    body = f'''<p class="cta"><a class="btn" href="../calendar/ohio-all.ics" download>Add every Ohio price change to my calendar</a></p>
+<p class="note">Each event comes with a reminder a week before. A download is a one-time copy. To have your calendar update itself, add this address as a subscribed calendar (Google Calendar: Other calendars, then From URL. iPhone: Settings, Calendar, Accounts, Add Subscribed Calendar): <code>{E(sub_url)}</code></p>
+<h2>Electric: Price to Compare</h2>
+<div class="tscroll" tabindex="0" role="region" aria-label="Electric: Price to Compare"><table class="t pc"><thead><tr><th>Utility and price now</th><th>Next change</th><th>Calendar</th></tr></thead><tbody>{rows_by['electric']}</tbody></table></div>
+<h2>Natural gas: standard price</h2>
+<div class="tscroll" tabindex="0" role="region" aria-label="Natural gas: standard price"><table class="t pc"><thead><tr><th>Utility and price now</th><th>Next change</th><th>Calendar</th></tr></thead><tbody>{rows_by['gas']}</tbody></table></div>
+<p class="note">Dates come from the period each utility prints with its standard price on PUCO's Apples to Apples chart. Gas standard prices are set monthly, so the exact day can differ by a few days. Updated {UPDATED}.</p>
+<h2>Why the date matters</h2>
+<ul>
+<li><b>If you pay the standard price</b> (you never picked a supplier), your price changes on these dates whether you do anything or not. The new price can be higher or lower. Comparing fixed offers before the date tells you whether locking in a price makes sense.</li>
+<li><b>If you're on a fixed contract</b>, these dates don't change your price, but they change what you should compare against when your contract ends.</li>
+<li><b>If you're on a variable supplier price</b>, the supplier can change it any month. Check the rate on your latest bill against today's offers.</li>
+</ul>
+<h2>When does my own contract end?</h2>
+<p>Most fixed contracts roll onto a month-to-month variable price when they end, and that price is often higher. Put the date in your calendar with reminders 45 and 10 days before, so you have time to compare.</p>
+<form class="cend" onsubmit="return false"><label for="cend">My contract ends</label> <input id="cend" type="month" required> <button type="button" class="btn" id="cendb">Download reminder</button></form>
+<p class="note small" id="cendn" aria-live="polite">Your date stays on your device. Nothing is sent to us.</p>
+<p>Want an email instead? <a href="../#alerts">Get free rate alerts</a> and we'll remind you before your contract ends, along with a weekly or monthly price update.</p>
+{CONTRACT_JS}
+<p class="cta"><a class="btn" href="../">Check my electric rate</a> <a class="btn" href="../gas.html">Check my gas rate</a></p>'''
+    return page('ohio/price-changes.html', 'When Does My Electric or Gas Price Change? Ohio Price to Compare Dates | Ratebird',
+                "The date each Ohio utility's Price to Compare or Standard Choice Offer changes next, today's price, and a free calendar download with reminders. AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge, CenterPoint.",
+                'When does my price change next?', f"The date each Ohio utility's standard electric or gas price changes, with a calendar reminder for each. Updated {UPDATED}.",
+                body, crumbs=[('Ohio rates', './'), ('Price changes', None)])
 
 
 # ---------- bill guide and methodology pages ----------
