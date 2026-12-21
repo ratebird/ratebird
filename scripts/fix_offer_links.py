@@ -33,9 +33,17 @@ def ok(u):
     return False
 
 
-def home(u):
-    p = urllib.parse.urlsplit(u)
-    return f'https://{p.netloc}/' if p.netloc else ''
+def homes(u):
+    """Home pages to try, main site first: www.example.com, example.com, then the link's own host."""
+    host = urllib.parse.urlsplit(u).netloc.lower()
+    if not host:
+        return []
+    base = '.'.join(host.split('.')[-2:])
+    out = []
+    for h in (f'www.{base}', base, host):
+        if f'https://{h}/' not in out:
+            out.append(f'https://{h}/')
+    return out
 
 
 def main():
@@ -48,10 +56,10 @@ def main():
     with cf.ThreadPoolExecutor(16) as ex:
         good = dict(zip(urls, ex.map(ok, urls)))
     bad = [u for u in urls if not good[u]]
-    homes = sorted({home(u) for u in bad} - {''})
+    cands = sorted({h for u in bad for h in homes(u)})
     with cf.ThreadPoolExecutor(16) as ex:
-        hgood = dict(zip(homes, ex.map(ok, homes)))
-    fixed = {u: (home(u) if hgood.get(home(u)) else '') for u in bad}
+        hgood = dict(zip(cands, ex.map(ok, cands)))
+    fixed = {u: next((h for h in homes(u) if hgood.get(h)), '') for u in bad}
     n = 0
     for ut in data['utilities']:
         for o in ut['offers']:
