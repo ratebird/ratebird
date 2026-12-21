@@ -468,7 +468,7 @@ def aggregation_page():
             '<input id="aggq" type="search" autocomplete="off" placeholder="e.g. Lakewood" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;max-width:260px">'
             '<p id="aggnone" class="note" hidden>We have not checked that town yet. Look at the supplier name on your bill, or search your town\'s website for "electric aggregation". '
             f'Towns in Northeast Ohio are often in NOPEC: see the <a href="{n["members_url"]}">NOPEC member map</a>.</p>'
-            '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t" id="aggt"><thead><tr><th>Town</th><th>Program and utility</th><th>Price</th></tr></thead>'
+            '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t ag" id="aggt"><thead><tr><th>Town</th><th>Program and utility</th><th>Price</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>'
             f'<h2>NOPEC prices</h2><p>{E(n["full"])}. {E(n["note"])}</p><ul>{"".join(_nopec_lines())}</ul>'
             f'<p>NOPEC gas ({E(UBY[n["gas"][0]["utility"]]["label"])}): ${n["gas"][0]["price"]:.4f}/ccf, {E(n["gas"][0]["term"])}. That is {_vs_std(n["gas"][0]["price"], n["gas"][0]["utility"], True)}.</p>'
