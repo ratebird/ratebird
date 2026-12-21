@@ -10,7 +10,7 @@ header p{margin:8px 0 0;color:#dbe4ee;max-width:68ch}
 .hbtn{margin-left:auto;align-self:center;background:#fff;color:var(--slate);border-color:#fff;font:700 15px/1 system-ui,sans-serif}
 .hbtn svg{color:var(--scar)}
 .wm{font:900 clamp(36px,4vw,48px)/1 Nunito,Archivo,sans-serif;letter-spacing:-.01em;color:#fff}
-.wm b{color:#8cc0f0}
+.wm b{color:#4891D5}
 header h1,header .hh{font-size:clamp(30px,4.3vw,52px);max-width:22ch;margin:0 auto}
 header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 .hA{padding:28px max(24px,4vw) 30px}
