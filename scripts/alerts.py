@@ -363,7 +363,11 @@ def compose(sections, kinds, period="weekly"):
             f'height:auto;border:0;border-radius:14px 14px 0 0;background:{SLATE};color:#ffffff;{FONT};font-size:22px"></a>')
     intro = (f'<h1 style="margin:20px 0 6px;{FONT};font-size:24px;line-height:1.2;color:{SLATE}">{e(h1)}</h1>'
              f'<p style="margin:0 0 18px;{FONT};font-size:15px;line-height:1.5;color:{MUT}">{e(hello)}</p>')
-    foot = (f'<p style="margin:8px 0 0;{FONT};font-size:12px;line-height:1.5;color:{MUT}">{e(DISCLOSURE)} {e(FOOTER)}</p>'
+    to, ask, act = (("weekly", "Want updates more often?", "Switch to the weekly update") if period == "monthly" else
+                    ("monthly", "Too many emails?", "Switch to the monthly summary"))
+    switch = (f'<p style="margin:16px 0 0;{FONT};font-size:14px;line-height:1.5;color:{SLATE}"><b>{ask}</b> '
+              f'<a href="{SITE}alerts-frequency.html?to={to}" style="color:{BLUE};font-weight:700">{act}</a></p>')
+    foot = switch + (f'<p style="margin:8px 0 0;{FONT};font-size:12px;line-height:1.5;color:{MUT}">{e(DISCLOSURE)} {e(FOOTER)}</p>'
             f'<p style="margin:8px 0 0;{FONT};font-size:12px;color:{MUT}"><a href="{SITE}" style="color:{BLUE}">ratebird</a> · '
             f'<a href="{SITE}privacy.html" style="color:{BLUE}">Privacy</a></p>')
     body = (f'<div style="max-width:600px;margin:0 auto">{head}'
