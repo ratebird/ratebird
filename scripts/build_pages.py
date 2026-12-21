@@ -53,7 +53,7 @@ def main():
     idx.write_text(s)
     net = ROOT / "internet.html"
     net.write_text(site_header.new_tabs(site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True, alerts_hash="alerts-internet"))))
-    for name in ("terms.html", "privacy.html"):
+    for name in ("terms.html", "privacy.html", "alerts-frequency.html"):
         f = ROOT / name
         t = f.read_text()
         # Same header and bill tabs as every other page (Ken's rule), not just the wordmark.
