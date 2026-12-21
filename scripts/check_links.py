@@ -13,6 +13,9 @@ Writes a Markdown report to stdout (and to $GITHUB_STEP_SUMMARY when
 set). Exits 1 if an internal link is broken.
 """
 import concurrent.futures as cf
+import sys as _sys
+_sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+import site_header
 import html.parser, json, os, pathlib, re, sys, urllib.parse, urllib.request, ssl
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -85,6 +88,12 @@ def main():
                 tp = parsed.get(target) or parse(target)
                 if frag not in tp.ids:
                     bad.append(f'{rel}: `{v}` points to a missing section #{frag}')
+    # Every link opens in a new tab, except the bill tabs, the logo and #jump links.
+    for f in parsed:
+        rel = f.relative_to(ROOT).as_posix()
+        for t in re.findall(r'<a\b[^>]*>', site_header._TABS.sub('', f.read_text())):
+            if 'target=' not in t and not site_header.link_is_exempt(t[2:-1]):
+                bad.append(f'{rel}: link `{t[:90]}` does not open in a new tab')
     data = json.loads((ROOT / 'data.json').read_text())
     for u in data['utilities']:
         for o in u['offers']:

@@ -49,10 +49,13 @@ def main():
     # One shared header on the Electric and Internet pages (gas.html copies Electric).
     idx = ROOT / "index.html"
     s = site_header.inject(idx.read_text(), site_header.render(cur="electric", main_h1=True, alerts_here=True))
-    s = same_alert_wording(s)
+    s = site_header.new_tabs(same_alert_wording(s))
     idx.write_text(s)
     net = ROOT / "internet.html"
-    net.write_text(site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True)))
+    net.write_text(site_header.new_tabs(site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True))))
+    for name in ("terms.html", "privacy.html"):
+        f = ROOT / name
+        f.write_text(site_header.new_tabs(f.read_text()))
     for old, new in SWAPS:
         if old not in s:
             sys.exit(f"build_pages: expected text not found in index.html:\n{old}")

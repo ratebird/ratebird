@@ -353,7 +353,7 @@ def main():
         if f.name not in pages:
             f.unlink()
     for name, s in pages.items():
-        (OUT / name).write_text(s)
+        (OUT / name).write_text(site_header.new_tabs(s))
     sm = ['https://ratebird.github.io/ratebird/', 'gas.html', 'internet.html', 'bill.html', 'how-we-rank.html', 'ohio/'] + \
          ['ohio/' + n for n in sorted(pages) if n != 'index.html']
     urls = ''.join(f'  <url><loc>{u if u.startswith("http") else BASE + u}</loc><lastmod>{UPDATED}</lastmod></url>\n' for u in sm)
@@ -449,8 +449,8 @@ def rank_page():
 
 
 def extra():
-    (ROOT / 'bill.html').write_text(bill_page())
-    (ROOT / 'how-we-rank.html').write_text(rank_page())
+    (ROOT / 'bill.html').write_text(site_header.new_tabs(bill_page()))
+    (ROOT / 'how-we-rank.html').write_text(site_header.new_tabs(rank_page()))
 
 
 _main = main
