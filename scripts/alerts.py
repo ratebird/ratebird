@@ -42,6 +42,7 @@ MIN_TERM = 6             # fixed offers shorter than this are left out, like the
 MIN_SAVE = 0.03          # an offer must be at least 3% below the rate we compare to
 RENOTIFY = 0.01          # a later energy alert needs a price at least 1% below the last one we sent
 MIN_DAYS = 7             # at most one energy or internet price alert per bill a week
+MONTHLY_DAYS = 30        # "Monthly summary" subscribers: price news at most once every 30 days
 NET_MIN_SAVE = 5         # internet plan must be at least $5/month cheaper
 CONTRACT_DAYS = 42       # contract reminder: 6 weeks before the end month
 PROMO_DAYS = 30          # promo reminder: about a month before
@@ -386,11 +387,15 @@ def plan_for(sub, today, data, force=False):
     zip_ = str(md.get("zip") or "").strip()[:5]
     tstr = today.isoformat()
 
-    def recent(key):
+    def recent(key, days=MIN_DAYS):
         try:
-            return (today - dt.date.fromisoformat(st.get(key, ""))).days < MIN_DAYS
+            return (today - dt.date.fromisoformat(st.get(key, ""))).days < days
         except ValueError:
             return False
+
+    # "Monthly summary": price alerts (better offer, cheaper plan, new provider) wait until 30 days
+    # after the last one, then go out together. Contract and promo reminders are never held.
+    held = md.get("frequency") == "monthly" and not force and recent("rb_m_date", MONTHLY_DAYS)
 
     for cat, c in (("electric", "e"), ("gas", "g")):
         bill = md.get("bill", "")
@@ -411,8 +416,8 @@ def plan_for(sub, today, data, force=False):
             if m and m - dt.timedelta(days=CONTRACT_DAYS) <= today <= m + dt.timedelta(days=31):
                 why = "contract"
                 new["rb_contract_sent"] = md["contract_end"]
-        if not why and md.get("rate_alerts") == "yes" and best and okey(best) != st.get(f"rb_{c}_key") \
-                and not recent(f"rb_{c}_date"):
+        if not why and not held and md.get("rate_alerts") == "yes" and best \
+                and okey(best) != st.get(f"rb_{c}_key") and not recent(f"rb_{c}_date"):
             last = st.get(f"rb_{c}_price")
             if last is None or eff(best, cat) <= float(last) * (1 - RENOTIFY):
                 why = "drop"
@@ -439,10 +444,10 @@ def plan_for(sub, today, data, force=False):
         else:
             known = set(filter(None, str(st.get("rb_i_prov", "")).split("|")))
             added = [n for n in names if known and n not in known]
-            if md.get("internet_new_provider") == "yes" and (added or force):
+            if md.get("internet_new_provider") == "yes" and (added or force) and not held:
                 sections.append(net_section("new", zip_, pay, speed, new=added or names[:1]))
                 kinds.append("new")
-            if md.get("internet_cheaper") == "yes" and plans and (force or (
+            if md.get("internet_cheaper") == "yes" and plans and not held and (force or (
                     f'{plans[0]["prov"]}|{plans[0]["name"]}|{plans[0]["price"]}' != st.get("rb_i_key")
                     and not recent("rb_i_date"))):
                 sections.append(net_section("cheaper", zip_, pay, speed, plans=plans))
@@ -454,13 +459,15 @@ def plan_for(sub, today, data, force=False):
                     sections.append(net_section("promo", zip_, pay, speed))
                     kinds.append("promo")
                     new["rb_promo_sent"] = pe
-        if names:
-            new["rb_i_prov"] = "|".join(names)
+        if names and not (held and md.get("internet_new_provider") == "yes"):
+            new["rb_i_prov"] = "|".join(names)   # while held, keep the old list so a new provider waits for the summary
         if plans and ("welcome" in kinds or "cheaper" in kinds):
             new.update({"rb_i_key": f'{plans[0]["prov"]}|{plans[0]["name"]}|{plans[0]["price"]}', "rb_i_date": tstr})
 
     if welcome:
         new["rb_welcomed"] = tstr
+    if welcome or {"drop", "new", "cheaper"} & set(kinds):
+        new["rb_m_date"] = tstr
     if not sections:
         return None if new == st else (None, None, {**md, **new})
     subject, body = compose(sections, kinds)

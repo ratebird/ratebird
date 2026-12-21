@@ -160,7 +160,7 @@ body.noscroll{overflow:hidden}
 .wend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 8px 28px}.wend label{min-height:0;display:inline;font-weight:600}.wend input{width:auto;min-height:38px}.wend input[type=radio]{min-height:0;width:18px;height:18px;margin:0 4px 0 0;vertical-align:-3px}.wtl{font-weight:600;font-size:.9em}.wrt input{width:110px}.wrh{margin:6px 0 0}#wTypeBox label{font-weight:400}
 .wsend{grid-column:1/-1;display:flex;gap:8px;max-width:560px}.wsend input{flex:1 1 auto}.wsend button{flex:none;padding:0 18px;background:var(--scar);color:#fff;border-color:var(--scar);white-space:nowrap}
 .small{font-size:13px;color:var(--mut)}
-.wnet{display:grid;gap:6px;margin-left:28px}.wnet .wck{margin:0;min-height:0;font-size:15px}.wnet label{min-height:0}.wpair input[type=month]{width:auto}.wpair{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.wpair label{font-weight:600;min-height:0}.wpair input{width:110px;min-height:38px}#wIeBox .small{flex-basis:100%}
+.wwhen{margin-top:4px}.wwhen summary{cursor:pointer;color:var(--link,#1d5fc4);font-size:14px}.wwhen ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}.wnet{display:grid;gap:6px;margin-left:28px}.wnet .wck{margin:0;min-height:0;font-size:15px}.wnet label{min-height:0}.wpair input[type=month]{width:auto}.wpair{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.wpair label{font-weight:600;min-height:0}.wpair input{width:110px;min-height:38px}#wIeBox .small{flex-basis:100%}
 .wzip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.wzip label{font-weight:700;min-height:0}.wzip input{width:110px}.wzip .small{flex-basis:100%}
 .box h2 label,.box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
 .boxes{align-items:start}
@@ -297,6 +297,17 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
       <div class="wend" id="wTypeBox" role="radiogroup" aria-label="Offer type"><span class="wtl">Offer type</span><label><input type="radio" name="wType" value="fixed" checked> Fixed</label><label><input type="radio" name="wType" value="variable"> Variable</label><label><input type="radio" name="wType" value="both"> Both</label></div>
       <label class="wck"><input type="checkbox" id="wEnd"> <span>My contract is about to end</span></label>
       <div class="wend" id="wEndBox" hidden><label for="wEndM">Contract ends</label><input type="month" id="wEndM"><span class="small">We'll email you about 6 weeks before, so you can pick a new plan in time.</span></div>
+    </fieldset>
+    <fieldset id="wFreq"><legend>How often</legend>
+      <label class="wck"><input type="radio" name="wFreq" value="instant" checked> <span>When something changes <span class="small">(at most one price alert a week)</span></span></label>
+      <label class="wck"><input type="radio" name="wFreq" value="monthly"> <span>Monthly summary <span class="small">(at most one price alert a month)</span></span></label>
+      <details class="wwhen"><summary>When we email you</summary><ul class="small">
+        <li>Never more than one email a day. Anything due the same day comes in one email.</li>
+        <li>Electric and gas: only when an offer beats your rate (or the standard price) by at least 3%. Teaser offers don't count, and fixed offers must run at least 6 months.</li>
+        <li>We don't repeat an offer. A later alert needs a price at least 1% lower than the one we last sent you.</li>
+        <li>Internet: only when a plan at your speed or faster costs at least $5 a month less than you pay, and once for each new provider in your ZIP.</li>
+        <li>Contract and promo reminders go out once, about 6 weeks (contract) or a month (promo) before the date you gave us, whichever option you pick.</li>
+      </ul></details>
     </fieldset>
     <label class="wck"><input type="checkbox" id="wNews"> <span>Occasional Ohio energy and internet news <span class="small">(a few times a year)</span></span></label>
     <div class="wzip"><label for="wZip">ZIP code <span class="small">(optional)</span></label><input id="wZip" name="metadata__zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code" placeholder="e.g. 43215"><span class="small" id="wZh">So we can flag local deals, like your town's group rate.</span></div>
@@ -581,6 +592,7 @@ $('wform').addEventListener('submit',e=>{
     electric_utility:E?wUtil('electric'):'',electric_rate:E?$('wEv').value.trim():'',
     gas_utility:G?wUtil('gas'):'',gas_rate:G?$('wGv').value.trim():'',
     rate_alerts:E||G?($('wDrop').checked?'yes':'no'):'',offer_type:E||G?type:'',contract_end:E||G?end:'',news:$('wNews').checked?'yes':'no',
+    frequency:document.querySelector('input[name=wFreq]:checked').value,
     internet:I?'yes':'',internet_pay:I?ip:'',internet_speed:I?is:'',internet_cheaper:I?($('wIc').checked?'yes':'no'):'',
     internet_new_provider:I?($('wIn').checked?'yes':'no'):'',internet_promo_end:I&&$('wIe').checked?$('wIeM').value:''};
   const h=$('wHid');h.textContent='';
