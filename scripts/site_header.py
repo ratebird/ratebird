@@ -50,8 +50,25 @@ def link_is_exempt(attrs):
             or re.search(r'class=\\?"(wml|wm)\b', attrs) is not None)
 
 
+# ---------- cache busting ----------
+# GitHub Pages lets browsers keep CSS/JS for 10 minutes, so a style change could show on some
+# pages and not others (Ken saw the new Ohio outline but the old "bird" color, 2026-12-21).
+# Every page passes through new_tabs(), so it also stamps these files with a hash of their content.
+import hashlib
+_BUST = re.compile(r'((?:site|local)\.css|billscan\.js)(?:\?v=[0-9a-f]+)?(?=["\'])')
+
+
+def _ver(name):
+    f = ROOT / ('ohio/local.css' if name == 'local.css' else name)
+    return hashlib.md5(f.read_bytes()).hexdigest()[:8] if f.exists() else ''
+
+
+def bust(html):
+    return _BUST.sub(lambda m: m.group(1) + (f'?v={_ver(m.group(1))}' if _ver(m.group(1)) else ''), html)
+
+
 def new_tabs(html):
-    """Add target="_blank" rel="noopener" to every link that lacks a target."""
+    """Add target="_blank" rel="noopener" to every link that lacks a target (and stamp CSS/JS versions)."""
     keep = {}
 
     def mask(m):
@@ -72,4 +89,4 @@ def new_tabs(html):
     s = _A.sub(fix, s)
     for k, v in keep.items():
         s = s.replace(k, v)
-    return s
+    return bust(s)
