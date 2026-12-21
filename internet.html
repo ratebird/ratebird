@@ -171,6 +171,8 @@ body.noscroll{overflow:hidden}
 .boxes{align-items:start}
 .steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:0;list-style:none;counter-reset:st}
 .steps li{counter-increment:st;position:relative;padding-left:40px;flex:1 1 0;min-width:220px;line-height:1.4;font-size:18px;text-wrap:balance}.nw{white-space:nowrap}
+.sy{display:none}
+@media(max-width:600px){.steps{flex-wrap:nowrap;gap:6px;margin-bottom:10px}.steps li{min-width:0;padding-left:24px;font-size:14px;line-height:1.3}ol.steps li::before{width:19px;height:19px;font-size:12px;top:0}.steps .sx{display:none}.steps .sy{display:inline}}
 .steps li::before{content:counter(st);position:absolute;left:0;top:-1px;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--scar);color:#fff;font-weight:800;font-size:16px}
 .ib{display:inline-grid;place-items:center;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;font:700 13px Georgia,serif;font-style:italic;background:var(--panel);border:1.5px solid var(--gray);color:var(--ink);vertical-align:middle;cursor:pointer}
 .ib[aria-expanded=true]{background:var(--scar);border-color:var(--scar);color:#fff}
@@ -230,7 +232,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <nav class="tabs" aria-label="Bills"><div class="wrap"><a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>Electric</a><a href="gas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2s6 5.5 6 11a6 6 0 0 1-12 0c0-2.6 1.4-4.6 2.6-5.8.3 1.9 1.3 3.1 2.4 3.6C10.5 7.6 12 2 12 2Z" fill="currentColor"/></svg>Gas</a><a href="internet.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5ZM2.3 9.4a14 14 0 0 1 19.4 0l-1.8 1.9a11.4 11.4 0 0 0-15.8 0L2.3 9.4Zm3.6 3.6a9 9 0 0 1 12.2 0l-1.8 1.9a6.4 6.4 0 0 0-8.6 0L5.9 13Z" fill="currentColor"/></svg>Internet</a></div></nav>
 <!-- /site-header -->
 <main><div class="wrap">
-<ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span>.</li><li><b>Add</b> what you pay now and your speed, if you know them.</li><li><b>See</b> who serves you and what it costs. Tap a provider for plans.</li></ol>
+<ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span>.</li><li><b>Add</b> <span class="sx">what you pay now and your speed, if you know them</span><span class="sy">price, speed</span>.</li><li><b>See</b> <span class="sx">who serves you and what it costs. Tap a provider for plans</span><span class="sy">who serves you</span>.</li></ol>
 <div class="ictl">
  <div><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 43215" autocomplete="postal-code"></div>
  <div><label for="pay">What you pay a month (optional)</label><input id="pay" inputmode="decimal" placeholder="e.g. 75" autocomplete="off"></div>
@@ -336,9 +338,9 @@ $('cMine').onclick=()=>{MINE=!MINE;render()};$('cClr').onclick=()=>{CMP.clear();
 $('cWhy').onclick=()=>{const h=$('cHow'),o=h.hidden;h.hidden=!o;$('cWhy').setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;e.preventDefault();const id=b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.pcard[open] .s-name')].map(x=>x.firstChild.textContent);render();document.querySelectorAll('details.pcard').forEach(d=>{if(op.includes(d.querySelector('.s-name').firstChild.textContent))d.open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});
 $('types').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){TYPE=b.dataset.k;render()}});
-for(const i of ['pay','spd'])$(i).addEventListener('input',()=>{render();try{sessionStorage.setItem('rbNet',JSON.stringify({pay:$('pay').value.trim(),spd:$('spd').value.trim()}))}catch(_){}});
-$('zip').addEventListener('input',()=>{const z=$('zip').value.trim();if(/^\d{5}$/.test(z))try{sessionStorage.setItem('rbZip',z)}catch(_){}if(/^\d{5}$/.test(z)&&!ZTRY){ZTRY=true;fetch('isp_zips.json').then(r=>r.ok?r.json():null).then(d=>{Z=d;if(d)$('asof').textContent='data as of '+d.as_of;render()}).catch(()=>render())}else render()});
-fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render();let z=(new URLSearchParams(location.search).get('zip')||'').replace(/\D/g,'').slice(0,5);if(z.length!==5)try{z=sessionStorage.getItem('rbZip')||''}catch(_){}if(z&&!$('zip').value){$('zip').value=z;$('zip').dispatchEvent(new Event('input'))}}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
+for(const i of ['pay','spd'])$(i).addEventListener('input',()=>{render();try{localStorage.setItem('rbNet',JSON.stringify({pay:$('pay').value.trim(),spd:$('spd').value.trim()}))}catch(_){}});
+$('zip').addEventListener('input',()=>{const z=$('zip').value.trim();if(/^\d{5}$/.test(z))try{localStorage.setItem('rbZip',z)}catch(_){}if(/^\d{5}$/.test(z)&&!ZTRY){ZTRY=true;fetch('isp_zips.json').then(r=>r.ok?r.json():null).then(d=>{Z=d;if(d)$('asof').textContent='data as of '+d.as_of;render()}).catch(()=>render())}else render()});
+fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render();let z=(new URLSearchParams(location.search).get('zip')||'').replace(/\D/g,'').slice(0,5);if(z.length!==5)try{z=localStorage.getItem('rbZip')||''}catch(_){}if(z&&!$('zip').value){$('zip').value=z;$('zip').dispatchEvent(new Event('input'))}}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
 // Speed helper: a simple rule of thumb, then fills the speed box.
 const NEED={p:2};
 function need(){const f=[...document.querySelectorAll('#need input:checked')].map(x=>x.value),p=NEED.p;
