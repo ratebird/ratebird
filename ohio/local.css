@@ -45,3 +45,4 @@ ul{padding-left:22px;max-width:80ch}li{margin:6px 0}
 .tz{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:light-dark(#fff4dc,#2d2410);color:light-dark(#8a5a00,#f2c14e);font-weight:700;font-size:11px;white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tscroll:focus-visible{outline:2px solid var(--scar);outline-offset:2px}
+.t .nw{white-space:nowrap}.pc td .sm{display:block}.pc td:last-child{white-space:nowrap}

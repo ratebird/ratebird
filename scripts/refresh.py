@@ -24,6 +24,7 @@ UTILS = [
 DEFAULT_RE = re.compile(
     r"((?:Price to Compar ?e|Standard Choice Offer|SCO|SSO|Standard Service Offer)[^$]{0,260}?"
     r"\bi ?s:? *\$ ?([0-9]*\.[0-9]+|[0-9]+ ?\.[0-9]+) *(?:/|per) *(kWh|ccf|mcf))", re.I)
+PERIOD_RE = re.compile(r"Effective ([A-Z][a-z]+ \d{1,2}, ?\d{4}),? (?:through|to|-) ([A-Z][a-z]+ \d{1,2}, ?\d{4})", re.I)
 UA = {"User-Agent": "Mozilla/5.0 (compatible; RatebirdRefresh/1.0)"}
 
 
@@ -49,6 +50,9 @@ def fetch(cat, tid):
     if not m:
         raise ValueError("default price not found")
     dprice, dunit = float(m.group(2).replace(" ", "")), m.group(3).lower()
+    # Gas pages print the period right after the price ("- Effective November 25, 2026 through
+    # December 29, 2026"); electric pages put it inside the Price to Compare sentence (defText).
+    pm = PERIOD_RE.search(text, m.end(), m.end() + 200)
     body = urllib.parse.urlencode({
         "__EVENTTARGET": "ctl00$ContentPlaceHolder1$lnkExportToCSV", "__EVENTARGUMENT": "",
         "__VIEWSTATE": field("__VIEWSTATE"), "__VIEWSTATEGENERATOR": field("__VIEWSTATEGENERATOR"),
@@ -74,7 +78,8 @@ def fetch(cat, tid):
             "url": fix_url(r.get("SignUpNowURL") or r.get("SupplierWebSiteUrl", "")),
         })
     return {"def": round(dprice * scale, 4), "unit": "kWh" if dunit == "kwh" else "ccf",
-            "defText": m.group(1).strip(), "offers": offers}
+            "defText": m.group(1).strip(), "defPeriod": f"{pm.group(1)} through {pm.group(2)}" if pm else "",
+            "offers": offers}
 
 
 BUNDLE_RE = re.compile(r"\b(only|must|requires?|required)\b[^.]{0,80}\bbundl", re.I)

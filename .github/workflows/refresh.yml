@@ -29,10 +29,10 @@ jobs:
           python scripts/build_local.py
       - name: Commit if anything changed
         run: |
-          git add -N ohio bill.html how-we-rank.html history.json 2>/dev/null || true
-          if git diff --quiet -- data.json history.json ohio bill.html how-we-rank.html sitemap.xml; then echo "No changes"; exit 0; fi
+          git add -N ohio calendar bill.html how-we-rank.html history.json 2>/dev/null || true
+          if git diff --quiet -- data.json history.json ohio calendar bill.html how-we-rank.html sitemap.xml; then echo "No changes"; exit 0; fi
           git config user.name "ratebird-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json history.json ohio bill.html how-we-rank.html sitemap.xml
+          git add data.json history.json ohio calendar bill.html how-we-rank.html sitemap.xml
           git commit -m "Daily offer refresh $(date -u +%F)"
           git push
