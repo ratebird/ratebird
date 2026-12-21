@@ -13,7 +13,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import site_header
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BASE = "https://ratebird.github.io/ratebird/"
+import site_url
+BASE = site_url.base()  # pages pass through site_header.new_tabs(), which points them at this address first
 
 SWAPS = [
     ("<title>Ohio Electric &amp; Gas Rate Checker: Compare Every Supplier Offer | Ratebird</title>",

@@ -18,7 +18,8 @@ import site_header
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'ohio'
-BASE = 'https://ratebird.github.io/ratebird/'
+import site_url
+BASE = site_url.base()
 E = html.escape
 
 
@@ -361,7 +362,7 @@ def main():
             f.unlink()
     for name, s in pages.items():
         (OUT / name).write_text(site_header.new_tabs(s))
-    sm = ['https://ratebird.github.io/ratebird/', 'gas.html', 'internet.html', 'bill.html', 'how-we-rank.html', 'ohio/'] + \
+    sm = [BASE, 'gas.html', 'internet.html', 'bill.html', 'how-we-rank.html', 'ohio/'] + \
          ['ohio/' + n for n in sorted(pages) if n != 'index.html']
     urls = ''.join(f'  <url><loc>{u if u.startswith("http") else BASE + u}</loc><lastmod>{UPDATED}</lastmod></url>\n' for u in sm)
     urls += f'  <url><loc>{BASE}privacy.html</loc></url>\n  <url><loc>{BASE}terms.html</loc></url>\n'
