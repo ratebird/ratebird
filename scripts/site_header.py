@@ -31,3 +31,42 @@ def inject(html, block):
     else:
         a = html.index('<header class="hA">'); b = html.index('</nav>', html.index('<nav class="tabs"')) + len('</nav>')
     return html[:a] + block + html[b:]
+
+
+# ---------- every link opens in a new tab ----------
+# Ken's rule (2026-12-21): all links open in a new tab. Exceptions, because a
+# new tab there would break moving around the site: the Electric | Gas |
+# Internet tab bar, the Ratebird logo (home) link, and same-page #jump links.
+_TABS = re.compile(r'<nav class="tabs".*?</nav>', re.S)
+_A = re.compile(r'<a\b([^>]*)>')
+
+
+def link_is_exempt(attrs):
+    href = re.search(r'href=\\?"([^"\\]*)', attrs)
+    href = href.group(1) if href else ''
+    return (not href or href.startswith('#') or re.search(r'class=\\?"(wml|wm)\b', attrs) is not None)
+
+
+def new_tabs(html):
+    """Add target="_blank" rel="noopener" to every link that lacks a target."""
+    keep = {}
+
+    def mask(m):
+        keep[f'\0TABS{len(keep)}\0'] = m.group(0)
+        return f'\0TABS{len(keep) - 1}\0'
+
+    s = _TABS.sub(mask, html)
+
+    def fix(m):
+        attrs = m.group(1)
+        if 'target=' in attrs or link_is_exempt(attrs):
+            return m.group(0)
+        q = '\\"' if '\\"' in attrs else '"'
+        if 'rel=' not in attrs:
+            attrs += f' rel={q}noopener{q}'
+        return f'<a{attrs} target={q}_blank{q}>'
+
+    s = _A.sub(fix, s)
+    for k, v in keep.items():
+        s = s.replace(k, v)
+    return s
