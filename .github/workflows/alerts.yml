@@ -33,5 +33,6 @@ jobs:
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           ALERTS_MODE: ${{ github.event_name == 'push' && 'test' || inputs.mode || vars.ALERTS_MODE || 'dry-run' }}
+          EMAIL_HEADER_IMG: ${{ github.event_name == 'push' && format('https://raw.githubusercontent.com/ratebird/ratebird/{0}/email-header.png', github.sha) || '' }}
           ALERTS_TEST_IDS: ${{ vars.ALERTS_TEST_IDS || 'sub_2011n1fr7d861bzp833k64pwav' }}
         run: python scripts/alerts.py
