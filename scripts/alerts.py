@@ -465,7 +465,13 @@ def main():
             continue
         md = sub.get("metadata") or {}
         if mode == "test":   # every section, and nothing remembered, so the test can repeat
-            sub = {**sub, "metadata": {k: v for k, v in md.items() if not k.startswith("rb_")}}
+            tm = {k: v for k, v in md.items() if not k.startswith("rb_")}
+            if tm.get("internet") != "yes":   # sample internet answers so the test shows those emails too
+                nxt = (today.replace(day=1) + dt.timedelta(days=40)).strftime("%Y-%m")
+                tm.update({"internet": "yes", "zip": tm.get("zip") or "43215", "internet_pay": "85",
+                           "internet_speed": "300", "internet_cheaper": "yes", "internet_new_provider": "yes",
+                           "internet_promo_end": nxt})
+            sub = {**sub, "metadata": tm}
         r = plan_for(sub, today, data)
         if mode == "test" and r and r[0] is None:
             r = None
