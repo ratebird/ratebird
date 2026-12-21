@@ -2,17 +2,17 @@
 
 Reads each confirmed subscriber's signup answers (Buttondown metadata, set by the
 alerts form on the site), compares them with today's data.json, internet.json and
-isp_zips.json, and emails anyone who has something new:
+isp_zips.json, and sends:
 
   * welcome      the first run after someone confirms
-  * energy       an electric or gas offer beats their rate (at least MIN_SAVE cheaper)
-  * contract     about 6 weeks before the contract end month they gave
-  * internet     a cheaper plan at their speed in their ZIP, a new provider in
-                 their ZIP, or about a month before their promo price ends
+  * update       then one email every 7 days ("weekly", default) or 30 days ("monthly"),
+                 even when nothing changed: electric/gas offers that beat their rate
+                 (at least MIN_SAVE cheaper), cheaper internet plans at their speed,
+                 new providers in their ZIP, and contract/promo reminders that fall
+                 before the next update
 
-Everything a subscriber gets in one run goes in ONE email. What we already told
-them is kept in their own metadata (keys starting rb_), so nobody gets the same
-alert twice. Buttondown's free plan has no automations or segments, so this job
+Everything for one subscriber goes in ONE email. When we last emailed them and which
+reminders went out is kept in their own metadata (keys starting rb_). Buttondown's free plan has no automations or segments, so this job
 does the work and uses the API's "send this email to this subscriber" call.
 
 Modes (ALERTS_MODE): off, dry-run (default: count only, send nothing),
@@ -40,8 +40,8 @@ USAGE = {"electric": 900, "gas": 70}        # typical Ohio home, same as the sit
 UNIT = {"electric": "kWh", "gas": "ccf"}
 MIN_TERM = 6             # fixed offers shorter than this are left out, like the site's "lowest fixed" box
 MIN_SAVE = 0.03          # an offer must be at least 3% below the rate we compare to
-RENOTIFY = 0.01          # a later energy alert needs a price at least 1% below the last one we sent
-MIN_DAYS = 7             # at most one energy or internet price alert per bill a week
+MIN_DAYS = 7             # "weekly" update: one email every 7 days
+MONTHLY_DAYS = 30        # "monthly" summary: one email every 30 days
 NET_MIN_SAVE = 5         # internet plan must be at least $5/month cheaper
 CONTRACT_DAYS = 42       # contract reminder: 6 weeks before the end month
 PROMO_DAYS = 30          # promo reminder: about a month before
@@ -113,10 +113,6 @@ def energy_offers(u, cat, otype, compare):
             seen.add(k)
             best.append(o)
     return best
-
-
-def okey(o):
-    return f'{o["s"]}|{o["p"]}|{o.get("term", 0)}'
 
 
 def zip_providers(net, isp, zip_):
@@ -274,13 +270,13 @@ def sname(o):
     return " ".join(o["s"].split())
 
 
-def energy_section(cat, u, rate, otype, offers, why):
+def energy_section(cat, u, rate, otype, offers, why, period="weekly"):
     word = "electric" if cat == "electric" else "gas"
     cmp_ = rate or u["def"]
     util = short(u["name"])
     page = SITE + ("gas.html" if cat == "gas" else "") + "?" + urllib.parse.urlencode({"u": u["name"]})
     kind = {"fixed": "fixed-price ", "variable": "variable-price "}.get(otype, "")
-    tag = {"drop": f"{word} rate alert", "contract": "contract reminder", "welcome": f"your {word} snapshot"}[why]
+    tag = {"digest": f"your {period} {word} check", "contract": "contract reminder", "welcome": f"your {word} snapshot"}[why]
     if why == "contract":
         title = f"Your {word} contract ends soon"
     elif offers:
@@ -307,16 +303,16 @@ def energy_section(cat, u, rate, otype, offers, why):
     else:
         vs = f"your rate of {per(cat, rate)}" if rate else f"{util}'s standard price of {per(cat, u['def'])}"
         inner += para(f"No {kind}offer on {e(util)} beats {e(vs)} by {round(MIN_SAVE*100)}% or more today. "
-                      "We'll keep checking every morning and email you when one does.")
+                      f"We check every morning, and your next {period} update will show the latest.")
         inner += small_link(f"See every {word} offer", page)
     return card(title, inner, tag)
 
 
-def net_section(kind, zip_, pay, speed, plans=None, new=None):
+def net_section(kind, zip_, pay, speed, plans=None, new=None, period="weekly"):
     q = SITE + "internet.html?" + urllib.parse.urlencode({"zip": zip_})
     fine = ("Advertised prices often rise after the first year. Taxes, fees and equipment are extra. "
             "Check that the provider serves your exact address.")
-    if kind in ("cheaper", "welcome") and plans:
+    if kind in ("digest", "welcome") and plans:
         b = plans[0]
         inner = big("Save about", f"{money(pay - b['price'])} a month",
                     f"{money((pay - b['price']) * 12)} a year at the advertised price")
@@ -326,11 +322,11 @@ def net_section(kind, zip_, pay, speed, plans=None, new=None):
         inner += offer_table(top, rows) + button("See the full comparison", q)
         inner += f'<p style="margin:10px 0 0;{FONT};font-size:12px;color:{MUT}">{e(fine)}</p>'
         return card(f"A cheaper internet plan at your speed", inner,
-                    "internet price alert" if kind == "cheaper" else f"your internet snapshot · {zip_}")
-    if kind == "welcome":
-        return card(f"Internet in {zip_}", para("No plan beats what you pay at your speed today. We'll email you when "
-                    "one does, or when a new provider reaches your ZIP.") + small_link(f"See every provider in {zip_}", q),
-                    "your internet snapshot")
+                    f"your {period} internet check · {zip_}" if kind == "digest" else f"your internet snapshot · {zip_}")
+    if kind in ("digest", "welcome"):
+        return card(f"Internet in {zip_}", para(f"No plan beats what you pay at your speed today. Your next {period} "
+                    "update will show the latest, and any new provider in your ZIP.") + small_link(f"See every provider in {zip_}", q),
+                    f"your {period} internet check" if kind == "digest" else "your internet snapshot")
     if kind == "new":
         inner = para("The FCC's latest broadband map shows a new option serving at least part of your ZIP:")
         inner += bullets([f"<b>{e(n)}</b>" for n in new])
@@ -344,22 +340,24 @@ def net_section(kind, zip_, pay, speed, plans=None, new=None):
     return card("Your internet promo ends soon", inner + button("Compare providers in your ZIP", q), "promo reminder")
 
 
-SUBJECTS = {"drop": "An offer beats your rate", "contract": "Your energy contract ends soon",
-            "cheaper": "A cheaper internet plan at your speed", "new": "New internet provider in your area",
-            "promo": "Your internet promo price ends soon"}
+SUBJECTS = {"contract": "Your energy contract ends soon", "promo": "Your internet promo price ends soon",
+            "drop": "An offer beats your rate", "cheaper": "A cheaper internet plan at your speed",
+            "new": "New internet provider in your area"}
 
 
-def compose(sections, kinds):
+def compose(sections, kinds, period="weekly"):
     if "welcome" in kinds:
         subject = "You're set: Ratebird is watching your rates"
         hello = ("Thanks for confirming. Every morning we check every Ohio energy offer and the internet "
-                 "providers in your area. We'll email you only when there's something worth your time. "
+                 f"providers in your area, and you'll get a {period} update with what we found. "
                  "Here's where things stand today.")
         h1 = "You're all set"
     else:
-        subject = SUBJECTS[kinds[0]] + (" (and more)" if len(kinds) > 1 else "")
-        hello = "We checked today's prices against what you told us. Here's what we found."
-        h1 = SUBJECTS[kinds[0]]
+        h1 = f"Your {period} rate check"
+        notable = [k for k in kinds if k in SUBJECTS]
+        first = sorted(notable, key=list(SUBJECTS).index)[0] if notable else None
+        subject = h1 + (f": {SUBJECTS[first].lower()}" if first else "")
+        hello = "We checked today's prices against what you told us. Here's where things stand."
     head = (f'<a href="{SITE}" style="display:block;text-decoration:none"><img src="{HEADER_IMG}" width="600" '
             f'alt="Ratebird: we watch your rates, you keep the savings" style="display:block;width:100%;max-width:600px;'
             f'height:auto;border:0;border-radius:14px 14px 0 0;background:{SLATE};color:#ffffff;{FONT};font-size:22px"></a>')
@@ -386,11 +384,20 @@ def plan_for(sub, today, data, force=False):
     zip_ = str(md.get("zip") or "").strip()[:5]
     tstr = today.isoformat()
 
-    def recent(key):
+    def recent(key, days=MIN_DAYS):
         try:
-            return (today - dt.date.fromisoformat(st.get(key, ""))).days < MIN_DAYS
+            return (today - dt.date.fromisoformat(st.get(key, ""))).days < days
         except ValueError:
             return False
+
+    # Subscribers pick "Weekly" (default) or "Monthly summary" and get exactly that: a welcome when
+    # they confirm, then one update every 7 or 30 days, even when nothing changed. Reminders ride in
+    # the update before their date (the window looks one period further ahead).
+    monthly = md.get("frequency") == "monthly"
+    gap = MONTHLY_DAYS if monthly else MIN_DAYS
+    period = "monthly" if monthly else "weekly"
+    if not (force or welcome or not recent("rb_m_date", gap)):
+        return None
 
     for cat, c in (("electric", "e"), ("gas", "g")):
         bill = md.get("bill", "")
@@ -402,27 +409,16 @@ def plan_for(sub, today, data, force=False):
         rate = parse_rate(cat, u, md.get(f"{cat}_rate", ""))
         otype = md.get("offer_type") or "fixed"
         offers = energy_offers(u, cat, otype, rate or u["def"])
-        best = offers[0] if offers else None
-        why = None
-        if welcome:
-            why = "welcome"
-        elif md.get("contract_end") and st.get("rb_contract_sent") != md["contract_end"]:
+        why = "welcome" if welcome else "digest"
+        if not welcome and md.get("contract_end") and (force or st.get("rb_contract_sent") != md["contract_end"]):
             m = month_start(md["contract_end"])
-            if m and m - dt.timedelta(days=CONTRACT_DAYS) <= today <= m + dt.timedelta(days=31):
+            if force or (m and m - dt.timedelta(days=CONTRACT_DAYS + gap) <= today <= m + dt.timedelta(days=31)):
                 why = "contract"
                 new["rb_contract_sent"] = md["contract_end"]
-        if not why and md.get("rate_alerts") == "yes" and best and okey(best) != st.get(f"rb_{c}_key") \
-                and not recent(f"rb_{c}_date"):
-            last = st.get(f"rb_{c}_price")
-            if last is None or eff(best, cat) <= float(last) * (1 - RENOTIFY):
-                why = "drop"
-        if force and not why:
-            why = "drop"
-        if why:
-            sections.append(energy_section(cat, u, rate, otype, offers, why))
-            kinds.append(why)
-        if best and why in ("welcome", "drop", "contract"):
-            new.update({f"rb_{c}_key": okey(best), f"rb_{c}_price": round(eff(best, cat), 5), f"rb_{c}_date": tstr})
+        if why == "digest" and md.get("rate_alerts") == "no" and not force:
+            continue   # they only asked for the contract reminder
+        sections.append(energy_section(cat, u, rate, otype, offers, why, period))
+        kinds.append("drop" if why == "digest" and offers else why)
 
     if md.get("internet") == "yes":
         prov = zip_providers(net, isp, zip_)
@@ -434,7 +430,7 @@ def plan_for(sub, today, data, force=False):
         speed = int("".join(ch for ch in str(md.get("internet_speed", "")) if ch.isdigit()) or 0)
         plans = net_plans(prov, speed, pay)
         if welcome:
-            sections.append(net_section("welcome", zip_, pay, speed, plans=plans))
+            sections.append(net_section("welcome", zip_, pay, speed, plans=plans, period=period))
             kinds.append("welcome")
         else:
             known = set(filter(None, str(st.get("rb_i_prov", "")).split("|")))
@@ -442,28 +438,25 @@ def plan_for(sub, today, data, force=False):
             if md.get("internet_new_provider") == "yes" and (added or force):
                 sections.append(net_section("new", zip_, pay, speed, new=added or names[:1]))
                 kinds.append("new")
-            if md.get("internet_cheaper") == "yes" and plans and (force or (
-                    f'{plans[0]["prov"]}|{plans[0]["name"]}|{plans[0]["price"]}' != st.get("rb_i_key")
-                    and not recent("rb_i_date"))):
-                sections.append(net_section("cheaper", zip_, pay, speed, plans=plans))
-                kinds.append("cheaper")
             pe = md.get("internet_promo_end")
             if pe and (force or st.get("rb_promo_sent") != pe):
                 m = month_start(pe)
-                if force or (m and m - dt.timedelta(days=PROMO_DAYS) <= today <= m + dt.timedelta(days=31)):
+                if force or (m and m - dt.timedelta(days=PROMO_DAYS + gap) <= today <= m + dt.timedelta(days=31)):
                     sections.append(net_section("promo", zip_, pay, speed))
                     kinds.append("promo")
                     new["rb_promo_sent"] = pe
+            if md.get("internet_cheaper") != "no" or force:
+                sections.append(net_section("digest", zip_, pay, speed, plans=plans, period=period))
+                kinds.append("cheaper" if plans else "digest")
         if names:
             new["rb_i_prov"] = "|".join(names)
-        if plans and ("welcome" in kinds or "cheaper" in kinds):
-            new.update({"rb_i_key": f'{plans[0]["prov"]}|{plans[0]["name"]}|{plans[0]["price"]}', "rb_i_date": tstr})
 
     if welcome:
         new["rb_welcomed"] = tstr
-    if not sections:
+    if not sections:   # nothing we can report on (e.g. news only): no update email
         return None if new == st else (None, None, {**md, **new})
-    subject, body = compose(sections, kinds)
+    new["rb_m_date"] = tstr
+    subject, body = compose(sections, kinds, period)
     return subject, body, {**md, **new}
 
 
