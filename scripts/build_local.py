@@ -262,11 +262,14 @@ def isp_city(zs):
     return sorted([o for o in out if o[3] >= .05 and o[1] != 'Satellite'], key=lambda o: -o[3])
 
 
-def price_from(name):
+def price_from(name, tech):
+    """Cheapest advertised plan for this provider and connection type."""
     nl = name.lower()
     for p in NET['providers']:
-        if any(m in nl for m in p['match']) and p.get('plans'):
-            return min(x['price'] for x in p['plans'] if x.get('price'))
+        if any(m in nl for m in p['match']):
+            pk = 'Fixed wireless' if p['kind'] == '5G home' else p['kind']
+            ok = [x['price'] for x in p.get('plans', []) if x.get('price') and (x.get('kind') or pk) == tech]
+            return min(ok) if ok else None
     return None
 
 
@@ -297,7 +300,7 @@ def city_page(c):
     if isps:
         tr = ''
         for n, k, down, cov in isps[:10]:
-            pf = price_from(n)
+            pf = price_from(n, k)
             sp = f'{down/1000:g} Gbps' if down >= 1000 else f'{down} Mbps'
             tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{"$" + str(pf) if pf else "–"}</td></tr>'
         fiber = [n for n, k, _, cov in isps if k == 'Fiber' and cov >= .1]
@@ -305,7 +308,7 @@ def city_page(c):
                  + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
                  + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves.</p>'
                  f'<div class="tscroll"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Top speed</th><th class="n">Homes covered</th><th class="n">From /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
-                 f'<p class="cta"><a class="btn" href="../internet.html?zip={zs[0]}">See internet plans by ZIP</a></p>')
+                 f'<p class="cta"><a class="btn" href="../internet.html?zip={max(zs, key=lambda z: (ISP["zips"].get(z) or {}).get("homes", 0))}">See internet plans by ZIP</a></p>')
     zl = ', '.join(zs)
     body += f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
     body += '<h2>Other Ohio cities</h2><p class="chips">' + ''.join(f'<a href="{slug(o["name"])}.html">{E(o["name"])}</a>' for o in CITIES if o is not c) + '</p>'
@@ -376,9 +379,9 @@ def mock_bill(cat):
 <rect x="1" y="1" width="358" height="40" rx="10" fill="var(--panel)"/><text x="16" y="27" class="bt">YOUR {'ELECTRIC' if el else 'GAS'} UTILITY · Account summary</text>
 <rect x="14" y="56" width="332" height="44" rx="6" class="hl"/><text x="24" y="76" class="bb">Meter reading</text><text x="24" y="92" class="bs">{use}</text><circle cx="330" cy="78" r="12" class="num"/><text x="330" y="83" class="nt">1</text>
 <text x="24" y="124" class="bs">{dl} ........ $58.12</text>
-<rect x="14" y="138" width="332" height="58" rx="6" class="hl"/><text x="24" y="158" class="bb">{sup}</text><text x="24" y="176" class="bs">{rate} × usage ........ $85.50</text><circle cx="330" cy="167" r="12" class="num"/><text x="330" y="172" class="nt">2</text>
+<rect x="14" y="138" width="332" height="58" rx="6" class="hl"/><text x="24" y="158" class="bb">{sup}</text><text x="24" y="176" class="bs">{rate} × usage ........ {'$85.50' if el else '$40.10'}</text><circle cx="330" cy="167" r="12" class="num"/><text x="330" y="172" class="nt">2</text>
 <rect x="14" y="214" width="332" height="44" rx="6" class="hl"/><text x="24" y="234" class="bb">Message about shopping</text><text x="24" y="250" class="bs">{ptc}</text><circle cx="330" cy="236" r="12" class="num"/><text x="330" y="241" class="nt">3</text>
-<text x="24" y="284" class="bs">Total due ........ $143.62</text></svg>'''
+<text x="24" y="284" class="bs">Total due ........ {'$143.62' if el else '$98.22'}</text></svg>'''
 
 
 def bill_page():
