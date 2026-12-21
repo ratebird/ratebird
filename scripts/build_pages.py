@@ -1,13 +1,16 @@
 """Build gas.html from index.html.
 
 The Electric and Gas tabs run the same page code. index.html is the
-Electric page; this script copies it to gas.html with gas-specific
+Electric page; this script copies it to gas.html (after refreshing the shared header in index.html
+and internet.html from scripts/header.html) with gas-specific
 title, description, canonical link and starting tab, so each bill has
 its own web address. Run it after any change to index.html:
 
     python scripts/build_pages.py
 """
 import pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import site_header
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://ratebird.github.io/ratebird/"
@@ -28,7 +31,12 @@ SWAPS = [
 
 
 def main():
-    s = (ROOT / "index.html").read_text()
+    # One shared header on the Electric and Internet pages (gas.html copies Electric).
+    idx = ROOT / "index.html"
+    s = site_header.inject(idx.read_text(), site_header.render(cur="electric", main_h1=True, alerts_here=True))
+    idx.write_text(s)
+    net = ROOT / "internet.html"
+    net.write_text(site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True)))
     for old, new in SWAPS:
         if old not in s:
             sys.exit(f"build_pages: expected text not found in index.html:\n{old}")

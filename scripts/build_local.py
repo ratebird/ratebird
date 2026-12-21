@@ -11,7 +11,10 @@ internet.json, scripts/oh_cities.json (city ZIPs from the Census
 
     python scripts/build_local.py
 """
-import html, json, pathlib, re, statistics
+import html, json, pathlib, re, statistics, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import site_header
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'ohio'
@@ -98,10 +101,6 @@ ICON = {
 
 def page(path, title, desc, h1, sub, body, cur=None, crumbs=()):
     up = '../' * path.count('/')
-    tabs = ''.join(
-        f'<a href="{up}{h}"{" aria-current=\"page\"" if k == cur else ""}>{ICON[k]}{t}</a>'
-        for k, h, t in [('electric', './', 'Electric'), ('gas', 'gas.html', 'Gas'), ('internet', 'internet.html', 'Internet')])
-    tabs = tabs.replace(f'href="{up}./"', f'href="{up or "./"}"')
     bc = ''
     if crumbs:
         items = [('Ratebird', up or './')] + list(crumbs)
@@ -129,11 +128,11 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=()):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Nunito:wght@900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{up}ohio/local.css">
+<link rel="stylesheet" href="{up}site.css">
 <script data-goatcounter="https://ratebird.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<header><div class="wrap"><a class="wm" href="{up or './'}">rate<b>bird</b></a><span class="tg">We watch your rates. You keep the savings.</span><a class="hbtn" href="{up or './'}#alerts">Get free rate alerts</a></div></header>
-<nav class="tabs" aria-label="Bills"><div class="wrap">{tabs}</div></nav>
+{site_header.render(up=up, cur=cur)}
 <main><div class="wrap">
 {bc}
 <h1>{h1}</h1>

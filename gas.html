@@ -39,12 +39,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
 a{color:inherit}
-header{background:var(--slate);color:#fff;padding:24px max(24px,4vw) 28px;border-bottom:6px solid var(--scar)}
-header .wrap{display:flex;align-items:center;gap:32px}
-header .hl{flex:1 1 auto}
 .wrap{max-width:1180px;margin:0 auto}
-header h1{font-size:clamp(26px,4.5vw,42px)}
-header p{margin:8px 0 0;color:#dbe4ee;max-width:68ch}
 main{padding:16px}
 .controls label{min-height:2.6em;display:flex;align-items:flex-end}
 .controls{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -142,8 +137,6 @@ details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:
 summary{cursor:pointer;font-weight:600;min-height:32px}
 details .scroll{margin-top:10px}
 .empty{padding:14px;color:var(--mut)}
-.abtn{display:inline-flex;align-items:center;gap:8px;background:var(--scar);color:#fff;border:2px solid var(--scar);border-radius:10px;padding:0 16px;min-height:44px;font-weight:700;cursor:pointer;white-space:nowrap}.abtn svg{width:18px;height:18px;flex:none}.abtn:hover{filter:brightness(1.08)}
-.hbtn{margin-left:auto;align-self:center;background:#fff;color:var(--slate);border-color:#fff;font:700 15px/1 system-ui,sans-serif}.hbtn svg{color:var(--scar)}
 .acta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:18px 0 8px;padding:14px 18px;border-radius:14px;background:var(--panel)}.acta p{margin:0}.abot{margin-top:28px;border:2px solid var(--scar);background:none}.abot h2{font-size:22px;margin:0 0 4px}.abot div{flex:1 1 320px}
 .drawer{position:fixed;inset:0;z-index:50}.dscrim{position:absolute;inset:0;background:rgb(0 0 0/.45);animation:fd .2s}
 .dpanel{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);overflow:auto;background:var(--bg);box-shadow:-8px 0 30px rgb(0 0 0/.25);padding:22px 22px 28px;animation:sl .25s ease-out}
@@ -191,34 +184,20 @@ button.tag::after,.pq.t::after{content:" ⓘ";font-weight:400}
 .big.sm{font-size:20px}
 footer{border-top:6px solid var(--gray);padding:20px 16px 28px;font-size:13px;color:var(--mut);margin-top:28px;background:var(--panel)}
 footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;font-weight:600;margin-bottom:6px}.fnav a{color:var(--ink);text-decoration:none}.fnav a:hover{text-decoration:underline}.fcopy{margin-top:12px!important}
-
-.wm{font:900 clamp(36px,4vw,48px)/1 Nunito,Archivo,sans-serif;letter-spacing:-.01em;color:#fff}.wm b{color:#8cc0f0}
-header h1{font-size:clamp(30px,4.3vw,52px);max-width:22ch;margin:0 auto}
-header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
-.hA{padding:28px max(24px,4vw) 30px}.hA .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 40px}.hA .wm{grid-column:1/-1}.hA .hl{flex:1;text-align:center}.hA .wm{margin-bottom:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}.tgA{font:600 clamp(17px,1.8vw,21px) Inter,sans-serif;color:#cfe0f2}
-.deco{width:clamp(120px,13vw,190px);height:auto;display:block}@media(max-width:900px){.deco{display:none}.hA .wrap{grid-template-columns:minmax(0,1fr) auto}}
-.mA{flex:none;width:clamp(230px,27vw,340px);height:auto}@media(max-width:600px){.mA{display:none}.hA .wrap{grid-template-columns:1fr;gap:20px}}
 .faq{margin:28px 0 8px}.faq h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:10px}.faq details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:0 0 8px}.faq summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}.faq p{margin:0 0 12px;color:var(--mut);max-width:80ch}.faq a{color:var(--scar)}
-
-.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.06)}
-.tabs .wrap{display:flex;gap:4px;padding:0 16px}
-.tabs a{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:6px 22px;font:700 16px Inter,sans-serif;color:var(--mut);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-1px}
-.tabs a:hover{color:var(--ink);border-bottom-color:var(--line)}
-.tabs a[aria-current=page]{color:var(--scar);border-bottom-color:var(--scar)}
-.tabs svg{width:20px;height:20px;flex:none}
-@media(max-width:600px){.tabs .wrap{padding:0}.tabs a{flex:1 1 0;padding:6px 4px;font-size:15px;gap:6px}}
-
-@media(max-width:600px){.hA{padding:14px 16px 16px}.hA .wrap{gap:10px}.hA .wm{flex-wrap:nowrap;align-items:center;font-size:30px}.tgA{display:none}.hA .hbtn{margin-left:auto;min-height:40px;padding:0 12px;font-size:14px}.hA h1{font-size:23px;line-height:1.15}.hA .sub{display:none}}
 </style>
+<link rel="stylesheet" href="site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Ratebird free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The rate check is free and needs no signup. It runs in your browser, and what you type stays on your device. See How Ratebird makes money."}}, {"@type": "Question", "name": "What is Ohio's Apples to Apples chart?", "acceptedAnswer": {"@type": "Answer", "text": "Apples to Apples is the Public Utilities Commission of Ohio (PUCO) list of every electric and natural gas supplier offer for each utility, with price, contract length, cancellation fee and monthly fee. Ratebird pulls those charts every morning and sorts the offers against the rate on your bill."}}, {"@type": "Question", "name": "What is the Price to Compare?", "acceptedAnswer": {"@type": "Answer", "text": "It's your utility's standard supply price, the one you pay if you never picked a supplier. Electric bills call it the Price to Compare. For natural gas it may be called the Standard Choice Offer or the gas cost rate, depending on your utility. An offer only saves you money if its price, plus any monthly fee, is below what you pay now."}}, {"@type": "Question", "name": "Where do I find my rate on my bill?", "acceptedAnswer": {"@type": "Answer", "text": "Look in the supply or generation section of your bill. Electric rates are in dollars or cents per kWh. Gas rates are per ccf or per Mcf. If you already have a supplier, their name and price are shown there too. Tap the i next to \"Your rate now\" above for help."}}, {"@type": "Question", "name": "Which Ohio utilities does Ratebird cover?", "acceptedAnswer": {"@type": "Answer", "text": "All 10 that let you shop. Electric: AEP Ohio, Ohio Edison, The Illuminating Company, Toledo Edison, Duke Energy Ohio and AES Ohio. Natural gas: Columbia Gas of Ohio, Enbridge Gas Ohio, Duke Energy Ohio and CenterPoint Energy Ohio."}}, {"@type": "Question", "name": "Will switching suppliers change my service?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your utility still delivers your power or gas, reads your meter, sends your bill and handles outages. Only the supply price changes. Delivery charges are the same no matter which supplier you choose."}}, {"@type": "Question", "name": "What should I check before I switch?", "acceptedAnswer": {"@type": "Answer", "text": "Read the supplier's contract for the price, whether it is fixed or variable, the length of the term, any cancellation or monthly fee, and what price you move to when the term ends. Teaser prices often last only a month or a few bills. Ohio also gives you a short window after your utility's confirmation notice to cancel a new contract."}}, {"@type": "Question", "name": "How often are rates updated?", "acceptedAnswer": {"@type": "Answer", "text": "Every morning. Suppliers can change or end offers at any time, so always confirm the price on the supplier's site before you sign up. The date of the last update is shown at the bottom of this page."}}]}</script>
 </head>
 <body data-cat="gas">
-<header class="hA"><div class="wrap"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span><button type="button" class="abtn hbtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></div>
+<!-- site-header -->
+<header class="hA"><div class="wrap"><div class="wm"><a class="wml" href="./">rate<b>bird</b></a><span class="tgA">We watch your rates. You keep the savings.</span><button type="button" class="abtn hbtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></div>
 <svg class="deco" viewBox="0 0 218 239" aria-hidden="true"><path d="M10.0 31.0 L73.0 29.2 L89.1 35.8 L98.2 41.8 L107.4 46.0 L118.9 49.0 L139.6 44.8 L153.4 43.0 L167.2 34.0 L185.6 22.0 L207.6 14.2 L207.6 94.6 L200.7 98.2 L204.0 115.0 L197.1 139.0 L192.5 151.0 L176.4 169.0 L164.9 172.0 L151.1 181.0 L151.1 196.0 L137.3 217.0 L125.8 226.0 L112.0 229.0 L100.5 209.8 L79.9 217.0 L63.8 215.2 L43.1 205.0 L33.9 193.0 L24.7 187.0 L10.0 187.0Z" fill="rgba(255,255,255,.06)" stroke="#8cc0f0" stroke-width="5" stroke-linejoin="round"/></svg><div class="hl">
 <h1>See if you're overpaying for electricity, gas or internet in Ohio.</h1>
 <p class="sub">Free for Ohio homes. Check all three bills in about a minute, no signup.</p></div>
 <img class="mA" src="hero.png" alt="Ratebird as a superhero with a red cape, standing on a line with electric, gas and internet icons"></div></header>
 <nav class="tabs" aria-label="Bills"><div class="wrap"><a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>Electric</a><a href="gas.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2s6 5.5 6 11a6 6 0 0 1-12 0c0-2.6 1.4-4.6 2.6-5.8.3 1.9 1.3 3.1 2.4 3.6C10.5 7.6 12 2 12 2Z" fill="currentColor"/></svg>Gas</a><a href="internet.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5ZM2.3 9.4a14 14 0 0 1 19.4 0l-1.8 1.9a11.4 11.4 0 0 0-15.8 0L2.3 9.4Zm3.6 3.6a9 9 0 0 1 12.2 0l-1.8 1.9a6.4 6.4 0 0 0-8.6 0L5.9 13Z" fill="currentColor"/></svg>Internet</a></div></nav>
+<!-- /site-header -->
 
 <main><div class="wrap">
 <ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span> and pick your utility.</li><li><b>Enter</b> the rate from your bill.</li><li><b>See</b> offers that beat it. Tap one for details or to switch.</li></ol>
