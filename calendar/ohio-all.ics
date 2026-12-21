@@ -7,6 +7,26 @@ X-WR-CALNAME:Ratebird: Ohio price changes
 X-PUBLISHED-TTL:P1D
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 BEGIN:VEVENT
+UID:columbia-gas-of-ohio-rates-20261230@ratebird
+DTSTAMP:20261221T000000Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Columbia Gas of Ohio: new Standard Choice Offer
+DESCRIPTION:Columbia Gas of Ohio starts a new Standard Choice Offer today (
+ December 30\, 2026). On 2026-12-21 it was $0.552/ccf. If you pay the stand
+ ard price\, compare fixed offers before and after it changes. Prices from 
+ PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio/
+ columbia-gas-of-ohio-rates.html
+URL:https://ratebird.github.io/ratebird/ohio/columbia-gas-of-ohio-rates.htm
+ l
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Columbia Gas of Ohio: new Standard Choice Offer
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:aep-ohio-electricity-rates-20270101@ratebird
 DTSTAMP:20261221T000000Z
 DTSTART;VALUE=DATE:20270101
@@ -107,55 +127,36 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:columbia-gas-of-ohio-rates-20270101@ratebird
+UID:centerpoint-energy-ohio-rates-20270101@ratebird
 DTSTAMP:20261221T000000Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
-SUMMARY:Columbia Gas of Ohio: new Standard Choice Offer
-DESCRIPTION:Columbia Gas of Ohio starts a new Standard Choice Offer about t
- oday (January 1\, 2027). On 2026-12-21 it was $0.552/ccf. If you pay the s
- tandard price\, compare fixed offers before and after it changes. Prices f
- rom PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/o
- hio/columbia-gas-of-ohio-rates.html
-URL:https://ratebird.github.io/ratebird/ohio/columbia-gas-of-ohio-rates.htm
- l
-TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Columbia Gas of Ohio: new Standard Choice Offer
-TRIGGER:-P7D
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:enbridge-gas-ohio-rates-20270101@ratebird
-DTSTAMP:20261221T000000Z
-DTSTART;VALUE=DATE:20270101
-DTEND;VALUE=DATE:20270102
-SUMMARY:Enbridge Gas Ohio: new Standard Choice Offer
-DESCRIPTION:Enbridge Gas Ohio starts a new Standard Choice Offer about toda
- y (January 1\, 2027). On 2026-12-21 it was $0.397/ccf. If you pay the stan
+SUMMARY:CenterPoint Energy Ohio: new Standard Choice Offer
+DESCRIPTION:CenterPoint Energy Ohio starts a new Standard Choice Offer toda
+ y (January 1\, 2027). On 2026-12-21 it was $0.515/ccf. If you pay the stan
  dard price\, compare fixed offers before and after it changes. Prices from
   PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio
- /enbridge-gas-ohio-rates.html
-URL:https://ratebird.github.io/ratebird/ohio/enbridge-gas-ohio-rates.html
+ /centerpoint-energy-ohio-rates.html
+URL:https://ratebird.github.io/ratebird/ohio/centerpoint-energy-ohio-rates.
+ html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Enbridge Gas Ohio: new Standard Choice Offer
+DESCRIPTION:CenterPoint Energy Ohio: new Standard Choice Offer
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:duke-energy-ohio-gas-rates-20270101@ratebird
+UID:duke-energy-ohio-gas-rates-20270104@ratebird
 DTSTAMP:20261221T000000Z
-DTSTART;VALUE=DATE:20270101
-DTEND;VALUE=DATE:20270102
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
 SUMMARY:Duke Energy Ohio (gas): new Standard Service Offer
-DESCRIPTION:Duke Energy Ohio (gas) starts a new Standard Service Offer abou
- t today (January 1\, 2027). On 2026-12-21 it was $1.061/ccf. If you pay th
- e standard price\, compare fixed offers before and after it changes. Price
- s from PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebir
- d/ohio/duke-energy-ohio-gas-rates.html
+DESCRIPTION:Duke Energy Ohio (gas) starts a new Standard Service Offer toda
+ y (January 4\, 2027). On 2026-12-21 it was $1.061/ccf. If you pay the stan
+ dard price\, compare fixed offers before and after it changes. Prices from
+  PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio
+ /duke-energy-ohio-gas-rates.html
 URL:https://ratebird.github.io/ratebird/ohio/duke-energy-ohio-gas-rates.htm
  l
 TRANSP:TRANSPARENT
@@ -166,22 +167,21 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:centerpoint-energy-ohio-rates-20270101@ratebird
+UID:enbridge-gas-ohio-rates-20270113@ratebird
 DTSTAMP:20261221T000000Z
-DTSTART;VALUE=DATE:20270101
-DTEND;VALUE=DATE:20270102
-SUMMARY:CenterPoint Energy Ohio: new Standard Choice Offer
-DESCRIPTION:CenterPoint Energy Ohio starts a new Standard Choice Offer abou
- t today (January 1\, 2027). On 2026-12-21 it was $0.515/ccf. If you pay th
- e standard price\, compare fixed offers before and after it changes. Price
- s from PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebir
- d/ohio/centerpoint-energy-ohio-rates.html
-URL:https://ratebird.github.io/ratebird/ohio/centerpoint-energy-ohio-rates.
- html
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Enbridge Gas Ohio: new Standard Choice Offer
+DESCRIPTION:Enbridge Gas Ohio starts a new Standard Choice Offer today (Jan
+ uary 13\, 2027). On 2026-12-21 it was $0.397/ccf. If you pay the standard 
+ price\, compare fixed offers before and after it changes. Prices from PUCO
+  Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio/enbr
+ idge-gas-ohio-rates.html
+URL:https://ratebird.github.io/ratebird/ohio/enbridge-gas-ohio-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:CenterPoint Energy Ohio: new Standard Choice Offer
+DESCRIPTION:Enbridge Gas Ohio: new Standard Choice Offer
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT

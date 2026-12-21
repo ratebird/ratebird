@@ -7,16 +7,16 @@ X-WR-CALNAME:Ratebird: Duke Energy Ohio (gas) price changes
 X-PUBLISHED-TTL:P1D
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 BEGIN:VEVENT
-UID:duke-energy-ohio-gas-rates-20270101@ratebird
+UID:duke-energy-ohio-gas-rates-20270104@ratebird
 DTSTAMP:20261221T000000Z
-DTSTART;VALUE=DATE:20270101
-DTEND;VALUE=DATE:20270102
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
 SUMMARY:Duke Energy Ohio (gas): new Standard Service Offer
-DESCRIPTION:Duke Energy Ohio (gas) starts a new Standard Service Offer abou
- t today (January 1\, 2027). On 2026-12-21 it was $1.061/ccf. If you pay th
- e standard price\, compare fixed offers before and after it changes. Price
- s from PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebir
- d/ohio/duke-energy-ohio-gas-rates.html
+DESCRIPTION:Duke Energy Ohio (gas) starts a new Standard Service Offer toda
+ y (January 4\, 2027). On 2026-12-21 it was $1.061/ccf. If you pay the stan
+ dard price\, compare fixed offers before and after it changes. Prices from
+  PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio
+ /duke-energy-ohio-gas-rates.html
 URL:https://ratebird.github.io/ratebird/ohio/duke-energy-ohio-gas-rates.htm
  l
 TRANSP:TRANSPARENT
