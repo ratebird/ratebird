@@ -266,8 +266,8 @@ function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value.trim(),pay
 }
 $('types').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){TYPE=b.dataset.k;render()}});
 for(const i of ['pay','spd'])$(i).addEventListener('input',render);
-$('zip').addEventListener('input',()=>{const z=$('zip').value.trim();if(/^\d{5}$/.test(z)&&!ZTRY){ZTRY=true;fetch('isp_zips.json').then(r=>r.ok?r.json():null).then(d=>{Z=d;if(d)$('asof').textContent='data as of '+d.as_of;render()}).catch(()=>render())}else render()});
-fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render()}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
+$('zip').addEventListener('input',()=>{const z=$('zip').value.trim();if(/^\d{5}$/.test(z))try{sessionStorage.setItem('rbZip',z)}catch(_){}if(/^\d{5}$/.test(z)&&!ZTRY){ZTRY=true;fetch('isp_zips.json').then(r=>r.ok?r.json():null).then(d=>{Z=d;if(d)$('asof').textContent='data as of '+d.as_of;render()}).catch(()=>render())}else render()});
+fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render();let z='';try{z=sessionStorage.getItem('rbZip')||''}catch(_){}if(z&&!$('zip').value){$('zip').value=z;$('zip').dispatchEvent(new Event('input'))}}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
 </script>
 </body>
 </html>
