@@ -72,12 +72,6 @@ select,input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:8px 1
 .sw ol{margin:8px 0 4px;padding-left:22px;display:grid;gap:6px}
 .explain{font-size:13px;color:var(--mut);margin:6px 2px 18px;max-width:100ch}
 h2{font-size:22px;margin:4px 0 8px}
-.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:12px;padding:12px;margin:6px 0 8px}
-@media(max-width:900px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .fq{grid-column:1/-1}}
-#fReset{width:100%}
-.fbox{margin:6px 0 8px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:12px;background:var(--panel);padding:0}
-.fbox>summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px}
-.fbox .filters{border:0;border-radius:0;margin:0;padding:0 12px 12px;background:none}
 .count{font-size:13px;color:var(--mut);margin:0 2px 8px}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -191,10 +185,16 @@ button.tag::after,.pq.t::after{content:" ⓘ";font-weight:400}
 .catb{display:inline-flex;align-items:center;gap:6px;margin:18px 0 6px;padding:4px 12px 4px 8px;border-radius:999px;font-weight:700;font-size:14px;background:var(--panel);border:1px solid var(--line)}
 .catb svg{width:20px;height:20px;flex:none}
 .olay{display:block}
-@media(min-width:901px){.olay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
- .fside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
- .fside .fbox{margin-top:0}.fside .filters{grid-template-columns:1fr}.fside .fq{grid-column:auto}
- .fside .fbox>summary{pointer-events:none;list-style:none}.fside .fbox>summary::-webkit-details-marker{display:none}}
+.fbar{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:12px;padding:12px;margin:6px 0 8px}
+.flab{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 6px}.chips+.flab,.seg+.flab{margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip .cc{font-weight:500;color:var(--mut)}.chip[aria-pressed=true] .cc{color:#e6eef7}
+.chip[aria-pressed=true]::before{content:"\2713  ";font-weight:800}.chip:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;border-radius:0;min-height:42px;font:600 15px Inter,sans-serif;padding:8px 14px;background:none;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--slate);color:#fff}
+.fbar .fq{margin-top:12px}.fbar .fq input{width:100%;max-width:420px}
 .tip .x{float:right;min-height:30px;padding:2px 10px;font-size:13px}
 .rin{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.rin input{font-size:20px;font-weight:700;max-width:12em}.rin span{color:var(--mut);font-size:14px;white-space:nowrap}
 .big.sm{font-size:20px}
@@ -236,7 +236,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <details class="gloss" id="gloss"><summary>What do Fixed, Variable and Teaser mean?</summary><dl>
 <dt>Fixed price</dt><dd>The price per unit stays the same for the whole contract (the term). When the term ends, most suppliers move you to a new price, often variable, unless you pick another plan. Ratebird can remind you before that happens.</dd>
 <dt>Variable price</dt><dd>The price can change during the contract, usually every month, for as long as you stay. The rate shown is only today's starting price, so the savings shown are based on today's price and could shrink or flip later. Month-to-month variable plans let you leave anytime; a variable plan with a term (say 12 months) can still change every month during those 12 months.</dd>
-<dt>Teaser (intro) price</dt><dd>PUCO marks these as introductory offers. The low price lasts only a short time, often just the first month or first few bills, and then switches to a different price, usually a variable one that can be higher. Each one is marked with a Teaser price tag, and you can hide them all with the Teaser prices filter.</dd>
+<dt>Teaser (intro) price</dt><dd>PUCO marks these as introductory offers. The low price lasts only a short time, often just the first month or first few bills, and then switches to a different price, usually a variable one that can be higher. Each one is marked with a Teaser price tag, and they're hidden from the list unless you turn off the Teaser prices hidden button.</dd>
 <dt>Percent figures</dt><dd>Every percentage compares price per unit, including any monthly fee, against your rate (or the utility's standard price if you left your rate blank). Tap any percentage on the page to see the exact math.</dd>
 </dl></details>
 
@@ -254,21 +254,12 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 
 <p class="catb" data-cb></p>
 <h2 id="beatH">Offers that beat your rate</h2>
-<div class="olay"><aside class="fside">
-<details class="fbox" id="fbox"><summary id="fsum">Filter and sort</summary>
-<div class="filters" role="group" aria-label="Filter offers">
-  <div class="fq"><label for="fq">Supplier name</label><input id="fq" type="search" placeholder="Search suppliers"></div>
-  <div><label for="fType">Price type</label><select id="fType"><option value="">Any</option><option value="fixed">Fixed</option><option value="variable">Variable</option></select></div>
-  <div><label for="fTerm">Contract length</label><select id="fTerm"><option value="">Any</option><option value="mtm">Month to month</option><option value="6">6+ months</option><option value="12">12+ months</option><option value="24">24+ months</option><option value="max12">12 months or less</option></select></div>
-  <div><label for="fEtf">Cancellation fee</label><select id="fEtf"><option value="">Any</option><option value="0">None</option><option value="50">$50 or less</option><option value="100">$100 or less</option></select></div>
-  <div><label for="fFee">Monthly fee</label><select id="fFee"><option value="">Any</option><option value="0">None</option></select></div>
-  <div><label for="fBund">Gas + electric only offers</label><select id="fBund"><option value="hide">Hide</option><option value="">Show</option></select></div>
-  <div><label for="fIntro">Teaser prices</label><select id="fIntro"><option value="">Show</option><option value="hide">Hide</option></select></div>
-  <div><label for="fSort">Sort by</label><select id="fSort"><option value="sv">Biggest savings</option><option value="p">Lowest rate</option><option value="termD">Longest term</option><option value="term">Shortest term</option><option value="etf">Lowest cancel fee</option><option value="s">Supplier A to Z</option></select></div>
-  <div><button type="button" id="fReset">Reset</button></div>
-</div>
-</details>
-</aside><div class="ocol">
+<div class="olay"><div class="fbar" role="group" aria-label="Filter and sort offers">
+  <p class="flab">Show only <span style="font-weight:500">· the number is how many would beat your rate</span></p><div class="chips" id="fShow"></div>
+  <p class="flab">Hide</p><div class="chips" id="fHide"></div>
+  <p class="flab">Sort by</p><div class="seg" id="fSortB"></div>
+  <div class="fq"><label for="fq" class="vh">Supplier name</label><input id="fq" type="search" placeholder="Search suppliers"></div>
+</div><div class="ocol">
 <p class="count" id="count"></p>
 <div class="ohead" aria-hidden="true"><span>Supplier</span><span id="hRate">Rate</span><span id="hSv">vs your rate</span><span></span></div>
 <div class="olist" id="tb"></div>
@@ -343,7 +334,10 @@ const m2=n=>'$'+n.toFixed(2);
 const m0=n=>'$'+Math.round(n).toLocaleString();
 let DEFC=1;const pc=d=>Math.round(Math.abs(d)/DEFC*100)+'%';
 let CTX=null,D=null,cat='electric',UNIT='kWh',LIM=10;const CMP=new Set();let MINE=false;
-const FIDS=['fq','fType','fTerm','fEtf','fFee','fBund','fIntro','fSort'];const fv=i=>$(i).value;
+// Tap-button filters. 'Show only' buttons narrow the list; 'Hide' buttons start on. x = buttons that can't be on together.
+const FC=[{k:'fix',g:'s',a:'Fixed price',b:'Fixed price only',f:o=>fixed(o),x:['mtm']},{k:'y1',g:'s',a:'12+ months',b:'12+ months only',f:o=>(o.term||0)>=12,x:['mtm']},{k:'mtm',g:'s',a:'No contract',b:'No contract only',f:o=>(o.term||0)<=1,x:['fix','y1']},{k:'etf',g:'s',a:'No cancel fee',b:'No cancel fee only',f:o=>!o.etf},{k:'fee',g:'s',a:'No monthly fee',b:'No monthly fee only',f:o=>!o.fee},{k:'intro',g:'h',a:'Hide teaser prices',b:'Teaser prices hidden',f:o=>!o.intro,on:1},{k:'bund',g:'h',a:'Hide gas + electric only',b:'Gas + electric only hidden',f:o=>!o.bundle,on:1}];
+const FDEF=()=>new Set(FC.filter(c=>c.on).map(c=>c.k));let FON=FDEF(),FSORT='sv';const FSO=[['sv','Biggest savings'],['p','Lowest rate'],['termD','Longest term']];
+const fOK=(o,S)=>FC.every(c=>!S.has(c.k)||c.f(o));const fTog=(S,k)=>{const c=FC.find(x=>x.k===k);if(S.has(k))S.delete(k);else{S.add(k);(c.x||[]).forEach(y=>S.delete(y))}return S};
 const useDef={electric:900,gas:70};
 const utils=()=>D.utilities.filter(u=>u.cat===cat);
 const cur=()=>utils()[+$('util').value||0];
@@ -500,8 +494,8 @@ function render(){
   <tr><th scope="row">Monthly fee</th>${cell(c=>`<td>${c.o.fee?`<span class="w">$${c.o.fee}</span>`:'None'}</td>`)}</tr>
   <tr><th scope="row">Sign up</th>${cell(c=>`<td>${c.o.url?`<a class="go" href="${esc(c.o.url)}" target="_blank" rel="noopener">Switch →</a>`:''}<br><span class="small">${esc(c.o.ph)}</span></td>`)}</tr></tbody>`;
   // Tables
-  const q=fv('fq').trim().toLowerCase(),ty=fv('fType'),tm=fv('fTerm'),ef=fv('fEtf'),ff=fv('fFee'),fi=fv('fIntro'),so=fv('fSort');
-  const pass=o=>(!q||o.s.toLowerCase().includes(q))&&(!ty||(ty==='fixed'?fixed(o):!fixed(o)))&&(!tm||(tm==='mtm'?(o.term||0)<=1:tm==='max12'?(o.term||0)<=12:o.term>=+tm))&&(ef===''||(o.etf||0)<=+ef)&&(ff===''||!o.fee)&&(!fi||!o.intro)&&(!fv('fBund')||!o.bundle);
+  const q=$('fq').value.trim().toLowerCase(),so=FSORT,qok=o=>!q||o.s.toLowerCase().includes(q);
+  const pass=o=>qok(o)&&fOK(o,FON);
   const list=rows.filter(pass);
   const beat=list.filter(o=>o.d<0),worse=list.filter(o=>o.d>=0).sort((a,b)=>a.c-b.c);
   const cmp={sv:(a,b)=>b.sv-a.sv,p:(a,b)=>a.p-b.p,termD:(a,b)=>(b.term||0)-(a.term||0)||b.sv-a.sv,term:(a,b)=>(a.term||0)-(b.term||0)||b.sv-a.sv,etf:(a,b)=>(a.etf||0)-(b.etf||0)||b.sv-a.sv,s:(a,b)=>a.s.localeCompare(b.s)}[so];beat.sort(cmp);
@@ -509,10 +503,12 @@ function render(){
   document.querySelectorAll('[data-cb]').forEach(b=>b.innerHTML=`${ICO}${el?'Electric':'Natural gas'} · ${esc(u.name.replace(/ \(.*\)/,''))}`);
   $('beatH').textContent=beat.length?`${beat.length} offer${beat.length>1?'s':''} beat ${vs}`:`No offers beat ${vs}`;
   $('hSv').textContent='Savings';
-  $('tb').innerHTML=beat.length?beat.slice(0,LIM).map(o=>row(o,false)).join(''):`<div class="empty">Nothing matching these filters beats ${vs} right now. Try loosening a filter.</div>`;
+  $('tb').innerHTML=beat.length?beat.slice(0,LIM).map(o=>row(o,false)).join(''):`<div class="empty">Nothing matching these buttons beats ${vs} right now. Tap a blue button to turn it off.</div>`;
   const mb=$('more'),left=beat.length-LIM;mb.hidden=left<=0;mb.textContent=`Show ${Math.min(10,left)} more (${left} left)`;
-  const act=['fq','fType','fTerm','fEtf'].filter(i=>fv(i)).length+(fv('fFee')?1:0)+(fv('fIntro')?1:0)+(fv('fBund')?0:1);$('fsum').textContent='Filter and sort'+(act?` (${act} changed)`:'')+' · '+$('fSort').selectedOptions[0].text;
-  {const nb=fv('fBund')?rows.filter(o=>o.bundle).length:0;$('count').innerHTML=`${list.length} of ${rows.length} offers match your filters`+(nb?`. ${nb} gas + electric only offer${nb>1?'s':''} hidden (you'd have to switch both bills). <button type="button" class="lnk" id="bShow">Show</button>`:'')}
+  $('fShow').innerHTML=FC.filter(c=>c.g==='s').map(c=>{const on=FON.has(c.k),L2=on?list:rows.filter(o=>qok(o)&&fOK(o,fTog(new Set(FON),c.k))),n=L2.filter(o=>o.d<0).length;return `<button type="button" class="chip" data-f="${c.k}" aria-pressed="${on}"${!on&&!L2.length?' disabled title="No offers match with your other choices"':''}>${on?c.b:c.a} <span class="cc">${n}</span></button>`}).join('');
+  $('fHide').innerHTML=FC.filter(c=>c.g==='h').map(c=>{const on=FON.has(c.k),n=rows.filter(o=>!c.f(o)).length;return `<button type="button" class="chip" data-f="${c.k}" aria-pressed="${on}">${on?c.b:c.a} <span class="cc">${n}</span></button>`}).join('');
+  $('fSortB').innerHTML=FSO.map(([k,l])=>`<button type="button" data-fs="${k}" aria-pressed="${FSORT===k}">${l}</button>`).join('');
+  {const d=FDEF(),chg=q||FSORT!=='sv'||FON.size!==d.size||[...d].some(k=>!FON.has(k));$('count').innerHTML=`${beat.length} beat ${vs} · ${list.length} of ${rows.length} offers shown`+(chg?' <button type="button" class="lnk" id="fClr">Clear all</button>':'')}
   $('worseSum').textContent=`${worse.length} offer${worse.length===1?'':'s'} cost more than ${vs} (show)`;
   $('worse').hidden=!worse.length;
   $('tb2').innerHTML=worse.map(o=>row(o,true)).join('');
@@ -539,7 +535,7 @@ function zipCheck(){
     box.innerHTML=h;box.hidden=false;watchSync()};
   if(ZIPS)go();else fetch('zips.json').then(r=>r.json()).then(d=>{ZIPS=d;go()}).catch(()=>{})
 }
-document.addEventListener('click',e=>{if(e.target.closest('#bShow')){$('fBund').value='';LIM=10;render()}});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-f]'),so=e.target.closest('[data-fs]');if(c){fTog(FON,c.dataset.f);LIM=10;render();const n=document.querySelector(`[data-f="${c.dataset.f}"]`);if(n)n.focus()}else if(so){FSORT=so.dataset.fs;render();document.querySelector(`[data-fs="${FSORT}"]`).focus()}else if(e.target.id==='fClr'){FON=FDEF();FSORT='sv';$('fq').value='';LIM=10;render()}});
 $('zip').addEventListener('input',zipCheck);
 // Until a ZIP is typed, say which utility the numbers are for.
 function zHint(){const u=utils()[+$('util').value];$('hint').textContent=(!$('zip').value.trim()&&u)?`Showing ${u.name.replace(/ \(.*\)/,'')}. Enter your ZIP code and we'll pick your utility.`:''}
@@ -563,12 +559,11 @@ addEventListener('pagehide',stSave);
 $('util').addEventListener('input',()=>{if(TIP){const k=TIP;TIP=null;showTip(k)}});
 $('rate').addEventListener('input',()=>{RATE[cat]=$('rate').value;WRT[cat]=false});$('use').addEventListener('input',()=>{USE[cat]=$('use').value});
 ['util','rate','use'].forEach(i=>$(i).addEventListener('input',()=>{LIM=10;if(i==='util')CMP.clear();render()}));
-const MQ=matchMedia('(min-width:901px)');const fOpen=()=>{if(MQ.matches)$('fbox').open=true};fOpen();MQ.addEventListener('change',fOpen);
-FIDS.forEach(i=>$(i).addEventListener('input',()=>{LIM=10;render()}));
+$('fq').addEventListener('input',()=>{LIM=10;render()});
 document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;const id=+b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.offer[open] .addc')].map(x=>x.dataset.id);render();op.forEach(i=>{const d=document.querySelector(`.addc[data-id="${i}"]`);if(d)d.closest('details').open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});$('more').onclick=()=>{LIM+=10;render()};
 $('cAdd').addEventListener('change',e=>{const v=e.target.value;if(v==='')return;CMP.add(+v);render();$('ctab').closest('.cscroll').scrollLeft=1e5});
 $('cMine').onclick=()=>{MINE=!MINE;render()};$('cClr').onclick=()=>{CMP.clear();MINE=false;render()};
-$('cWhy').onclick=()=>{const h=$('cHow'),o=h.hidden;h.hidden=!o;$('cWhy').setAttribute('aria-expanded',o)};$('fReset').onclick=()=>{FIDS.forEach(i=>$(i).selectedIndex!==undefined&&$(i).tagName==='SELECT'?$(i).selectedIndex=0:$(i).value='');render()};
+$('cWhy').onclick=()=>{const h=$('cHow'),o=h.hidden;h.hidden=!o;$('cWhy').setAttribute('aria-expanded',o)};
 // Rate alerts form: posts to Buttondown; the daily alerts job (scripts/alerts.py) reads the metadata.
 const SEL={},RATE={electric:'',gas:''},USE={electric:'',gas:''},WRT={};let WTOUCH=false,WZTOUCH=false,WITOUCH=false;
 // Buttondown newsletter username for Ratebird alerts. Signups post to its public embed form (no API key).
