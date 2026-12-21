@@ -232,7 +232,7 @@
    "match": [
     "viasat"
    ],
-   "url": "https://www.viasat.com/home-internet/",
+   "url": "https://www.viasatinternet.com/satellite-internet/",
    "kind": "Satellite",
    "plans": [
     {
@@ -278,7 +278,7 @@
     "windstream",
     "kinetic"
    ],
-   "url": "https://www.windstream.com/",
+   "url": "https://www.gokinetic.com/",
    "kind": "Fiber",
    "plans": []
   },

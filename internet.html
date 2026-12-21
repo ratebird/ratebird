@@ -190,6 +190,8 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 .deco{width:clamp(120px,13vw,190px);height:auto;display:block}@media(max-width:900px){.deco{display:none}.hA .wrap{grid-template-columns:minmax(0,1fr) auto}}
 .mA{flex:none;width:clamp(150px,20vw,230px);height:auto}@media(max-width:600px){.mA{display:none}.hA .wrap{grid-template-columns:1fr;gap:20px}}
 .faq{margin:28px 0 8px}.faq h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:10px}.faq details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:0 0 8px}.faq summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}.faq p{margin:0 0 12px;color:var(--mut);max-width:80ch}.faq a{color:var(--scar)}
+
+@media(max-width:600px){.hA{padding:14px 16px 16px}.hA .wrap{gap:10px}.hA .wm{flex-wrap:nowrap;align-items:center;font-size:30px}.tgA{display:none}.hA .hbtn{margin-left:auto;min-height:40px;padding:0 12px;font-size:14px}.hA h1{font-size:23px;line-height:1.15}.hA .sub{display:none}}
 </style>
 <style>
 .pcard .s-name small{white-space:normal}
@@ -198,35 +200,63 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 .pl td,.pl th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;cursor:default;background:none;white-space:normal}
 .pl td.n,.pl th.n{text-align:right}
 .cov{font-size:12px;color:var(--mut)}
-.ictl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
-@media(max-width:820px){.ictl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ictl .seg{grid-column:1/-1}}
+.ictl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+@media(max-width:820px){.ictl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ictl>div:first-child{grid-column:1/-1}}
 .zipmsg{font-size:14px;margin:10px 2px}
 .ifil{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
 .ifil button{min-height:36px;padding:4px 12px;font-size:14px}
+
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.tabs .wrap{display:flex;gap:4px;padding:0 16px}
+.tabs a{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:6px 22px;font:700 16px Inter,sans-serif;color:var(--mut);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink);border-bottom-color:var(--line)}
+.tabs a[aria-current=page]{color:var(--scar);border-bottom-color:var(--scar)}
+.tabs svg{width:20px;height:20px;flex:none}
+@media(max-width:600px){.tabs .wrap{padding:0}.tabs a{flex:1 1 0;padding:6px 4px;font-size:15px;gap:6px}}
+
+.hbtn{text-decoration:none}
+.need{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--bg)}
+.need summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;color:var(--scar)}
+.need .nb{padding:0 0 14px}.nq{margin:0 0 12px;border:0;padding:0}.nl{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}.ck{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;min-height:36px;margin:0}.ck input{width:20px;height:20px;min-height:0}
+.nres{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--panel);border-radius:12px;padding:12px 14px}.nres p{margin:0;flex:1 1 260px}
+.tz{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:6px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:11px;white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="hA"><div class="wrap"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span></div>
-<div class="hl">
-<h1>See every internet option at your Ohio address.</h1>
-<p class="sub">Free, no signup. Every provider the FCC lists for your ZIP, paying us or not.</p></div>
-<img class="mA" src="mascot.png" alt="Ratebird, a blue cartoon bird with hands on hips, sitting on a power line"></div></header>
+<header class="hA"><div class="wrap"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span><a class="abtn hbtn" href="./#alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</a></div>
+<svg class="deco" viewBox="0 0 218 239" aria-hidden="true"><path d="M10.0 31.0 L73.0 29.2 L89.1 35.8 L98.2 41.8 L107.4 46.0 L118.9 49.0 L139.6 44.8 L153.4 43.0 L167.2 34.0 L185.6 22.0 L207.6 14.2 L207.6 94.6 L200.7 98.2 L204.0 115.0 L197.1 139.0 L192.5 151.0 L176.4 169.0 L164.9 172.0 L151.1 181.0 L151.1 196.0 L137.3 217.0 L125.8 226.0 L112.0 229.0 L100.5 209.8 L79.9 217.0 L63.8 215.2 L43.1 205.0 L33.9 193.0 L24.7 187.0 L10.0 187.0Z" fill="rgba(255,255,255,.06)" stroke="#8cc0f0" stroke-width="5" stroke-linejoin="round"/></svg><div class="hl">
+<h1>See if you're overpaying for electricity, gas or internet in Ohio.</h1>
+<p class="sub">Free for Ohio homes. Check all three bills in about a minute, no signup.</p></div>
+<img class="mA" src="hero.png" alt="Ratebird as a superhero, with a red cape and a lightning-bolt badge, standing on a power line"></div></header>
+<nav class="tabs" aria-label="Bills"><div class="wrap"><a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>Electric</a><a href="gas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2s6 5.5 6 11a6 6 0 0 1-12 0c0-2.6 1.4-4.6 2.6-5.8.3 1.9 1.3 3.1 2.4 3.6C10.5 7.6 12 2 12 2Z" fill="currentColor"/></svg>Gas</a><a href="internet.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5ZM2.3 9.4a14 14 0 0 1 19.4 0l-1.8 1.9a11.4 11.4 0 0 0-15.8 0L2.3 9.4Zm3.6 3.6a9 9 0 0 1 12.2 0l-1.8 1.9a6.4 6.4 0 0 0-8.6 0L5.9 13Z" fill="currentColor"/></svg>Internet</a></div></nav>
 <main><div class="wrap">
 <ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span>.</li><li><b>Add</b> what you pay now and your speed, if you know them.</li><li><b>See</b> who serves you and what it costs. Tap a provider for plans.</li></ol>
 <div class="ictl">
- <div class="seg" role="group" aria-label="Bill type"><a class="segl" href="index.html">Electric</a><a class="segl" href="index.html#gas">Gas</a><button aria-pressed="true" type="button">Internet</button></div>
  <div><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 43215" autocomplete="postal-code"></div>
  <div><label for="pay">What you pay a month (optional)</label><input id="pay" inputmode="decimal" placeholder="e.g. 75" autocomplete="off"></div>
- <div><label for="spd">Your speed in Mbps (optional)</label><input id="spd" inputmode="numeric" placeholder="e.g. 300" autocomplete="off"></div>
+ <div><label for="spd">Speed you want in Mbps (optional)</label><input id="spd" inputmode="numeric" placeholder="e.g. 300" autocomplete="off"></div>
 </div>
+<details class="need" id="need"><summary>How much speed do I need?</summary><div class="nb">
+<div class="nq"><span class="nl" id="nPl">People in your home</span><div class="seg2" role="group" aria-labelledby="nPl"><button type="button" data-p="1" aria-pressed="false">1</button><button type="button" data-p="2" aria-pressed="true">2</button><button type="button" data-p="4" aria-pressed="false">3 to 4</button><button type="button" data-p="6" aria-pressed="false">5 or more</button></div></div>
+<fieldset class="nq"><legend class="nl">What do you do online? Pick all that apply.</legend>
+<label class="ck"><input type="checkbox" value="stream" checked> Stream TV and movies in HD</label>
+<label class="ck"><input type="checkbox" value="4k"> Stream in 4K</label>
+<label class="ck"><input type="checkbox" value="work"> Work or school from home with video calls</label>
+<label class="ck"><input type="checkbox" value="game"> Play online games</label>
+<label class="ck"><input type="checkbox" value="up"> Upload big files, stream live or back up photos</label>
+<label class="ck"><input type="checkbox" value="smart"> Lots of smart home gear (cameras, doorbells)</label></fieldset>
+<div class="nres" aria-live="polite"><p id="nOut"></p><button type="button" class="abtn" id="nGo">Show plans with this speed</button></div>
+<p class="small">Our rule of thumb, set a little above the FCC's own <a href="https://www.fcc.gov/consumers/guides/broadband-speed-guide" target="_blank" rel="noopener">speed guide</a> so several people can be online at once. Not sure what you get now? Run a free test at <a href="https://fast.com" target="_blank" rel="noopener">fast.com</a> or <a href="https://speed.measurementlab.net/" target="_blank" rel="noopener">M-Lab</a> while plugged in to your router.</p>
+</div></details>
 <p class="zipmsg" id="zmsg"></p>
 <div class="ifil" role="group" aria-label="Connection type" id="types"></div>
 <p class="count" id="cnt"></p>
 <div class="olist" id="list"></div>
-<p class="explain"><b>How to read this:</b> "Homes covered" is the share of homes in your ZIP where the FCC says the provider offers service. Prices are advertised starting prices and often rise after a promo year, so the plan notes say when. Prices don't include taxes, fees or equipment.</p>
+<p class="explain"><b>How to read this:</b> Each provider shows its lowest advertised starting price and the speed that price buys, plus the top speed the FCC says it offers in your ZIP. Speeds are all in Mbps (1,000 Mbps is 1 Gig). A <b>1st-year price</b> tag means that starting price goes up after the first year; tap the provider to see by how much. "Homes covered" is the share of homes in your ZIP where the FCC says the provider offers service. Prices are advertised starting prices and often rise after a promo year, so the plan notes say when. Prices don't include taxes, fees or equipment.</p>
 </div></main>
 <footer><div class="wrap">
-<nav class="fnav"><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html#disclaimer" target="_blank" rel="noopener">Disclaimer</a><a href="terms.html#money" target="_blank" rel="noopener">How Ratebird makes money</a><a href="terms.html#contact" target="_blank" rel="noopener">Contact</a></nav>
+<nav class="fnav"><a href="ohio/">Rates by city and utility</a><a href="how-we-rank.html">How we rank</a><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html#disclaimer" target="_blank" rel="noopener">Disclaimer</a><a href="terms.html#money" target="_blank" rel="noopener">How Ratebird makes money</a><a href="terms.html#contact" target="_blank" rel="noopener">Contact</a></nav>
 <p><b>Data:</b> which providers serve each ZIP comes from the FCC National Broadband Map (<span id="asof">updated twice a year</span>). Prices are advertised starting prices, <span id="chk"></span>.</p>
 <p><b>Information only.</b> Availability can differ by street address, so check your exact address on the provider's site before you order. Ratebird is independent and not affiliated with the FCC or any provider.</p>
 <p class="fcopy">© 2026 Ratebird · Beta</p>
@@ -236,7 +266,9 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'
 let P=null,Z=null,ZTRY=false,TYPE='All';
 const KIND={'5G home':'5G home','Fixed wireless':'Fixed wireless','Fiber':'Fiber','Cable':'Cable','DSL':'DSL','Satellite':'Satellite'};
 const money=v=>'$'+(Math.round(v*100)/100).toFixed(v%1?2:0);
-const sp=m=>m>=1000?(m/1000).toFixed(m%1000?1:0)+' Gig':m+' Mbps';
+// One unit everywhere: Mbps, with gig tiers spelled out, e.g. "1,000 Mbps (1 Gig)".
+const sp=m=>m>=1000?`${m.toLocaleString('en-US')} Mbps (${+(m/1000).toFixed(1)} Gig)`:m+' Mbps';
+const teaser=p=>!!p&&(/^first year/i.test(p.note||'')||/rises|goes up|increase/i.test(p.warn||''));
 function prov(brand){const b=brand.toLowerCase();return P.providers.find(p=>p.match.some(m=>b.includes(m)))}
 function rows(){const z=$('zip').value.trim(),out=[];
  const zd=Z&&Z.zips&&Z.zips[z];
@@ -259,15 +291,29 @@ function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value.trim(),pay
  list.sort((a,b)=>(sat(a)-sat(b))||(cheapest(a)-cheapest(b))||((b.share||0)-(a.share||0)));
  $('cnt').textContent=list.length+' shown'+(spd?` · prices for plans with at least ${sp(spd)}`:'');
  $('list').innerHTML=list.map(r=>{const c=cheapest(r),pr=r.pr;
-  const U=usable(r),cp=U.find(p=>p.price===c),save=pay>0&&isFinite(c)&&c<pay?`<small class="sv">Save about ${money((pay-c)*12)}/yr${cp&&cp.warn?' the first year':''}</small>`:'';
+  const U=usable(r),top=Math.max(r.down,...U.map(p=>p.down)),cp=U.find(p=>p.price===c),save=pay>0&&isFinite(c)&&c<pay?`<small class="sv">Save about ${money((pay-c)*12)}/yr${cp&&cp.warn?' the first year':''}</small>`:'';
   const plans=U.length?`<table class="pl"><thead><tr><th>Plan</th><th class="n">Speed</th><th class="n">Price/mo</th></tr></thead><tbody>${U.map(p=>`<tr><td><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span>${p.warn?`<span class="tag w">${esc(p.warn)}</span>`:''}</td><td class="n">${sp(p.down)}</td><td class="n">${money(p.price)}</td></tr>`).join('')}</tbody></table>`:`<p class="o-note">We don't have prices for this provider yet. Check their site for plans at your address.</p>`;
   const link=pr?`<a class="go" href="${esc(pr.url)}" target="_blank" rel="noopener nofollow">Check your address</a>`:`<a href="https://www.google.com/search?q=${encodeURIComponent(r.name+' internet Ohio')}" target="_blank" rel="noopener nofollow">Search for ${esc(r.name)}</a>`;
-  return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate">${sp(r.down)}<small>fastest</small></div><div class="s-sv">${isFinite(c)?'from '+money(c):'—'}<small>a month</small>${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">${U.length?`Prices from ${esc(P.checked)}; confirm on the provider's site.`:''}</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
+  return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate"><small>Up to</small>${top.toLocaleString('en-US')} Mbps<small>${top>=1000?+(top/1000).toFixed(1)+' Gig ':''}available here</small></div><div class="s-sv">${isFinite(c)?'from '+money(c)+'/mo':'—'}<small>${cp?'for '+sp(cp.down):'no price yet'}</small>${teaser(cp)?'<small class="tz">1st-year price</small>':''}${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">${U.length?`Prices from ${esc(P.checked)}; confirm on the provider's site.`:''}</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
 }
 $('types').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){TYPE=b.dataset.k;render()}});
 for(const i of ['pay','spd'])$(i).addEventListener('input',render);
 $('zip').addEventListener('input',()=>{const z=$('zip').value.trim();if(/^\d{5}$/.test(z))try{sessionStorage.setItem('rbZip',z)}catch(_){}if(/^\d{5}$/.test(z)&&!ZTRY){ZTRY=true;fetch('isp_zips.json').then(r=>r.ok?r.json():null).then(d=>{Z=d;if(d)$('asof').textContent='data as of '+d.as_of;render()}).catch(()=>render())}else render()});
-fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render();let z='';try{z=sessionStorage.getItem('rbZip')||''}catch(_){}if(z&&!$('zip').value){$('zip').value=z;$('zip').dispatchEvent(new Event('input'))}}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
+fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render();let z=(new URLSearchParams(location.search).get('zip')||'').replace(/\D/g,'').slice(0,5);if(z.length!==5)try{z=sessionStorage.getItem('rbZip')||''}catch(_){}if(z&&!$('zip').value){$('zip').value=z;$('zip').dispatchEvent(new Event('input'))}}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
+// Speed helper: a simple rule of thumb, then fills the speed box.
+const NEED={p:2};
+function need(){const f=[...document.querySelectorAll('#need input:checked')].map(x=>x.value),p=NEED.p;
+ let m=p<=1?50:p<=2?100:p<=4?300:500;
+ if(f.includes('4k'))m=Math.max(m,p<=2?200:500);
+ if(f.includes('work'))m=Math.max(m,p<=2?200:300);
+ if(f.includes('up'))m=Math.max(m,300);
+ if(f.includes('smart'))m+=p<=2?50:100;
+ if(!f.length)m=Math.min(m,p<=2?50:100);
+ const tips=[];if(f.includes('work')||f.includes('up'))tips.push('upload speed matters too, and fiber is usually best for that');if(f.includes('game'))tips.push('for gaming a steady, low-delay connection matters more than top speed, so fiber or cable beats satellite');
+ NEED.m=m;$('nOut').innerHTML=`About <b>${sp(m)}</b> download should be plenty.`+(tips.length?' '+esc(tips.join('; ').replace(/^./,c=>c.toUpperCase()))+'.':'');}
+document.querySelector('#need .seg2').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;NEED.p=+b.dataset.p;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));need()});
+$('need').addEventListener('change',need);need();
+$('nGo').addEventListener('click',()=>{$('spd').value=NEED.m;render();$('cnt').scrollIntoView({behavior:'smooth',block:'start'})});
 </script>
 </body>
 </html>

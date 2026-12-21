@@ -1,0 +1,30 @@
+name: Rebuild generated pages
+on:
+  push:
+    branches: [main]
+    paths: [index.html, internet.json, isp_zips.json, scripts/build_pages.py, scripts/build_local.py, scripts/oh_cities.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Copy index.html to gas.html, rebuild city, utility and help pages
+        run: |
+          python scripts/build_pages.py
+          python scripts/build_local.py
+      - name: Commit if gas.html changed
+        run: |
+          git add -N ohio bill.html how-we-rank.html 2>/dev/null || true
+          if git diff --quiet -- gas.html ohio bill.html how-we-rank.html sitemap.xml; then echo "No changes"; exit 0; fi
+          git config user.name "ratebird-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gas.html ohio bill.html how-we-rank.html sitemap.xml
+          git commit -m "Rebuild generated pages"
+          git push

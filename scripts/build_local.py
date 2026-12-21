@@ -1,0 +1,467 @@
+"""Build the city and utility pages under ohio/.
+
+Plain HTML pages that search engines can read, one per Ohio utility
+that lets you shop and one per large Ohio city, plus a hub page.
+They are rebuilt every morning after the offer refresh, so prices
+on them match the rate checker.
+
+Inputs: data.json, history.json, zips.json, isp_zips.json,
+internet.json, scripts/oh_cities.json (city ZIPs from the Census
+2020 ZCTA-to-place file).
+
+    python scripts/build_local.py
+"""
+import html, json, pathlib, re, statistics
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / 'ohio'
+BASE = 'https://ratebird.github.io/ratebird/'
+E = html.escape
+
+
+def load(name):
+    return json.loads((ROOT / name).read_text())
+
+
+DATA = load('data.json')
+HIST = load('history.json') if (ROOT / 'history.json').exists() else {}
+ZIPS = load('zips.json')
+ISP = load('isp_zips.json')
+NET = load('internet.json')
+CITIES = load('scripts/oh_cities.json')
+UPDATED = DATA['updated'][:10]
+
+
+def slug(s):
+    s = re.sub(r'\(formerly [^)]*\)|\(FirstEnergy\)', '', s)
+    s = s.replace('(gas)', 'gas').replace('The ', '')
+    return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
+
+
+def short(name):
+    return re.sub(r' \((FirstEnergy|formerly [^)]*|gas)\)', '', name)
+
+
+def ulabel(u):
+    n = short(u['name'])
+    if n == 'Duke Energy Ohio':
+        n += ' (electric)' if u['cat'] == 'electric' else ' (gas)'
+    return n
+
+
+for u in DATA['utilities']:
+    base = slug(u['name'])
+    u['slug'] = base + ('-electricity-rates' if u['cat'] == 'electric' else '-rates')
+    u['label'] = ulabel(u)
+UBY = {u['name']: u for u in DATA['utilities']}
+
+
+def fixed(o):
+    return 'fixed' in o['t'].lower()
+
+
+def safe(o):
+    return fixed(o) and (o.get('term') or 0) >= 6 and not o.get('intro') and not o.get('fee')
+
+
+def unit(u):
+    return u['unit']
+
+
+def price(p, u):
+    return f'${p:.4f}/{unit(u)}' if u['unit'] == 'kWh' else f'${p:.3f}/{unit(u)}'
+
+
+USAGE = {'electric': 900, 'gas': 70}  # typical Ohio home per month: 900 kWh, about 70 ccf averaged over a year
+
+
+def yearly(diff, u):
+    return round(diff * USAGE[u['cat']] * 12)
+
+
+def best(u):
+    s = sorted((o for o in u['offers'] if safe(o)), key=lambda o: o['p'])
+    return s[0] if s else None
+
+
+def term(o):
+    return f"{o['term']} months" if (o.get('term') or 0) > 1 else 'Month to month'
+
+
+# ---------- page shell ----------
+ICON = {
+    'electric': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>',
+    'gas': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2s6 5.5 6 11a6 6 0 0 1-12 0c0-2.6 1.4-4.6 2.6-5.8.3 1.9 1.3 3.1 2.4 3.6C10.5 7.6 12 2 12 2Z" fill="currentColor"/></svg>',
+    'internet': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5ZM2.3 9.4a14 14 0 0 1 19.4 0l-1.8 1.9a11.4 11.4 0 0 0-15.8 0L2.3 9.4Zm3.6 3.6a9 9 0 0 1 12.2 0l-1.8 1.9a6.4 6.4 0 0 0-8.6 0L5.9 13Z" fill="currentColor"/></svg>',
+}
+
+
+def page(path, title, desc, h1, sub, body, cur=None, crumbs=()):
+    up = '../' * path.count('/')
+    tabs = ''.join(
+        f'<a href="{up}{h}"{" aria-current=\"page\"" if k == cur else ""}>{ICON[k]}{t}</a>'
+        for k, h, t in [('electric', './', 'Electric'), ('gas', 'gas.html', 'Gas'), ('internet', 'internet.html', 'Internet')])
+    tabs = tabs.replace(f'href="{up}./"', f'href="{up or "./"}"')
+    bc = ''
+    if crumbs:
+        items = [('Ratebird', up or './')] + list(crumbs)
+        bc = '<nav class="bc" aria-label="Breadcrumb">' + ' › '.join(
+            f'<a href="{h}">{E(t)}</a>' if h else f'<span>{E(t)}</span>' for t, h in items) + '</nav>'
+    url = BASE + ('' if path == 'index.html' else path)
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#2C3A47">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ratebird">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="{up}favicon-64.png">
+<link rel="apple-touch-icon" href="{up}apple-touch-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Nunito:wght@900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{up}ohio/local.css">
+<script data-goatcounter="https://ratebird.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header><div class="wrap"><a class="wm" href="{up or './'}">rate<b>bird</b></a><span class="tg">We watch your rates. You keep the savings.</span><a class="hbtn" href="{up or './'}#alerts">Get free rate alerts</a></div></header>
+<nav class="tabs" aria-label="Bills"><div class="wrap">{tabs}</div></nav>
+<main><div class="wrap">
+{bc}
+<h1>{h1}</h1>
+<p class="lede">{sub}</p>
+{body}
+</div></main>
+<footer><div class="wrap">
+<nav class="fnav"><a href="{up}ohio/">Rates by city and utility</a><a href="{up}bill.html">Find your rate on your bill</a><a href="{up}how-we-rank.html">How we rank</a><a href="{up}terms.html">Terms of use</a><a href="{up}privacy.html">Privacy</a><a href="{up}terms.html#money">How Ratebird makes money</a></nav>
+<p><b>Data:</b> electric and gas offers and standard prices from PUCO's public Apples to Apples charts, updated {UPDATED}. Internet providers from the FCC National Broadband Map ({E(ISP.get('as_of', ''))}); prices are advertised starting prices, checked {E(NET.get('checked', ''))}.</p>
+<p><b>Information only.</b> Savings are estimates for supply at typical usage, not guarantees. Always confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent and is not affiliated with PUCO, any utility, supplier or provider.</p>
+<p class="fcopy">© 2026 Ratebird · Beta</p>
+</div></footer>
+</body>
+</html>
+'''
+
+
+# ---------- chart (rate history) ----------
+def chart(u):
+    rows = [r for r in HIST.get(u['name'], []) if r[1] or r[2]]
+    if len(rows) < 2:
+        start = rows[0][0] if rows else UPDATED
+        return (f'<div class="hist"><h2>Price history</h2><p class="note">We started saving {E(u["label"])} prices every morning on '
+                f'{E(start)}. This chart fills in day by day: the standard price, the lowest fixed offer and the typical fixed offer.</p></div>')
+    W, H, L, R, T, B = 640, 220, 56, 12, 14, 28
+    vals = [v for r in rows for v in r[1:4] if v]
+    lo, hi = min(vals), max(vals)
+    pad = (hi - lo) * .15 or hi * .05
+    lo, hi = lo - pad, hi + pad
+    n = len(rows)
+    x = lambda i: L + (W - L - R) * i / (n - 1)
+    y = lambda v: T + (H - T - B) * (1 - (v - lo) / (hi - lo))
+    def line(k, cls):
+        pts = [(x(i), y(r[k])) for i, r in enumerate(rows) if r[k]]
+        return f'<polyline class="{cls}" points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in pts)}"/>' if len(pts) > 1 else ''
+    grid = ''.join(f'<line x1="{L}" x2="{W-R}" y1="{y(v):.1f}" y2="{y(v):.1f}"/><text x="{L-6}" y="{y(v)+4:.1f}" text-anchor="end">{v*100:.1f}¢</text>'
+                   for v in [lo + (hi - lo) * f for f in (.1, .5, .9)])
+    xl = f'<text x="{L}" y="{H-8}">{E(rows[0][0])}</text><text x="{W-R}" y="{H-8}" text-anchor="end">{E(rows[-1][0])}</text>'
+    tbl = ''.join(f'<tr><td>{E(r[0])}</td><td>{price(r[1], u) if r[1] else "–"}</td><td>{price(r[2], u) if r[2] else "–"}</td><td>{price(r[3], u) if r[3] else "–"}</td></tr>' for r in rows[-14:][::-1])
+    return f'''<div class="hist"><h2>Price history</h2>
+<svg viewBox="0 0 {W} {H}" role="img" aria-label="{E(u['label'])} prices from {E(rows[0][0])} to {E(rows[-1][0])}"><g class="grid">{grid}</g>{line(1, 'l-def')}{line(3, 'l-med')}{line(2, 'l-low')}<g class="xl">{xl}</g></svg>
+<p class="key"><span class="k-def">Standard price</span><span class="k-low">Lowest fixed offer</span><span class="k-med">Typical fixed offer</span></p>
+<details><summary>See the numbers</summary><table class="t"><thead><tr><th>Date</th><th>Standard</th><th>Lowest fixed</th><th>Typical fixed</th></tr></thead><tbody>{tbl}</tbody></table></details></div>'''
+
+
+def offer_table(u, n=10):
+    rows = sorted((o for o in u['offers'] if safe(o)), key=lambda o: o['p'])[:n]
+    if not rows:
+        return '<p class="note">No fixed offers of 6 months or more today.</p>'
+    d = u.get('def')
+    tr = ''
+    for o in rows:
+        sv = (f'<span class="good">{(d - o["p"]) / d * 100:.0f}% less</span>' if d and o['p'] < d else
+              (f'<span class="bad">{(o["p"] - d) / d * 100:.0f}% more</span>' if d else ''))
+        link = f'<a class="go" href="{E(o["url"])}" target="_blank" rel="noopener nofollow">Supplier site</a>' if o.get('url') else E(o.get('ph') or '')
+        tr += (f'<tr><td><b>{E(o["s"])}</b></td><td class="n">{price(o["p"], u)}</td><td class="n">{sv}</td><td>{term(o)}</td>'
+               f'<td class="n">{"$" + format(o["etf"], "g") if o.get("etf") else "None"}</td><td>{link}</td></tr>')
+    return f'<div class="tscroll"><table class="t"><thead><tr><th>Supplier</th><th class="n">Price</th><th class="n">vs standard</th><th>Term</th><th class="n">Cancel fee</th><th></th></tr></thead><tbody>{tr}</tbody></table></div>'
+
+
+def cities_for(u):
+    out = []
+    for c in CITIES:
+        zs = [z for z in c['zips'] if z in ZIPS]
+        k = 'e' if u['cat'] == 'electric' else 'g'
+        if zs and sum(1 for z in zs if u['name'] in ZIPS[z].get(k, [])) / len(zs) >= .3:
+            out.append(c)
+    return out
+
+
+def utility_page(u):
+    b = best(u)
+    d = u.get('def')
+    n_all = len(u['offers'])
+    n_beat = sum(1 for o in u['offers'] if d and o['p'] + (o.get('fee') or 0) / USAGE[u['cat']] < d)
+    kind = 'electricity' if u['cat'] == 'electric' else 'natural gas'
+    tool = '../' if u['cat'] == 'electric' else '../gas.html'
+    q = f'?u={E(u["name"])}'
+    stdname = 'Price to Compare' if u['cat'] == 'electric' else 'standard price (Standard Choice Offer or gas cost rate)'
+    boxes = f'''<div class="boxes">
+<div class="box"><h3>Standard price</h3><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.</p></div>
+<div class="box best"><h3>Lowest fixed offer</h3>{f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", $" + format(b["etf"], "g") + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About ${yearly(d - b["p"], u)}/yr less than the standard price at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else '<p>None today.</p>'}</div>
+<div class="box"><h3>Offers today</h3><div class="big">{n_all}</div><p>{n_beat} beat the standard price today, counting monthly fees.</p></div>
+</div>
+<p class="cta"><a class="btn" href="{tool}{q}">Check with the rate on your bill</a></p>'''
+    cs = cities_for(u)
+    clinks = ('<h2>Cities served</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in cs) + '</p>') if cs else ''
+    body = f'''{boxes}
+<h2>Lowest fixed {kind} offers today</h2>
+<p class="note">Fixed price for 6 months or more, no teaser price, no monthly fee, lowest price first. <a href="{tool}{q}">See every offer, including variable and teaser prices</a>.</p>
+{offer_table(u)}
+{chart(u)}
+{clinks}
+<h2>How to switch</h2>
+<p>Switching changes only who supplies your {kind}. {E(u['label'])} still delivers it, reads your meter, sends your bill and handles outages, and delivery charges stay the same. Before you sign up, check the price, whether it's fixed, the term, any cancel or monthly fee, and what you pay after the term ends. <a href="../bill.html">Where to find your rate on your bill</a>.</p>'''
+    title = f"{u['label']} {'Electricity' if u['cat']=='electric' else 'Gas'} Rates Today: Compare {n_all} Supplier Offers | Ratebird"
+    desc = (f"{u['label']} {kind} standard price is {price(d, u) if d else 'not posted'}. Compare {n_all} supplier offers from PUCO's Apples to Apples chart"
+            + (f", lowest fixed {price(b['p'], u)}" if b else '') + f". Updated {UPDATED}.")
+    h1 = f"{E(u['label'])} {kind} rates today"
+    sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {UPDATED}."
+    return page(f"ohio/{u['slug']}.html", title, desc, h1, sub, body, cur=u['cat'],
+                crumbs=[('Ohio rates', './'), (u['label'], None)])
+
+
+def isp_city(zs):
+    tot = {}
+    homes = 0
+    for z in zs:
+        r = ISP['zips'].get(z)
+        if not r:
+            continue
+        h = r.get('homes') or 0
+        homes += h
+        best_by = {}
+        for name, kind, down, cov in r['p']:
+            key = (name, kind)
+            if key not in best_by or cov > best_by[key][1]:
+                best_by[key] = (down, cov)
+        for key, (down, cov) in best_by.items():
+            t = tot.setdefault(key, [0, 0])
+            t[0] += h * cov
+            t[1] = max(t[1], down)
+    if not homes:
+        return []
+    out = [(n, k, down, w / homes) for (n, k), (w, down) in tot.items()]
+    return sorted([o for o in out if o[3] >= .05 and o[1] != 'Satellite'], key=lambda o: -o[3])
+
+
+def price_from(name, tech):
+    """Lowest advertised starting price for this provider and connection type,
+    and whether it is a first-year (teaser) price."""
+    nl = name.lower()
+    for p in NET['providers']:
+        if any(m in nl for m in p['match']):
+            pk = 'Fixed wireless' if p['kind'] == '5G home' else p['kind']
+            ok = [x for x in p.get('plans', []) if x.get('price') and (x.get('kind') or pk) == tech]
+            if not ok:
+                return None
+            x = min(ok, key=lambda x: x['price'])
+            teaser = bool(re.match(r'(?i)first year', x.get('note') or '') or re.search(r'(?i)rises|goes up|increase', x.get('warn') or ''))
+            return x['price'], teaser, x['down']
+    return None
+
+
+def city_page(c):
+    zs = [z for z in c['zips'] if z in ZIPS]
+    body = ''
+    lines = []
+    for cat, k, word, tool in [('electric', 'e', 'Electricity', '../'), ('gas', 'g', 'Natural gas', '../gas.html')]:
+        cnt = {}
+        for z in zs:
+            for n in ZIPS[z].get(k, []):
+                cnt[n] = cnt.get(n, 0) + 1
+        us = [UBY[n] for n, v in sorted(cnt.items(), key=lambda x: -x[1]) if n in UBY and v / len(zs) >= .1]
+        if not us:
+            continue
+        cards = ''
+        for u in us:
+            b = best(u)
+            d = u.get('def')
+            sv = f' That is about ${yearly(d - b["p"], u)}/yr less at {USAGE[cat]} {u["unit"]}/mo.' if b and d and b['p'] < d else ''
+            cards += (f'<div class="box"><h3>{E(u["label"])}</h3><p>Standard price <b>{price(d, u) if d else "not posted"}</b>.'
+                      + (f' Lowest fixed offer <b>{price(b["p"], u)}</b> from {E(b["s"])}, {b["term"]} months.{sv}' if b else '')
+                      + f'</p><p><a href="{u["slug"]}.html">All {E(u["label"])} offers</a> · <a href="{tool}?u={E(u["name"])}">Check my rate</a></p></div>')
+            lines.append(u)
+        multi = ' Which one serves you depends on your street, so check your ZIP.' if len(us) > 1 else ''
+        body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{E(c["name"])} homes are served by {", ".join(E(u["label"]) for u in us)}.{multi}</p><div class="boxes">{cards}</div>'
+    isps = isp_city(zs)
+    if isps:
+        tr = ''
+        for n, k, down, cov in isps[:10]:
+            pf = price_from(n, k)
+            down = max(down, pf[2]) if pf else down
+            sp = f'{down:,} Mbps ({down/1000:g} Gig)' if down >= 1000 else f'{down} Mbps'
+            tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (' <span class="tz">1st year</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
+        fiber = [n for n, k, _, cov in isps if k == 'Fiber' and cov >= .1]
+        body += (f'<h2>Internet in {E(c["name"])}</h2><p class="note">'
+                 + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
+                 + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st year" means it goes up after the first year.</p>'
+                 f'<div class="tscroll"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Up to</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
+                 f'<p class="cta"><a class="btn" href="../internet.html?zip={max(zs, key=lambda z: (ISP["zips"].get(z) or {}).get("homes", 0))}">See internet plans by ZIP</a></p>')
+    zl = ', '.join(zs)
+    body += f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
+    body += '<h2>Other Ohio cities</h2><p class="chips">' + ''.join(f'<a href="{slug(o["name"])}.html">{E(o["name"])}</a>' for o in CITIES if o is not c) + '</p>'
+    ue = [u for u in lines if u['cat'] == 'electric']
+    title = f"{c['name']}, Ohio Electric, Gas & Internet Rates: Compare Offers | Ratebird"
+    desc = (f"Compare electricity, natural gas and internet in {c['name']}, Ohio. "
+            + (f"{ue[0]['label']} standard price {price(ue[0]['def'], ue[0])}, " if ue and ue[0].get('def') else '')
+            + f"every supplier offer from PUCO, updated {UPDATED}.")
+    h1 = f'{E(c["name"])}, Ohio electricity, gas and internet rates'
+    sub = f'Who serves {E(c["name"])}, the standard prices, and the lowest fixed offers today. Updated {UPDATED}.'
+    return page(f"ohio/{slug(c['name'])}.html", title, desc, h1, sub, body, crumbs=[('Ohio rates', './'), (c['name'], None)])
+
+
+def hub():
+    rows = ''
+    for u in DATA['utilities']:
+        b = best(u)
+        d = u.get('def')
+        rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
+                 f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{price(b["p"], u) if b else "–"}</td><td class="n">{len(u["offers"])}</td></tr>')
+    body = (f'<h2>By utility</h2><div class="tscroll"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Lowest fixed</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
+    return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
+                f'Standard prices and the lowest fixed electric and gas offers for every Ohio utility that lets you shop, plus internet providers for {len(CITIES)} Ohio cities. Updated {UPDATED}.',
+                'Ohio rates by city and utility', f'Every Ohio utility that lets you shop, and the {len(CITIES)} largest cities. Updated {UPDATED}.', body,
+                crumbs=[('Ohio rates', None)])
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    pages = {'index.html': hub()}
+    for u in DATA['utilities']:
+        pages[u['slug'] + '.html'] = utility_page(u)
+    for c in CITIES:
+        pages[slug(c['name']) + '.html'] = city_page(c)
+    for f in OUT.glob('*.html'):
+        if f.name not in pages:
+            f.unlink()
+    for name, s in pages.items():
+        (OUT / name).write_text(s)
+    sm = ['https://ratebird.github.io/ratebird/', 'gas.html', 'internet.html', 'bill.html', 'how-we-rank.html', 'ohio/'] + \
+         ['ohio/' + n for n in sorted(pages) if n != 'index.html']
+    urls = ''.join(f'  <url><loc>{u if u.startswith("http") else BASE + u}</loc><lastmod>{UPDATED}</lastmod></url>\n' for u in sm)
+    urls += f'  <url><loc>{BASE}privacy.html</loc></url>\n  <url><loc>{BASE}terms.html</loc></url>\n'
+    (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
+    print(f'wrote {len(pages)} pages')
+
+
+
+# ---------- bill guide and methodology pages ----------
+def tips():
+    s = (ROOT / 'index.html').read_text()
+    m = re.search(r'TIPS=\{(.*?)\n\};?', s, re.S) or re.search(r'TIPS=\{(.*?)\}', s, re.S)
+    out = {}
+    for k, v in re.findall(r"'((?:\\'|[^'])*)':'((?:\\'|[^'])*)'", m.group(1) if m else ''):
+        out[k.replace("\\'", "'")] = v.replace("\\'", "'")
+    return out
+
+
+def mock_bill(cat):
+    el = cat == 'electric'
+    u, rate, ptc = ('kWh', '$0.0950 per kWh', 'Price to Compare: $0.1019 per kWh') if el else ('ccf', '$0.4890 per ccf', 'Standard Choice Offer: $0.5519 per ccf')
+    use = '900 kWh used this month' if el else '82 ccf used this month'
+    sup = 'Generation: Example Energy LLC' if el else 'Gas supply: Example Gas LLC'
+    dl = 'Delivery charges (same with any supplier)'
+    return f'''<svg class="bill" viewBox="0 0 360 300" role="img" aria-label="Sample {'electric' if el else 'gas'} bill with the usage, supplier rate and standard price marked">
+<rect x="1" y="1" width="358" height="298" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<rect x="1" y="1" width="358" height="40" rx="10" fill="var(--panel)"/><text x="16" y="27" class="bt">YOUR {'ELECTRIC' if el else 'GAS'} UTILITY · Account summary</text>
+<rect x="14" y="56" width="332" height="44" rx="6" class="hl"/><text x="24" y="76" class="bb">Meter reading</text><text x="24" y="92" class="bs">{use}</text><circle cx="330" cy="78" r="12" class="num"/><text x="330" y="83" class="nt">1</text>
+<text x="24" y="124" class="bs">{dl} ........ $58.12</text>
+<rect x="14" y="138" width="332" height="58" rx="6" class="hl"/><text x="24" y="158" class="bb">{sup}</text><text x="24" y="176" class="bs">{rate} × usage ........ {'$85.50' if el else '$40.10'}</text><circle cx="330" cy="167" r="12" class="num"/><text x="330" y="172" class="nt">2</text>
+<rect x="14" y="214" width="332" height="44" rx="6" class="hl"/><text x="24" y="234" class="bb">Message about shopping</text><text x="24" y="250" class="bs">{ptc}</text><circle cx="330" cy="236" r="12" class="num"/><text x="330" y="241" class="nt">3</text>
+<text x="24" y="284" class="bs">Total due ........ {'$143.62' if el else '$98.22'}</text></svg>'''
+
+
+def bill_page():
+    T = tips()
+    cards = ''
+    for u in DATA['utilities']:
+        d = u.get('def')
+        t = T.get(u['name'], '')
+        unit_note = ('Bills gas in Mcf. 1 Mcf = 10 ccf, so divide a price per Mcf by 10 for the price per ccf.' if 'Enbridge' in u['name'] else '')
+        cards += (f'<div class="box"><h3>{E(u["label"])}</h3><p>{E(t)}</p>'
+                  + (f'<p class="note">{E(unit_note)}</p>' if unit_note else '')
+                  + f'<p>Standard price today: <b>{price(d, u) if d else "not posted"}</b>. <a href="ohio/{u["slug"]}.html">See offers</a></p></div>')
+    body = f'''<p class="cta"><a class="btn" href="./">Check my electric rate</a> <a class="btn" href="gas.html">Check my gas rate</a></p>
+<h2>The three things to look for</h2>
+<div class="boxes">
+<div class="box"><h3>1 · Your usage</h3><p>How much you used this month, in kWh for electricity or ccf (some gas bills use Mcf). Most bills also chart the last 12 months, so you can use your average.</p></div>
+<div class="box"><h3>2 · Your supply rate</h3><p>The price per kWh or ccf for the power or gas itself. If you picked a supplier, its name and price are in their own section. If you never shopped, this is the utility's standard price.</p></div>
+<div class="box"><h3>3 · The standard price</h3><p>Ohio electric bills print the utility's <b>Price to Compare</b>. Gas utilities call theirs the Standard Choice Offer or gas cost rate. An offer saves you money only if it beats the rate you pay now.</p></div>
+</div>
+<h2>Where they usually are</h2>
+<p class="note">Sample layouts, not real bills. Your utility's bill looks different but has these same parts.</p>
+<div class="bills">{mock_bill('electric')}{mock_bill('gas')}</div>
+<h2>Only see dollars, not a rate?</h2>
+<p>Divide the supply charge by your usage. For example, $85.50 of supply charges for 900 kWh is $85.50 ÷ 900 = <b>$0.095 per kWh</b>. Use only the supply or generation charges, not delivery charges or taxes.</p>
+<h2>By utility</h2>
+<div class="boxes">{cards}</div>'''
+    return page('bill.html', 'Where to Find Your Electric or Gas Rate on Your Ohio Bill | Ratebird',
+                'How to find your usage, your supply rate and the Price to Compare on an Ohio electric or natural gas bill, with notes for AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge and CenterPoint.',
+                'Where to find your rate on your bill', 'Three numbers on your bill tell you if you are overpaying. Here is where to find them.', body)
+
+
+def rank_page():
+    body = f'''<h2>Where the numbers come from</h2>
+<ul>
+<li><b>Electric and gas offers:</b> the Public Utilities Commission of Ohio's public <a href="https://energychoice.ohio.gov/" target="_blank" rel="noopener">Apples to Apples</a> charts, for all 10 utilities that let you shop. We copy them every morning, about 6:15 AM Eastern. Last update {UPDATED}.</li>
+<li><b>Standard prices:</b> the Price to Compare or Standard Choice Offer each utility posts on the same charts.</li>
+<li><b>Internet providers:</b> the FCC's <a href="https://broadbandmap.fcc.gov/" target="_blank" rel="noopener">National Broadband Map</a> (data as of {E(ISP.get('as_of', ''))}), which lists every provider for every Ohio address. We count them by ZIP code.</li>
+<li><b>Internet prices:</b> advertised starting prices from provider sites and reviews, checked {E(NET.get('checked', ''))}. They often rise after a promo period, and our notes say when.</li>
+</ul>
+<h2>How we sort offers</h2>
+<ul>
+<li>Offers are sorted by what they cost you: the price per kWh or ccf, plus any monthly fee spread over your usage. Nothing else moves an offer up or down.</li>
+<li>We compare against the rate on your bill if you type it in, or the utility's standard price if you don't.</li>
+<li><b>Our picks</b> and the <b>Lowest fixed offer</b> box only count offers with a fixed price for 6 months or more, no teaser price and no monthly fee. Teaser prices usually last a month or a few bills before they change, so they aren't a fair comparison. You can still see and compare them.</li>
+<li>Variable prices, short terms, cancel fees and monthly fees get a plain-language tag on every offer.</li>
+<li>Internet providers are sorted by the cheapest plan that meets the speed you ask for. Satellite goes last because it's slower and costs more almost everywhere.</li>
+</ul>
+<h2>How Ratebird makes money</h2>
+<p>Right now, it doesn't. Ratebird takes no commissions, referral fees or advertising money, and every offer on the chart is shown whether or not the supplier works with us. If that ever changes, we'll say so on this page and next to any offer it affects before it starts, and it will never change how offers are ranked. <a href="terms.html#money">Read the full policy</a>.</p>
+<h2>What we don't do</h2>
+<ul>
+<li>We don't sign you up or call you. Sign-up links go straight to the supplier's own page.</li>
+<li>We don't sell or share what you type. The rate check runs in your browser. See our <a href="privacy.html">privacy policy</a>.</li>
+<li>We don't guarantee savings. Prices change, so always confirm the price and contract on the supplier's site.</li>
+</ul>
+<p class="cta"><a class="btn" href="./">Check my rates</a></p>'''
+    return page('how-we-rank.html', 'How Ratebird Ranks Offers and Makes Money | Ratebird',
+                'Where Ratebird gets its Ohio electric, gas and internet data, how offers are sorted, why teaser prices are left out of our picks, and how Ratebird makes money.',
+                'How we rank offers', 'Where our data comes from, how we sort it, and how we make money. No hidden pay-to-rank.', body)
+
+
+def extra():
+    (ROOT / 'bill.html').write_text(bill_page())
+    (ROOT / 'how-we-rank.html').write_text(rank_page())
+
+
+_main = main
+
+
+def main():  # noqa: F811
+    _main()
+    extra()
+    print('wrote bill.html, how-we-rank.html')
+
+
+if __name__ == '__main__':
+    main()
