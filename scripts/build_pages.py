@@ -60,7 +60,7 @@ def main():
         t = t.replace('<header><a class="wm" href="./">rate<b>bird</b></a></header>', site_header.START + site_header.END)
         if site_header.START in t:
             t = site_header.inject(t, site_header.render())
-        if 'href="site.css"' not in t:
+        if 'href="site.css' not in t:
             t = t.replace('</head>', '<link rel="stylesheet" href="site.css">\n</head>', 1)
         if '--scar:' not in t:
             t = t.replace(':root{color-scheme:light dark;', ':root{color-scheme:light dark;--scar:#2B76BD;', 1)
