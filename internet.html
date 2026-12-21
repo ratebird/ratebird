@@ -221,7 +221,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 </head>
 <body>
 <!-- site-header -->
-<header class="hA"><div class="wrap"><div class="wm"><a class="wml" href="./">rate<b>bird</b></a><span class="tgA">We watch your rates. You keep the savings.</span><a class="abtn hbtn" href="./#alerts" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</a></div>
+<header class="hA"><div class="wrap"><div class="wm"><a class="wml" href="./">rate<b>bird</b></a><span class="tgA">We watch your rates. You keep the savings.</span><a class="abtn hbtn" href="./#alerts-internet" target="_self"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</a></div>
 <svg class="deco" viewBox="0 0 218 239" aria-hidden="true"><path d="M10.0 31.0 L73.0 29.2 L89.1 35.8 L98.2 41.8 L107.4 46.0 L118.9 49.0 L139.6 44.8 L153.4 43.0 L167.2 34.0 L185.6 22.0 L207.6 14.2 L207.6 94.6 L200.7 98.2 L204.0 115.0 L197.1 139.0 L192.5 151.0 L176.4 169.0 L164.9 172.0 L151.1 181.0 L151.1 196.0 L137.3 217.0 L125.8 226.0 L112.0 229.0 L100.5 209.8 L79.9 217.0 L63.8 215.2 L43.1 205.0 L33.9 193.0 L24.7 187.0 L10.0 187.0Z" fill="rgba(255,255,255,.06)" stroke="#8cc0f0" stroke-width="5" stroke-linejoin="round"/></svg><div class="hl">
 <h1>See if you're overpaying for electricity, gas or internet in Ohio.</h1>
 <p class="sub">Free for Ohio homes. Check all three bills in about a minute, no signup.</p></div>
@@ -259,6 +259,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 </section>
 <p class="count" id="cnt"></p>
 <div class="olist" id="list"></div>
+<div class="acta"><p>We check internet prices and email you when a cheaper plan at your speed shows up, a new provider reaches your ZIP, or before your promo price ends. Free, unsubscribe anytime.</p><a class="abtn" href="./#alerts-internet" target="_self"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free price alerts</a></div>
 <p class="explain"><b>How to read this:</b> Each provider shows its lowest advertised starting price and the speed that price buys, plus the top speed the FCC says it offers in your ZIP. Speeds are all in Mbps (1,000 Mbps is 1 Gig). A <b>1st-year price</b> tag means that starting price goes up after the first year; tap the provider to see by how much. "Homes covered" is the share of homes in your ZIP where the FCC says the provider offers service. Prices are advertised starting prices and often rise after a promo year, so the plan notes say when. Prices don't include taxes, fees or equipment.</p>
 </div></main>
 <footer><div class="wrap">
@@ -334,7 +335,7 @@ $('cMine').onclick=()=>{MINE=!MINE;render()};$('cClr').onclick=()=>{CMP.clear();
 $('cWhy').onclick=()=>{const h=$('cHow'),o=h.hidden;h.hidden=!o;$('cWhy').setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;e.preventDefault();const id=b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.pcard[open] .s-name')].map(x=>x.firstChild.textContent);render();document.querySelectorAll('details.pcard').forEach(d=>{if(op.includes(d.querySelector('.s-name').firstChild.textContent))d.open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});
 $('types').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){TYPE=b.dataset.k;render()}});
-for(const i of ['pay','spd'])$(i).addEventListener('input',render);
+for(const i of ['pay','spd'])$(i).addEventListener('input',()=>{render();try{sessionStorage.setItem('rbNet',JSON.stringify({pay:$('pay').value.trim(),spd:$('spd').value.trim()}))}catch(_){}});
 $('zip').addEventListener('input',()=>{const z=$('zip').value.trim();if(/^\d{5}$/.test(z))try{sessionStorage.setItem('rbZip',z)}catch(_){}if(/^\d{5}$/.test(z)&&!ZTRY){ZTRY=true;fetch('isp_zips.json').then(r=>r.ok?r.json():null).then(d=>{Z=d;if(d)$('asof').textContent='data as of '+d.as_of;render()}).catch(()=>render())}else render()});
 fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render();let z=(new URLSearchParams(location.search).get('zip')||'').replace(/\D/g,'').slice(0,5);if(z.length!==5)try{z=sessionStorage.getItem('rbZip')||''}catch(_){}if(z&&!$('zip').value){$('zip').value=z;$('zip').dispatchEvent(new Event('input'))}}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
 // Speed helper: a simple rule of thumb, then fills the speed box.
