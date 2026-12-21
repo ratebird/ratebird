@@ -44,11 +44,19 @@ def main():
             print(f"Already have FCC data as of {as_of}; nothing to do."); return
     except (OSError, ValueError):
         pass
-    files = [f for f in json.loads(get(f"downloads/listAvailabilityData/{as_of}"))["data"]
-             if f.get("category") == "State" and f.get("subcategory") == "Fixed Broadband"
-             and str(f.get("state_fips")) == STATE_FIPS]
+    listing = json.loads(get(f"downloads/listAvailabilityData/{as_of}"))["data"]
+    ohio = [f for f in listing if str(f.get("state_fips") or "").zfill(2) == STATE_FIPS]
+    def is_fixed_state_file(f):
+        text = " ".join(str(f.get(k) or "") for k in ("category", "subcategory", "technology_type")).lower()
+        return "fixed" in text and str(f.get("category") or "").lower() == "state" and f.get("technology_code") not in (None, "")
+    files = [f for f in ohio if is_fixed_state_file(f)]
     if not files:
-        sys.exit(f"No Ohio fixed broadband files listed for {as_of}.")
+        print(f"{len(listing)} files listed, {len(ohio)} for Ohio. Field values seen:")
+        for k in ("category", "subcategory", "technology_type", "data_type"):
+            print(f"  {k}: {sorted({str(f.get(k)) for f in listing})[:20]}")
+        for f in ohio[:5]:
+            print("  sample:", {k: v for k, v in f.items() if k != "file_id"})
+        sys.exit(f"No Ohio fixed broadband files matched for {as_of}.")
     print(f"FCC data as of {as_of}: {len(files)} Ohio files")
 
     block_zip = {}
