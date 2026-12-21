@@ -64,6 +64,12 @@ select,input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:8px 1
 .box.me.ok{border-top-color:var(--good)}
 .box .go{margin-top:8px}
 .hint{font-size:13px;color:var(--mut);margin:8px 2px 0}
+.hint:empty{display:none}
+#cmpH{scroll-margin-top:72px}
+.calc{margin-top:8px;font-size:13px}.calc summary{cursor:pointer;color:#2B76BD;font-weight:700}
+.calc .cin{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}.calc .cin label{flex:1 1 120px;font-size:13px;font-weight:600;color:var(--mut);margin:0}.calc .cin input{width:100%;margin-top:2px}
+.calc p{margin:4px 0}.calc #cGo{margin-top:4px}
+.sw ol{margin:8px 0 4px;padding-left:22px;display:grid;gap:6px}
 .explain{font-size:13px;color:var(--mut);margin:6px 2px 18px;max-width:100ch}
 h2{font-size:22px;margin:4px 0 8px}
 .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:12px;padding:12px;margin:6px 0 8px}
@@ -219,7 +225,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <p class="hint" id="hint"></p>
 
 <div class="boxes">
-  <div class="box me" id="bMe"><h2><label for="rate" id="rateLab">Your rate now</label> <button type="button" class="ib" data-tip="rate" aria-label="Where to find your rate on your bill">i</button></h2><div class="rin"><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"><span id="rateUnit">per kWh</span></div><div class="big sm" id="meBig"></div><div class="sub" id="meSub">Type the supply rate from your bill (<a href="bill.html" rel="noopener" target="_blank">where to find it</a>). Never switched? Leave it blank.</div></div>
+  <div class="box me" id="bMe"><h2><label for="rate" id="rateLab">Your rate now</label> <button type="button" class="ib" data-tip="rate" aria-label="Where to find your rate on your bill">i</button></h2><div class="rin"><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"><span id="rateUnit">per kWh</span></div><div class="big sm" id="meBig"></div><div class="sub" id="meSub">Type the supply rate from your bill (<a href="bill.html" rel="noopener" target="_blank">where to find it</a>). Never switched? Leave it blank.</div><details class="calc" id="calc"><summary>Can't find a rate on your bill? Work it out</summary><div class="cin"><label>Supply charges ($)<input id="cS" inputmode="decimal" placeholder="e.g. 62.40"></label><label><span id="cUl">kWh</span> used<input id="cU" inputmode="numeric" placeholder="e.g. 900"></label></div><p id="cOut">Add up the charges in the supply or generation part of one bill (not delivery), and enter the usage from the same bill.</p><button type="button" id="cGo" hidden>Use this rate</button></details></div>
   <div class="box" id="bDef"><h2 id="defH">Utility standard price</h2><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
   <div class="box best" id="bBest"><h2>Lowest fixed offer</h2><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
 </div>
@@ -239,6 +245,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
   <div class="cbar"><label for="cAdd" class="vh">Add an offer to compare</label><select id="cAdd"><option value="">+ Add any offer to compare</option></select><button type="button" id="cMine" aria-pressed="false">Show only my picks</button><button type="button" id="cClr" hidden>Clear my picks</button></div>
   <p class="small cnote" id="cNote" hidden></p>
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
+<details class="gloss sw" id="howSw"><summary>What happens when you switch?</summary><ol><li>Tap <b>Switch</b> to open the supplier's sign-up page, or call the number shown. Keep your bill handy: the supplier will ask for your utility account number.</li><li>Read the contract before you agree: the price, fixed or variable, how long it lasts, any cancel or monthly fee, and what price you move to when it ends.</li><li>Your utility mails you a letter confirming the switch. If anything is wrong or you change your mind, call your utility. You have 7 days from the postmark on that letter to stop the switch.</li><li>Nothing else changes. Your utility still delivers your power or gas, reads your meter, sends your bill and handles outages.</li></ol><p class="small">Source: <a href="https://energychoice.ohio.gov/Pages/Steps%20to%20Switching.aspx" rel="noopener" target="_blank">PUCO, Steps to Switching</a>.</p></details>
 </section>
 <div class="acta"><p>We check prices every day and send you a weekly or monthly update with offers that beat your rate, plus a reminder before your contract ends. Free, unsubscribe anytime.</p><button type="button" class="abtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></div>
 
@@ -436,7 +443,7 @@ function render(){
   const stdName=el?'Price to Compare':'Standard Choice Offer';
   $('use').placeholder=useDef[cat]+' '+unit;$('useLab').textContent='Monthly usage ('+unit+')';
   $('rateUnit').textContent=el?'$ per kWh':'$ per ccf';$('rate').placeholder=el?'e.g. 0.139 or 13.9¢':'e.g. 0.65';
-  $('hint').textContent='';
+  $('hint').textContent='';zHint();$('cUl').textContent=unit;
   UNIT=unit;$('hRate').textContent='Rate';
   let rate=parseFloat(String($('rate').value).replace(/[^0-9.]/g,''));if(rate>2)rate/=el?100:10;
   const has=rate>0, base=has?rate*use:u.def*use, defC=u.def*use;DEFC=base;
@@ -453,7 +460,7 @@ function render(){
   if(has){const d=(rate-u.def)/u.def*100;
     $('meBig').innerHTML=Math.abs(d)<=3?'About standard':`<button type="button" class="pq" data-k="me">${Math.round(Math.abs(d))}% ${d>0?'above':'below'} standard</button>`;
     me.className='box me '+(d>3?'bad':'ok');
-    $('meSub').textContent=d>3?'Scroll down to see cheaper offers.':'Compared with your utility\'s standard price.';
+    $('meSub').innerHTML=d>3?'<button type="button" class="lnk" id="seeO">See offers that beat your rate &darr;</button>':'Compared with your utility\'s standard price.';
   }else{me.className='box me';$('meBig').textContent='';$('meSub').innerHTML='Type the supply rate from your bill (<a href="bill.html" rel="noopener" target="_blank">where to find it</a>). Never switched? Leave it blank and we compare to the standard price.';}
   // Lowest fixed offer (6+ mo, no teaser, no monthly fee) vs baseline
   const best=rows.filter(fx6).sort((a,b)=>a.c-b.c)[0];
@@ -528,6 +535,16 @@ function zipCheck(){
   if(ZIPS)go();else fetch('zips.json').then(r=>r.json()).then(d=>{ZIPS=d;go()}).catch(()=>{})
 }
 $('zip').addEventListener('input',zipCheck);
+// Until a ZIP is typed, say which utility the numbers are for.
+function zHint(){const u=utils()[+$('util').value];$('hint').textContent=(!$('zip').value.trim()&&u)?`Showing ${u.name.replace(/ \(.*\)/,'')}. Enter your ZIP code and we'll pick your utility.`:''}
+$('zip').addEventListener('input',zHint);
+// Jump from the verdict to the side-by-side picks.
+document.addEventListener('click',e=>{if(e.target.closest('#seeO'))$('cmpH').scrollIntoView({behavior:'smooth'})});
+// Work out a rate from one bill's supply charges and usage.
+const CALC0='Add up the charges in the supply or generation part of one bill (not delivery), and enter the usage from the same bill.';
+function calcR(){const S=parseFloat($('cS').value.replace(/[^0-9.]/g,'')),U=parseFloat($('cU').value.replace(/[^0-9.]/g,''));const ok=S>0&&U>0;$('cGo').hidden=!ok;$('cOut').textContent=ok?`That works out to $${(S/U).toFixed(4)} per ${$('cUl').textContent}.`:CALC0;return ok?[S/U,U]:null}
+['cS','cU'].forEach(i=>$(i).addEventListener('input',calcR));
+$('cGo').addEventListener('click',()=>{const r=calcR();if(!r)return;$('rate').value=r[0].toFixed(4);$('use').value=Math.round(r[1]);$('use').dispatchEvent(new Event('input'));$('rate').dispatchEvent(new Event('input'));$('calc').open=false;$('rate').focus()});
 document.addEventListener('click',e=>{const b=e.target.closest('.zb');if(!b)return;$('util').value=b.dataset.u;LIM=10;CMP.clear();render();document.querySelectorAll('.zb').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 function setCat(c){cat=c;if(TIP)showTip(null);CMP.clear();fill();if(SEL[c]!=null&&$('util').options[SEL[c]])$('util').value=SEL[c];$('use').value=USE[c];$('rate').value=RATE[c];render();zipCheck()}
 // Keep what you typed when you switch between the Electric and Gas pages.
