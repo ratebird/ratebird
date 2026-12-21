@@ -172,6 +172,8 @@ body.noscroll{overflow:hidden}
 .boxes{align-items:start}
 .steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:0;list-style:none;counter-reset:st}
 .steps li{counter-increment:st;position:relative;padding-left:40px;flex:1 1 0;min-width:220px;line-height:1.4;font-size:18px;text-wrap:balance}.nw{white-space:nowrap}
+.sy{display:none}
+@media(max-width:600px){.steps{flex-wrap:nowrap;gap:6px;margin-bottom:10px}.steps li{min-width:0;padding-left:24px;font-size:14px;line-height:1.3}ol.steps li::before{width:19px;height:19px;font-size:12px;top:0}.steps .sx{display:none}.steps .sy{display:inline}}
 .steps li::before{content:counter(st);position:absolute;left:0;top:-1px;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--scar);color:#fff;font-weight:800;font-size:16px}
 .ib{display:inline-grid;place-items:center;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;font:700 13px Georgia,serif;font-style:italic;background:var(--panel);border:1.5px solid var(--gray);color:var(--ink);vertical-align:middle;cursor:pointer}
 .ib[aria-expanded=true]{background:var(--scar);border-color:var(--scar);color:#fff}
@@ -214,7 +216,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <!-- /site-header -->
 
 <main><div class="wrap">
-<ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span> and pick your utility.</li><li><b>Enter</b> the rate from your bill.</li><li><b>See</b> offers that beat it. Tap one for details or to switch.</li></ol>
+<ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span><span class="sx"> and pick your utility</span>.</li><li><b>Enter</b> <span class="sx">the </span>rate<span class="sx"> from your bill</span>.</li><li><b>See</b> <span class="sx">offers that beat it. Tap one for details or to switch</span><span class="sy">cheaper offers</span>.</li></ol>
 <div class="controls">
   <div class="z"><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="e.g. 43215"></div>
   <div class="u"><label for="util">Your utility</label><select id="util"></select></div>
@@ -223,13 +225,14 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <div class="zmsg" id="zmsg" aria-live="polite" hidden></div>
 <div class="tip" id="tip" hidden></div>
 <p class="hint" id="hint"></p>
+<p class="hint" id="mem" hidden>We remember what you type on this device only, so it's here next time. <button type="button" class="lnk" id="forget">Forget it</button></p>
 
 <div class="boxes">
   <div class="box me" id="bMe"><h2><label for="rate" id="rateLab">Your rate now</label> <button type="button" class="ib" data-tip="rate" aria-label="Where to find your rate on your bill">i</button></h2><div class="rin"><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"><span id="rateUnit">per kWh</span></div><div class="big sm" id="meBig"></div><div class="sub" id="meSub">Type the supply rate from your bill (<a href="bill.html" rel="noopener" target="_blank">where to find it</a>). Never switched? Leave it blank.</div><details class="calc" id="calc"><summary>Can't find a rate on your bill? Work it out</summary><div class="cin"><label>Supply charges ($)<input id="cS" inputmode="decimal" placeholder="e.g. 62.40"></label><label><span id="cUl">kWh</span> used<input id="cU" inputmode="numeric" placeholder="e.g. 900"></label></div><p id="cOut">Add up the charges in the supply or generation part of one bill (not delivery), and enter the usage from the same bill.</p><button type="button" id="cGo" hidden>Use this rate</button></details></div>
   <div class="box" id="bDef"><h2 id="defH">Utility standard price</h2><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
   <div class="box best" id="bBest"><h2>Lowest fixed offer</h2><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
 </div>
-<p class="explain">Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. The "Lowest fixed offer" box counts only offers with a fixed price for 6 months or more, no teaser price and no monthly fee.</p>
+<details class="gloss" id="howS"><summary>How we figure savings</summary><p>Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. The "Lowest fixed offer" box counts only offers with a fixed price for 6 months or more, no teaser price and no monthly fee.</p></details>
 <details class="gloss" id="gloss"><summary>What do Fixed, Variable and Teaser mean?</summary><dl>
 <dt>Fixed price</dt><dd>The price per unit stays the same for the whole contract (the term). When the term ends, most suppliers move you to a new price, often variable, unless you pick another plan. Ratebird can remind you before that happens.</dd>
 <dt>Variable price</dt><dd>The price can change during the contract, usually every month, for as long as you stay. The rate shown is only today's starting price, so the savings shown are based on today's price and could shrink or flip later. Month-to-month variable plans let you leave anytime; a variable plan with a term (say 12 months) can still change every month during those 12 months.</dd>
@@ -241,7 +244,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
   <p class="catb" data-cb></p>
   <h2 id="cmpH">Compare side by side</h2>
   <p class="small" style="margin:0 0 8px">Our picks for your utility, lined up. Every pick costs less than your rate (or the standard price, if you left your rate blank), and none are teaser prices. <button type="button" class="lnk" id="cWhy" aria-expanded="false" aria-controls="cHow">How we pick</button> Want something else? Add any offer from the list, or tap "+ Compare" on an offer below.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
-  <div class="small chow" id="cHow" hidden><ul><li><b>Lowest rate:</b> the lowest price per unit, monthly fee included.</li><li><b>Lowest, no fees:</b> the lowest price with no cancel fee and no monthly fee.</li><li><b>Lowest fixed 12+ mo:</b> the lowest price that stays the same for at least a year, with no monthly fee.</li><li><b>No contract:</b> the lowest month-to-month offer with no fees. You can leave any time, but the price can change monthly.</li><li>If one offer wins two picks, it gets one column, and the next lowest offers from other suppliers fill the rest.</li><li>We leave teaser prices out of our picks: their low price usually lasts only a month or a few bills, so it isn't a fair comparison. We also leave out offers you can only get by buying both gas and electric from the supplier. You can still add either yourself.</li><li>Picks depend on your utility (your ZIP picks it), the rate you type and your usage. Two ZIPs with the same utility get the same picks.</li></ul></div>
+  <div class="small chow" id="cHow" hidden><ul><li><b>Best for most people:</b> the lowest price that stays the same for at least a year, with no cancel fee and no monthly fee. It always comes first; the other picks are lined up cheapest first.</li><li><b>Lowest rate:</b> the lowest price per unit, monthly fee included.</li><li><b>Lowest, no fees:</b> the lowest price with no cancel fee and no monthly fee.</li><li><b>Lowest fixed 12+ mo:</b> the lowest price that stays the same for at least a year, with no monthly fee.</li><li><b>No contract:</b> the lowest month-to-month offer with no fees. You can leave any time, but the price can change monthly.</li><li>If one offer wins two picks, it gets one column, and the next lowest offers from other suppliers fill the rest.</li><li>We leave teaser prices out of our picks: their low price usually lasts only a month or a few bills, so it isn't a fair comparison. We also leave out offers you can only get by buying both gas and electric from the supplier. You can still add either yourself.</li><li>Picks depend on your utility (your ZIP picks it), the rate you type and your usage. Two ZIPs with the same utility get the same picks.</li></ul></div>
   <div class="cbar"><label for="cAdd" class="vh">Add an offer to compare</label><select id="cAdd"><option value="">+ Add any offer to compare</option></select><button type="button" id="cMine" aria-pressed="false">Show only my picks</button><button type="button" id="cClr" hidden>Clear my picks</button></div>
   <p class="small cnote" id="cNote" hidden></p>
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
@@ -259,6 +262,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
   <div><label for="fTerm">Contract length</label><select id="fTerm"><option value="">Any</option><option value="mtm">Month to month</option><option value="6">6+ months</option><option value="12">12+ months</option><option value="24">24+ months</option><option value="max12">12 months or less</option></select></div>
   <div><label for="fEtf">Cancellation fee</label><select id="fEtf"><option value="">Any</option><option value="0">None</option><option value="50">$50 or less</option><option value="100">$100 or less</option></select></div>
   <div><label for="fFee">Monthly fee</label><select id="fFee"><option value="">Any</option><option value="0">None</option></select></div>
+  <div><label for="fBund">Gas + electric only offers</label><select id="fBund"><option value="hide">Hide</option><option value="">Show</option></select></div>
   <div><label for="fIntro">Teaser prices</label><select id="fIntro"><option value="">Show</option><option value="hide">Hide</option></select></div>
   <div><label for="fSort">Sort by</label><select id="fSort"><option value="sv">Biggest savings</option><option value="p">Lowest rate</option><option value="termD">Longest term</option><option value="term">Shortest term</option><option value="etf">Lowest cancel fee</option><option value="s">Supplier A to Z</option></select></div>
   <div><button type="button" id="fReset">Reset</button></div>
@@ -339,7 +343,7 @@ const m2=n=>'$'+n.toFixed(2);
 const m0=n=>'$'+Math.round(n).toLocaleString();
 let DEFC=1;const pc=d=>Math.round(Math.abs(d)/DEFC*100)+'%';
 let CTX=null,D=null,cat='electric',UNIT='kWh',LIM=10;const CMP=new Set();let MINE=false;
-const FIDS=['fq','fType','fTerm','fEtf','fFee','fIntro','fSort'];const fv=i=>$(i).value;
+const FIDS=['fq','fType','fTerm','fEtf','fFee','fBund','fIntro','fSort'];const fv=i=>$(i).value;
 const useDef={electric:900,gas:70};
 const utils=()=>D.utilities.filter(u=>u.cat===cat);
 const cur=()=>utils()[+$('util').value||0];
@@ -443,7 +447,7 @@ function render(){
   const stdName=el?'Price to Compare':'Standard Choice Offer';
   $('use').placeholder=useDef[cat]+' '+unit;$('useLab').textContent='Monthly usage ('+unit+')';
   $('rateUnit').textContent=el?'$ per kWh':'$ per ccf';$('rate').placeholder=el?'e.g. 0.139 or 13.9¢':'e.g. 0.65';
-  $('hint').textContent='';zHint();$('cUl').textContent=unit;
+  $('hint').textContent='';zHint();memShow();$('cUl').textContent=unit;
   UNIT=unit;$('hRate').textContent='Rate';
   let rate=parseFloat(String($('rate').value).replace(/[^0-9.]/g,''));if(rate>2)rate/=el?100:10;
   const has=rate>0, base=has?rate*use:u.def*use, defC=u.def*use;DEFC=base;
@@ -474,10 +478,11 @@ function render(){
   const lo=f=>rows.filter(o=>o.c<base&&!o.bundle&&f(o)).sort((a,b)=>a.c-b.c)[0];
   // Same offer winning several picks shares one column; empty slots are filled with runners-up from other suppliers so there are always up to 4.
   const seen=new Set(),cols=[];
-  const PK=[['Lowest rate',o=>!o.intro,1],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];
-  if(!MINE)for(const [lab,f,top] of PK){const o=lo(f);if(!o)continue;const ex=cols.find(c=>c.o.id===o.id);if(ex){ex.labs.push(lab);continue}cols.push({o,labs:[lab],top});seen.add(o.id)}
+  const PK=[['Best for most people',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee&&!o.etf,1],['Lowest rate',o=>!o.intro],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];
+  if(!MINE)for(const [lab,f,top] of PK){if(cols.length>=4)break;const o=lo(f);if(!o)continue;const ex=cols.find(c=>c.o.id===o.id);if(ex){if(!(ex.top&&lab==='Lowest fixed 12+ mo'))ex.labs.push(lab);continue}cols.push({o,labs:[lab],top});seen.add(o.id)}
   const used=new Set(cols.map(c=>c.o.s));
   if(!MINE)for(const [lab,f] of [['Next lowest fixed offer',fx6],['Next lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro]]){while(cols.length<4){const o=lo(x=>f(x)&&!seen.has(x.id)&&!used.has(x.s));if(!o)break;cols.push({o,labs:[lab]});seen.add(o.id);used.add(o.s)}}
+  {const t=cols[0]&&cols[0].top?cols.splice(0,1):[];cols.sort((a,b)=>a.o.c-b.o.c);cols.unshift(...t)}
   for(const id of CMP){if(!seen.has(id)&&rows[id])cols.push({o:rows[id],labs:['Your pick'],mine:true})}
   const picks=cols.filter(c=>!c.mine).length,nm=cols.length-picks,cn=$('cNote');
   $('cMine').setAttribute('aria-pressed',MINE);$('cClr').hidden=!CMP.size;
@@ -496,7 +501,7 @@ function render(){
   <tr><th scope="row">Sign up</th>${cell(c=>`<td>${c.o.url?`<a class="go" href="${esc(c.o.url)}" target="_blank" rel="noopener">Switch →</a>`:''}<br><span class="small">${esc(c.o.ph)}</span></td>`)}</tr></tbody>`;
   // Tables
   const q=fv('fq').trim().toLowerCase(),ty=fv('fType'),tm=fv('fTerm'),ef=fv('fEtf'),ff=fv('fFee'),fi=fv('fIntro'),so=fv('fSort');
-  const pass=o=>(!q||o.s.toLowerCase().includes(q))&&(!ty||(ty==='fixed'?fixed(o):!fixed(o)))&&(!tm||(tm==='mtm'?(o.term||0)<=1:tm==='max12'?(o.term||0)<=12:o.term>=+tm))&&(ef===''||(o.etf||0)<=+ef)&&(ff===''||!o.fee)&&(!fi||!o.intro);
+  const pass=o=>(!q||o.s.toLowerCase().includes(q))&&(!ty||(ty==='fixed'?fixed(o):!fixed(o)))&&(!tm||(tm==='mtm'?(o.term||0)<=1:tm==='max12'?(o.term||0)<=12:o.term>=+tm))&&(ef===''||(o.etf||0)<=+ef)&&(ff===''||!o.fee)&&(!fi||!o.intro)&&(!fv('fBund')||!o.bundle);
   const list=rows.filter(pass);
   const beat=list.filter(o=>o.d<0),worse=list.filter(o=>o.d>=0).sort((a,b)=>a.c-b.c);
   const cmp={sv:(a,b)=>b.sv-a.sv,p:(a,b)=>a.p-b.p,termD:(a,b)=>(b.term||0)-(a.term||0)||b.sv-a.sv,term:(a,b)=>(a.term||0)-(b.term||0)||b.sv-a.sv,etf:(a,b)=>(a.etf||0)-(b.etf||0)||b.sv-a.sv,s:(a,b)=>a.s.localeCompare(b.s)}[so];beat.sort(cmp);
@@ -506,15 +511,15 @@ function render(){
   $('hSv').textContent='Savings';
   $('tb').innerHTML=beat.length?beat.slice(0,LIM).map(o=>row(o,false)).join(''):`<div class="empty">Nothing matching these filters beats ${vs} right now. Try loosening a filter.</div>`;
   const mb=$('more'),left=beat.length-LIM;mb.hidden=left<=0;mb.textContent=`Show ${Math.min(10,left)} more (${left} left)`;
-  const act=['fq','fType','fTerm','fEtf'].filter(i=>fv(i)).length+(fv('fFee')?1:0)+(fv('fIntro')?1:0);$('fsum').textContent='Filter and sort'+(act?` (${act} changed)`:'')+' · '+$('fSort').selectedOptions[0].text;
-  $('count').textContent=`${list.length} of ${rows.length} offers match your filters`;
+  const act=['fq','fType','fTerm','fEtf'].filter(i=>fv(i)).length+(fv('fFee')?1:0)+(fv('fIntro')?1:0)+(fv('fBund')?0:1);$('fsum').textContent='Filter and sort'+(act?` (${act} changed)`:'')+' · '+$('fSort').selectedOptions[0].text;
+  {const nb=fv('fBund')?rows.filter(o=>o.bundle).length:0;$('count').innerHTML=`${list.length} of ${rows.length} offers match your filters`+(nb?`. ${nb} gas + electric only offer${nb>1?'s':''} hidden (you'd have to switch both bills). <button type="button" class="lnk" id="bShow">Show</button>`:'')}
   $('worseSum').textContent=`${worse.length} offer${worse.length===1?'':'s'} cost more than ${vs} (show)`;
   $('worse').hidden=!worse.length;
   $('tb2').innerHTML=worse.map(o=>row(o,true)).join('');
   watchSync();
 }
 let ZIPS=null;
-function sZip(z){try{if(z)sessionStorage.setItem('rbZip',z);else return sessionStorage.getItem('rbZip')||''}catch(_){return''}}
+function sZip(z){try{if(z){localStorage.setItem('rbZip',z);memShow()}else return localStorage.getItem('rbZip')||''}catch(_){return''}}
 function zipCheck(){
   const z=$('zip').value.replace(/\D/g,'').slice(0,5),box=$('zmsg');
   if(z.length<5){box.hidden=true;return}
@@ -534,6 +539,7 @@ function zipCheck(){
     box.innerHTML=h;box.hidden=false;watchSync()};
   if(ZIPS)go();else fetch('zips.json').then(r=>r.json()).then(d=>{ZIPS=d;go()}).catch(()=>{})
 }
+document.addEventListener('click',e=>{if(e.target.closest('#bShow')){$('fBund').value='';LIM=10;render()}});
 $('zip').addEventListener('input',zipCheck);
 // Until a ZIP is typed, say which utility the numbers are for.
 function zHint(){const u=utils()[+$('util').value];$('hint').textContent=(!$('zip').value.trim()&&u)?`Showing ${u.name.replace(/ \(.*\)/,'')}. Enter your ZIP code and we'll pick your utility.`:''}
@@ -548,8 +554,11 @@ $('cGo').addEventListener('click',()=>{const r=calcR();if(!r)return;$('rate').va
 document.addEventListener('click',e=>{const b=e.target.closest('.zb');if(!b)return;$('util').value=b.dataset.u;LIM=10;CMP.clear();render();document.querySelectorAll('.zb').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 function setCat(c){cat=c;if(TIP)showTip(null);CMP.clear();fill();if(SEL[c]!=null&&$('util').options[SEL[c]])$('util').value=SEL[c];$('use').value=USE[c];$('rate').value=RATE[c];render();zipCheck()}
 // Keep what you typed when you switch between the Electric and Gas pages.
-function stSave(){try{SEL[cat]=+$('util').value;RATE[cat]=$('rate').value;USE[cat]=$('use').value;sessionStorage.setItem('rbState',JSON.stringify({SEL,RATE,USE}))}catch(_){}}
-function stLoad(){try{const o=JSON.parse(sessionStorage.getItem('rbState')||'null');if(o){Object.assign(SEL,o.SEL);Object.assign(RATE,o.RATE);Object.assign(USE,o.USE)}}catch(_){}}
+function memShow(){let k=!!($('zip').value||$('rate').value||$('use').value);try{const o=JSON.parse(localStorage.getItem('rbState')||'null')||{},n=JSON.parse(localStorage.getItem('rbNet')||'null')||{};k=k||!!(localStorage.getItem('rbZip')||Object.values(o.RATE||{}).some(Boolean)||Object.values(o.USE||{}).some(Boolean)||n.pay||n.spd)}catch(_){}$('mem').hidden=!k}
+$('forget').addEventListener('click',()=>{try{['rbState','rbZip','rbNet'].forEach(k=>localStorage.removeItem(k))}catch(_){}FORGOT=true;location.href=location.pathname});
+let FORGOT=false;
+function stSave(){if(FORGOT)return;try{SEL[cat]=+$('util').value;RATE[cat]=$('rate').value;USE[cat]=$('use').value;localStorage.setItem('rbState',JSON.stringify({SEL,RATE,USE}))}catch(_){}memShow()}
+function stLoad(){try{const o=JSON.parse(localStorage.getItem('rbState')||'null');if(o){Object.assign(SEL,o.SEL);Object.assign(RATE,o.RATE);Object.assign(USE,o.USE)}}catch(_){}}
 addEventListener('pagehide',stSave);
 $('util').addEventListener('input',()=>{if(TIP){const k=TIP;TIP=null;showTip(k)}});
 $('rate').addEventListener('input',()=>{RATE[cat]=$('rate').value;WRT[cat]=false});$('use').addEventListener('input',()=>{USE[cat]=$('use').value});
@@ -582,7 +591,7 @@ function watchSync(){
 ['wE','wG','wI'].forEach(i=>$(i).addEventListener('change',()=>{WTOUCH=true;watchSync()}));
 ['wIp','wIs'].forEach(i=>$(i).addEventListener('input',()=>{WITOUCH=true}));
 $('wIe').addEventListener('change',()=>{$('wIeBox').hidden=!$('wIe').checked});
-function sNet(){try{return JSON.parse(sessionStorage.getItem('rbNet')||'{}')||{}}catch(_){return{}}}
+function sNet(){try{return JSON.parse(localStorage.getItem('rbNet')||'{}')||{}}catch(_){return{}}}
 [['wEv','electric'],['wGv','gas']].forEach(([i,c])=>$(i).addEventListener('input',()=>{WRT[c]=true;watchSync()}));
 let ALB=null;function openAlerts(b){ALB=b||document.activeElement;const fi=$('adr').querySelector('img[data-src]');if(fi){fi.src=fi.dataset.src;fi.removeAttribute('data-src')}watchSync();$('adr').hidden=false;document.body.classList.add('noscroll');$('adr').querySelector('.dpanel').focus()}
 function closeAlerts(){if($('adr').hidden)return;$('adr').hidden=true;document.body.classList.remove('noscroll');ALB&&ALB.focus&&ALB.focus()}
