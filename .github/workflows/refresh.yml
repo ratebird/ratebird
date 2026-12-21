@@ -2,6 +2,11 @@ name: Daily offer refresh
 on:
   schedule:
     - cron: "15 11 * * *"   # 6:15 AM Eastern (standard time)
+    # Backups: GitHub sometimes runs scheduled jobs hours late or skips them (Dec 21 never ran).
+    # A rerun is harmless: no commit if nothing changed, and alerts.py sends each person at most
+    # one update per week/month (rb_m_date), so extra alert runs send nothing new.
+    - cron: "47 13 * * *"   # 8:47 AM Eastern
+    - cron: "23 17 * * *"   # 12:23 PM Eastern
   workflow_dispatch:
 permissions:
   contents: write
