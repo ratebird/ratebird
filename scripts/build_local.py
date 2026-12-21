@@ -187,7 +187,7 @@ def offer_table(u, n=10):
     for o in rows:
         sv = (f'<span class="good">{(d - o["p"]) / d * 100:.0f}% less</span>' if d and o['p'] < d else
               (f'<span class="bad">{(o["p"] - d) / d * 100:.0f}% more</span>' if d else ''))
-        link = f'<a class="go" href="{E(o["url"])}" target="_blank" rel="noopener nofollow">Supplier site</a>' if o.get('url') else E(o.get('ph') or '')
+        link = f'<a class="go" href="{E(o["url"])}" target="_blank" rel="noopener nofollow">Switch →</a>' if o.get('url') else E(o.get('ph') or '')
         tr += (f'<tr><td><b>{E(o["s"])}</b></td><td class="n">{price(o["p"], u)}</td><td class="n">{sv}</td><td>{term(o)}</td>'
                f'<td class="n">{"$" + format(o["etf"], "g") if o.get("etf") else "None"}</td><td>{link}</td></tr>')
     return f'<div class="tscroll"><table class="t"><thead><tr><th>Supplier</th><th class="n">Price</th><th class="n">vs standard</th><th>Term</th><th class="n">Cancel fee</th><th></th></tr></thead><tbody>{tr}</tbody></table></div>'
@@ -307,11 +307,11 @@ def city_page(c):
             pf = price_from(n, k)
             down = max(down, pf[2]) if pf else down
             sp = f'{down:,} Mbps ({down/1000:g} Gig)' if down >= 1000 else f'{down} Mbps'
-            tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (' <span class="tz">1st year</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
+            tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (' <span class="tz">1st-year price</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
         fiber = [n for n, k, _, cov in isps if k == 'Fiber' and cov >= .1]
         body += (f'<h2>Internet in {E(c["name"])}</h2><p class="note">'
                  + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
-                 + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st year" means it goes up after the first year.</p>'
+                 + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st-year price" means it goes up after the first year.</p>'
                  f'<div class="tscroll"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Up to</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
                  f'<p class="cta"><a class="btn" href="../internet.html?zip={max(zs, key=lambda z: (ISP["zips"].get(z) or {}).get("homes", 0))}">See internet plans by ZIP</a></p>')
     zl = ', '.join(zs)
