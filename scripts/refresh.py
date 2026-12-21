@@ -70,10 +70,19 @@ def fetch(cat, tid):
             "intro": r.get("IsIntroductoryOffer") == "Yes",
             "note": re.sub(r"\s+", " ", r.get("OfferDetails") or "").strip()[:220],
             "ph": r.get("SupplierPhone", ""),
-            "url": r.get("SignUpNowURL") or r.get("SupplierWebSiteUrl", ""),
+            "url": fix_url(r.get("SignUpNowURL") or r.get("SupplierWebSiteUrl", "")),
         })
     return {"def": round(dprice * scale, 4), "unit": "kWh" if dunit == "kwh" else "ccf",
             "defText": m.group(1).strip(), "offers": offers}
+
+
+def fix_url(u):
+    """PUCO lists some sign-up links without https:// (e.g. www.ngande.com),
+    which browsers treat as a page on our own site. Add the scheme."""
+    u = (u or "").strip()
+    if u and not re.match(r"(?i)^https?://", u):
+        u = "https://" + u.lstrip("/")
+    return u
 
 
 def main():

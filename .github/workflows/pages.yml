@@ -1,8 +1,8 @@
-name: Rebuild gas page
+name: Rebuild generated pages
 on:
   push:
     branches: [main]
-    paths: [index.html, scripts/build_pages.py]
+    paths: [index.html, internet.json, isp_zips.json, scripts/build_pages.py, scripts/build_local.py, scripts/oh_cities.json]
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,13 +15,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Copy index.html to gas.html with gas titles
-        run: python scripts/build_pages.py
+      - name: Copy index.html to gas.html, rebuild city, utility and help pages
+        run: |
+          python scripts/build_pages.py
+          python scripts/build_local.py
       - name: Commit if gas.html changed
         run: |
-          if git diff --quiet gas.html; then echo "No changes"; exit 0; fi
+          git add -N ohio bill.html how-we-rank.html 2>/dev/null || true
+          if git diff --quiet -- gas.html ohio bill.html how-we-rank.html sitemap.xml; then echo "No changes"; exit 0; fi
           git config user.name "ratebird-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gas.html
-          git commit -m "Rebuild gas.html from index.html"
+          git add gas.html ohio bill.html how-we-rank.html sitemap.xml
+          git commit -m "Rebuild generated pages"
           git push

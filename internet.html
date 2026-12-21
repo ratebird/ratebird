@@ -213,6 +213,11 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 @media(max-width:600px){.tabs .wrap{padding:0}.tabs a{flex:1 1 0;padding:6px 4px;font-size:15px;gap:6px}}
 
 .hbtn{text-decoration:none}
+.need{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--bg)}
+.need summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;color:var(--scar)}
+.need .nb{padding:0 0 14px}.nq{margin:0 0 12px;border:0;padding:0}.nl{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}.ck{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;min-height:36px;margin:0}.ck input{width:20px;height:20px;min-height:0}
+.nres{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--panel);border-radius:12px;padding:12px 14px}.nres p{margin:0;flex:1 1 260px}
 </style>
 </head>
 <body>
@@ -227,8 +232,20 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 <div class="ictl">
  <div><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 43215" autocomplete="postal-code"></div>
  <div><label for="pay">What you pay a month (optional)</label><input id="pay" inputmode="decimal" placeholder="e.g. 75" autocomplete="off"></div>
- <div><label for="spd">Your speed in Mbps (optional)</label><input id="spd" inputmode="numeric" placeholder="e.g. 300" autocomplete="off"></div>
+ <div><label for="spd">Speed you want in Mbps (optional)</label><input id="spd" inputmode="numeric" placeholder="e.g. 300" autocomplete="off"></div>
 </div>
+<details class="need" id="need"><summary>How much speed do I need?</summary><div class="nb">
+<div class="nq"><span class="nl" id="nPl">People in your home</span><div class="seg2" role="group" aria-labelledby="nPl"><button type="button" data-p="1" aria-pressed="false">1</button><button type="button" data-p="2" aria-pressed="true">2</button><button type="button" data-p="4" aria-pressed="false">3 to 4</button><button type="button" data-p="6" aria-pressed="false">5 or more</button></div></div>
+<fieldset class="nq"><legend class="nl">What do you do online? Pick all that apply.</legend>
+<label class="ck"><input type="checkbox" value="stream" checked> Stream TV and movies in HD</label>
+<label class="ck"><input type="checkbox" value="4k"> Stream in 4K</label>
+<label class="ck"><input type="checkbox" value="work"> Work or school from home with video calls</label>
+<label class="ck"><input type="checkbox" value="game"> Play online games</label>
+<label class="ck"><input type="checkbox" value="up"> Upload big files, stream live or back up photos</label>
+<label class="ck"><input type="checkbox" value="smart"> Lots of smart home gear (cameras, doorbells)</label></fieldset>
+<div class="nres" aria-live="polite"><p id="nOut"></p><button type="button" class="abtn" id="nGo">Show plans with this speed</button></div>
+<p class="small">Our rule of thumb, set a little above the FCC's own <a href="https://www.fcc.gov/consumers/guides/broadband-speed-guide" target="_blank" rel="noopener">speed guide</a> so several people can be online at once. Not sure what you get now? Run a free test at <a href="https://fast.com" target="_blank" rel="noopener">fast.com</a> or <a href="https://speed.measurementlab.net/" target="_blank" rel="noopener">M-Lab</a> while plugged in to your router.</p>
+</div></details>
 <p class="zipmsg" id="zmsg"></p>
 <div class="ifil" role="group" aria-label="Connection type" id="types"></div>
 <p class="count" id="cnt"></p>
@@ -236,7 +253,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 <p class="explain"><b>How to read this:</b> "Homes covered" is the share of homes in your ZIP where the FCC says the provider offers service. Prices are advertised starting prices and often rise after a promo year, so the plan notes say when. Prices don't include taxes, fees or equipment.</p>
 </div></main>
 <footer><div class="wrap">
-<nav class="fnav"><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html#disclaimer" target="_blank" rel="noopener">Disclaimer</a><a href="terms.html#money" target="_blank" rel="noopener">How Ratebird makes money</a><a href="terms.html#contact" target="_blank" rel="noopener">Contact</a></nav>
+<nav class="fnav"><a href="ohio/">Rates by city and utility</a><a href="how-we-rank.html">How we rank</a><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html#disclaimer" target="_blank" rel="noopener">Disclaimer</a><a href="terms.html#money" target="_blank" rel="noopener">How Ratebird makes money</a><a href="terms.html#contact" target="_blank" rel="noopener">Contact</a></nav>
 <p><b>Data:</b> which providers serve each ZIP comes from the FCC National Broadband Map (<span id="asof">updated twice a year</span>). Prices are advertised starting prices, <span id="chk"></span>.</p>
 <p><b>Information only.</b> Availability can differ by street address, so check your exact address on the provider's site before you order. Ratebird is independent and not affiliated with the FCC or any provider.</p>
 <p class="fcopy">© 2026 Ratebird · Beta</p>
@@ -277,7 +294,21 @@ function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value.trim(),pay
 $('types').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){TYPE=b.dataset.k;render()}});
 for(const i of ['pay','spd'])$(i).addEventListener('input',render);
 $('zip').addEventListener('input',()=>{const z=$('zip').value.trim();if(/^\d{5}$/.test(z))try{sessionStorage.setItem('rbZip',z)}catch(_){}if(/^\d{5}$/.test(z)&&!ZTRY){ZTRY=true;fetch('isp_zips.json').then(r=>r.ok?r.json():null).then(d=>{Z=d;if(d)$('asof').textContent='data as of '+d.as_of;render()}).catch(()=>render())}else render()});
-fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render();let z='';try{z=sessionStorage.getItem('rbZip')||''}catch(_){}if(z&&!$('zip').value){$('zip').value=z;$('zip').dispatchEvent(new Event('input'))}}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
+fetch('internet.json').then(r=>r.json()).then(d=>{P=d;$('chk').textContent='checked '+d.checked;render();let z=(new URLSearchParams(location.search).get('zip')||'').replace(/\D/g,'').slice(0,5);if(z.length!==5)try{z=sessionStorage.getItem('rbZip')||''}catch(_){}if(z&&!$('zip').value){$('zip').value=z;$('zip').dispatchEvent(new Event('input'))}}).catch(()=>{$('zmsg').textContent='Could not load provider prices. Please try again shortly.'});
+// Speed helper: a simple rule of thumb, then fills the speed box.
+const NEED={p:2};
+function need(){const f=[...document.querySelectorAll('#need input:checked')].map(x=>x.value),p=NEED.p;
+ let m=p<=1?50:p<=2?100:p<=4?300:500;
+ if(f.includes('4k'))m=Math.max(m,p<=2?200:500);
+ if(f.includes('work'))m=Math.max(m,p<=2?200:300);
+ if(f.includes('up'))m=Math.max(m,300);
+ if(f.includes('smart'))m+=p<=2?50:100;
+ if(!f.length)m=Math.min(m,p<=2?50:100);
+ const tips=[];if(f.includes('work')||f.includes('up'))tips.push('upload speed matters too, and fiber is usually best for that');if(f.includes('game'))tips.push('for gaming a steady, low-delay connection matters more than top speed, so fiber or cable beats satellite');
+ NEED.m=m;$('nOut').innerHTML=`About <b>${sp(m)}</b> download should be plenty.`+(tips.length?' '+esc(tips.join('; ').replace(/^./,c=>c.toUpperCase()))+'.':'');}
+document.querySelector('#need .seg2').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;NEED.p=+b.dataset.p;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));need()});
+$('need').addEventListener('change',need);need();
+$('nGo').addEventListener('click',()=>{$('spd').value=NEED.m;render();$('cnt').scrollIntoView({behavior:'smooth',block:'start'})});
 </script>
 </body>
 </html>
