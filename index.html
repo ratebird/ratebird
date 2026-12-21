@@ -296,7 +296,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
     <div class="wsend"><input id="email" name="email" type="email" required placeholder="you@example.com" aria-label="Email"><button type="submit">Get free rate alerts</button></div>
     <p class="small" id="wmsg" aria-live="polite"></p>
     <p class="wsum" id="wSum"></p>
-    <details class="wmore" id="wMore"><summary>Change what I get</summary>
+    <details class="wmore" id="wMore"><summary>Choose your alerts</summary>
     <fieldset><legend>Watch my</legend>
       <label class="wck"><input type="checkbox" id="wE"> Electric <span class="small" id="wEu"></span></label><span class="wpick" id="wEp"></span>
       <div class="wend wrt" id="wErow" hidden><label for="wEv">Your electric rate</label><input id="wEv" inputmode="decimal" placeholder="e.g. 0.139" autocomplete="off"><span class="small">$ per kWh</span></div>
@@ -622,7 +622,7 @@ function watchSync(){
     if(!el.firstChild)el.innerHTML=`<label class="vh" for="${pk}s">Your ${c} utility</label><select id="${pk}s" data-c="${c}"><option value="">Pick your ${c} utility</option>${D.utilities.filter(x=>x.cat===c).map((x,i)=>`<option value="${i}">${esc(x.name.replace(/ \(.*\)/,''))}</option>`).join('')}</select>`}
   {const B=[$('wE').checked&&'electric'+(wUtil('electric')?' ('+wUtil('electric')+')':''),$('wG').checked&&'gas'+(wUtil('gas')?' ('+wUtil('gas')+')':''),$('wI').checked&&'internet'].filter(Boolean),f=(document.querySelector('input[name=wFreq]:checked')||{}).value==='monthly'?'A monthly summary':'A weekly update';
    const W=[($('wE').checked||$('wG').checked)&&$('wDrop').checked&&'offers that beat your rate',($('wE').checked||$('wG').checked)&&$('wEnd').checked&&'a reminder before your contract ends',$('wI').checked&&'cheaper internet plans in your ZIP'].filter(Boolean);
-   $('wSum').textContent=B.length?`${f} on your ${B.join(', ').replace(/, (?=[^,]*$)/,' and ')}${W.length?': '+W.join(', ').replace(/, (?=[^,]*$)/,' and '):''}. Free, unsubscribe anytime.`:'Pick what to watch under Change what I get.'}
+   $('wSum').textContent=B.length?`${f} on your ${B.join(', ').replace(/, (?=[^,]*$)/,' and ')}${W.length?': '+W.join(', ').replace(/, (?=[^,]*$)/,' and '):''}. Free, unsubscribe anytime.`:'Nothing picked yet. Open Choose your alerts below.'}
   RATE[cat]=$('rate').value;
   for(const [c,f,row,box] of [['electric','wEv','wErow','wE'],['gas','wGv','wGrow','wG']]){if(!WRT[c])$(f).value=RATE[c];$(row).hidden=!$(box).checked}
   const EG=$('wE').checked||$('wG').checked;$('wEgas').hidden=!EG;$('wRh').hidden=!EG;$('wIrow').hidden=!$('wI').checked;
