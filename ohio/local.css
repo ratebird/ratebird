@@ -3,22 +3,9 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
 a{color:var(--scar)}
 .wrap{max-width:1080px;margin:0 auto}
-header{background:var(--slate);color:#fff;padding:18px max(16px,4vw);border-bottom:6px solid var(--scar)}
-header .wrap{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
-.wm{font:900 clamp(30px,3.4vw,40px)/1 Nunito,Archivo,sans-serif;color:#fff;text-decoration:none}.wm b{color:#8cc0f0}
-.tg{font:600 17px Inter,sans-serif;color:#cfe0f2}
-.hbtn{margin-left:auto;align-self:center;background:#fff;color:var(--slate);border-radius:10px;padding:10px 16px;font-weight:700;text-decoration:none}
-@media(max-width:600px){.hbtn{margin-left:0}}
-.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.06)}
-.tabs .wrap{display:flex;gap:4px;padding:0 16px}
-.tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:6px 22px;font:700 16px Inter,sans-serif;color:var(--mut);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-1px}
-.tabs a:hover{color:var(--ink);border-bottom-color:var(--line)}
-.tabs a[aria-current=page]{color:var(--scar);border-bottom-color:var(--scar)}
-.tabs svg{width:20px;height:20px;flex:none}
-@media(max-width:600px){.tabs .wrap{padding:0}.tabs a{flex:1 1 0;padding:6px 4px;font-size:15px;gap:6px}}
-main{padding:18px 16px 32px}
+@media(max-width:600px){main{padding:18px 16px 32px}
 .bc{font-size:14px;color:var(--mut);margin-bottom:10px}.bc a{color:var(--mut)}
-h1{font:800 clamp(26px,4vw,38px)/1.12 Archivo,Inter,sans-serif;margin:0 0 8px}
+main h1{font:800 clamp(26px,4vw,38px)/1.12 Archivo,Inter,sans-serif;margin:0 0 8px}
 h2{font:800 clamp(20px,2.4vw,26px)/1.2 Archivo,Inter,sans-serif;margin:30px 0 10px}
 h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 6px}
 .lede{color:var(--mut);margin:0 0 18px;max-width:75ch}
