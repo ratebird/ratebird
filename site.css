@@ -37,3 +37,11 @@ header .hh{font:700 clamp(30px,4.3vw,52px)/1.1 Archivo,Inter,sans-serif;color:#f
 header .wrap,.tabs .wrap{max-width:1180px;margin:0 auto}
 .hbtn{letter-spacing:normal}
 header,.tabs{font-size:15px;line-height:1.5}
+/* Dark mode: brand blue #2B76BD is only 3.9:1 on the dark background, below WCAG AA for text.
+   Blue text uses a lighter blue there; buttons keep the brand blue. */
+:root{--link:light-dark(#2B76BD,#7DB3EA)}
+a,.tabs a[aria-current=page],#cWhy,.need summary{color:var(--link)}
+.tabs a[aria-current=page]{border-bottom-color:var(--link)}
+/* Hero art: WebP, and not downloaded at all on phones, where it's hidden. */
+.mP{display:contents}.mP source{display:none}
+.hA .wrap>*,.hA .wm>*{min-width:0}

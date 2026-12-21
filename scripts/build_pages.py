@@ -55,7 +55,16 @@ def main():
     net.write_text(site_header.new_tabs(site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True, alerts_hash="alerts-internet"))))
     for name in ("terms.html", "privacy.html"):
         f = ROOT / name
-        f.write_text(site_header.new_tabs(f.read_text()))
+        t = f.read_text()
+        # Same header and bill tabs as every other page (Ken's rule), not just the wordmark.
+        t = t.replace('<header><a class="wm" href="./">rate<b>bird</b></a></header>', site_header.START + site_header.END)
+        if site_header.START in t:
+            t = site_header.inject(t, site_header.render())
+        if 'href="site.css"' not in t:
+            t = t.replace('</head>', '<link rel="stylesheet" href="site.css">\n</head>', 1)
+        if '--scar:' not in t:
+            t = t.replace(':root{color-scheme:light dark;', ':root{color-scheme:light dark;--scar:#2B76BD;', 1)
+        f.write_text(site_header.new_tabs(t))
     for old, new in SWAPS:
         if old not in s:
             sys.exit(f"build_pages: expected text not found in index.html:\n{old}")

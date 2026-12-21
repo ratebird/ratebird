@@ -29,6 +29,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
 <meta name="claude:search" content="Ratebird: a free Ohio electricity and natural gas offer checker in blue and slate with red alerts, branded with a feisty cartoon bluebird mascot shown as a caped superhero. Pick your utility and see what you pay now, the standard price, and the lowest fixed offer in yearly dollars, then a sortable table of offers that beat the default with plain-language contract tags and sign-up links.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Nunito:wght@900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--scar:#2B76BD;--gray:#666666;--slate:#2C3A47;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1a1a1a,#f2f2f2);--mut:light-dark(#5e5e5e,#b3b3b3);--panel:light-dark(#f3f3f3,#1f1f1f);--line:light-dark(#dcdcdc,#383838);--good:light-dark(#137a3a,#5fd38b);--goodbg:light-dark(#eaf7ef,#13261a);--bad:light-dark(#c62834,#ff8a90);--warn:light-dark(#8a5a00,#f2c14e);--warnbg:light-dark(#fff4dc,#2d2410)}
@@ -54,7 +55,7 @@ select,input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:8px 1
 .boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 6px}
 @media(max-width:820px){.boxes{grid-template-columns:minmax(0,1fr)}}
 .box{border:1px solid var(--line);border-top:5px solid var(--gray);border-radius:12px;padding:12px 14px;background:var(--bg)}
-.box h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.box h2,.box h3{margin:0 0 4px;font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.4;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 .box .big{font:800 28px Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .box .sub{font-size:13px;color:var(--mut)}
 .box.best{border-top-color:var(--good);background:var(--goodbg)}
@@ -161,7 +162,7 @@ body.noscroll{overflow:hidden}
 .small{font-size:13px;color:var(--mut)}
 .wnet{display:grid;gap:6px;margin-left:28px}.wnet .wck{margin:0;min-height:0;font-size:15px}.wnet label{min-height:0}.wpair input[type=month]{width:auto}.wpair{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.wpair label{font-weight:600;min-height:0}.wpair input{width:110px;min-height:38px}#wIeBox .small{flex-basis:100%}
 .wzip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.wzip label{font-weight:700;min-height:0}.wzip input{width:110px}.wzip .small{flex-basis:100%}
-.box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
+.box h2 label,.box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
 .boxes{align-items:start}
 .steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:0;list-style:none;counter-reset:st}
 .steps li{counter-increment:st;position:relative;padding-left:40px;flex:1 1 0;min-width:220px;line-height:1.4;font-size:18px;text-wrap:balance}.nw{white-space:nowrap}
@@ -170,7 +171,7 @@ body.noscroll{overflow:hidden}
 .ib[aria-expanded=true]{background:var(--scar);border-color:var(--scar);color:#fff}
 .tip{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--scar);border-radius:10px;background:var(--bg);font-size:14px}
 .tip h4{margin:0 0 6px;font-size:15px}.tip ul{margin:6px 0 0;padding-left:18px}.tip li{margin:3px 0}
-.pq{all:unset;cursor:pointer;color:inherit;font:inherit;border-bottom:1.5px dotted currentColor;line-height:1.2}
+.pq{all:unset;cursor:pointer;color:inherit;font:inherit;border-bottom:1.5px dotted currentColor;line-height:1.2;padding:3px 0}
 .pq:focus-visible{outline:2px solid var(--scar);outline-offset:2px;border-radius:3px}
 button.tag{font-family:inherit;cursor:pointer;min-height:0;line-height:1.4}
 button.tag::after,.pq.t::after{content:" ⓘ";font-weight:400}
@@ -202,7 +203,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <svg class="deco" viewBox="0 0 218 239" aria-hidden="true"><path d="M10.0 31.0 L73.0 29.2 L89.1 35.8 L98.2 41.8 L107.4 46.0 L118.9 49.0 L139.6 44.8 L153.4 43.0 L167.2 34.0 L185.6 22.0 L207.6 14.2 L207.6 94.6 L200.7 98.2 L204.0 115.0 L197.1 139.0 L192.5 151.0 L176.4 169.0 L164.9 172.0 L151.1 181.0 L151.1 196.0 L137.3 217.0 L125.8 226.0 L112.0 229.0 L100.5 209.8 L79.9 217.0 L63.8 215.2 L43.1 205.0 L33.9 193.0 L24.7 187.0 L10.0 187.0Z" fill="rgba(255,255,255,.06)" stroke="#8cc0f0" stroke-width="5" stroke-linejoin="round"/></svg><div class="hl">
 <h1>See if you're overpaying for electricity, gas or internet in Ohio.</h1>
 <p class="sub">Free for Ohio homes. Check all three bills in about a minute, no signup.</p></div>
-<img class="mA" src="hero.png" alt="Ratebird as a superhero with a red cape, standing on a line with electric, gas and internet icons"></div></header>
+<picture class="mP"><source media="(max-width:600px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><source type="image/webp" srcset="hero.webp"><img class="mA" src="hero.png" width="760" height="362" alt="Ratebird as a superhero with a red cape, standing on a line with electric, gas and internet icons"></picture></div></header>
 <nav class="tabs" aria-label="Bills"><div class="wrap"><a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>Electric</a><a href="gas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2s6 5.5 6 11a6 6 0 0 1-12 0c0-2.6 1.4-4.6 2.6-5.8.3 1.9 1.3 3.1 2.4 3.6C10.5 7.6 12 2 12 2Z" fill="currentColor"/></svg>Gas</a><a href="internet.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5ZM2.3 9.4a14 14 0 0 1 19.4 0l-1.8 1.9a11.4 11.4 0 0 0-15.8 0L2.3 9.4Zm3.6 3.6a9 9 0 0 1 12.2 0l-1.8 1.9a6.4 6.4 0 0 0-8.6 0L5.9 13Z" fill="currentColor"/></svg>Internet</a></div></nav>
 <!-- /site-header -->
 
@@ -218,9 +219,9 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <p class="hint" id="hint"></p>
 
 <div class="boxes">
-  <div class="box me" id="bMe"><h3><label for="rate" id="rateLab">Your rate now</label> <button type="button" class="ib" data-tip="rate" aria-label="Where to find your rate on your bill">i</button></h3><div class="rin"><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"><span id="rateUnit">per kWh</span></div><div class="big sm" id="meBig"></div><div class="sub" id="meSub">Type the supply rate from your bill (<a href="bill.html" rel="noopener" target="_blank">where to find it</a>). Never switched? Leave it blank.</div></div>
-  <div class="box" id="bDef"><h3 id="defH">Utility standard price</h3><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
-  <div class="box best" id="bBest"><h3>Lowest fixed offer</h3><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
+  <div class="box me" id="bMe"><h2><label for="rate" id="rateLab">Your rate now</label> <button type="button" class="ib" data-tip="rate" aria-label="Where to find your rate on your bill">i</button></h2><div class="rin"><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"><span id="rateUnit">per kWh</span></div><div class="big sm" id="meBig"></div><div class="sub" id="meSub">Type the supply rate from your bill (<a href="bill.html" rel="noopener" target="_blank">where to find it</a>). Never switched? Leave it blank.</div></div>
+  <div class="box" id="bDef"><h2 id="defH">Utility standard price</h2><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
+  <div class="box best" id="bBest"><h2>Lowest fixed offer</h2><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
 </div>
 <p class="explain">Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. The "Lowest fixed offer" box counts only offers with a fixed price for 6 months or more, no teaser price and no monthly fee.</p>
 <details class="gloss" id="gloss"><summary>What do Fixed, Variable and Teaser mean?</summary><dl>
@@ -234,7 +235,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
   <p class="catb" data-cb></p>
   <h2 id="cmpH">Compare side by side</h2>
   <p class="small" style="margin:0 0 8px">Our picks for your utility, lined up. Every pick costs less than your rate (or the standard price, if you left your rate blank), and none are teaser prices. <button type="button" class="lnk" id="cWhy" aria-expanded="false" aria-controls="cHow">How we pick</button> Want something else? Add any offer from the list, or tap "+ Compare" on an offer below.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
-  <div class="small chow" id="cHow" hidden><ul><li><b>Lowest rate:</b> the lowest price per unit, monthly fee included.</li><li><b>Lowest, no fees:</b> the lowest price with no cancel fee and no monthly fee.</li><li><b>Lowest fixed 12+ mo:</b> the lowest price that stays the same for at least a year, with no monthly fee.</li><li><b>No contract:</b> the lowest month-to-month offer with no fees. You can leave any time, but the price can change monthly.</li><li>If one offer wins two picks, it gets one column, and the next lowest offers from other suppliers fill the rest.</li><li>We leave teaser prices out of our picks: their low price usually lasts only a month or a few bills, so it isn't a fair comparison. You can still add one yourself.</li><li>Picks depend on your utility (your ZIP picks it), the rate you type and your usage. Two ZIPs with the same utility get the same picks.</li></ul></div>
+  <div class="small chow" id="cHow" hidden><ul><li><b>Lowest rate:</b> the lowest price per unit, monthly fee included.</li><li><b>Lowest, no fees:</b> the lowest price with no cancel fee and no monthly fee.</li><li><b>Lowest fixed 12+ mo:</b> the lowest price that stays the same for at least a year, with no monthly fee.</li><li><b>No contract:</b> the lowest month-to-month offer with no fees. You can leave any time, but the price can change monthly.</li><li>If one offer wins two picks, it gets one column, and the next lowest offers from other suppliers fill the rest.</li><li>We leave teaser prices out of our picks: their low price usually lasts only a month or a few bills, so it isn't a fair comparison. We also leave out offers you can only get by buying both gas and electric from the supplier. You can still add either yourself.</li><li>Picks depend on your utility (your ZIP picks it), the rate you type and your usage. Two ZIPs with the same utility get the same picks.</li></ul></div>
   <div class="cbar"><label for="cAdd" class="vh">Add an offer to compare</label><select id="cAdd"><option value="">+ Add any offer to compare</option></select><button type="button" id="cMine" aria-pressed="false">Show only my picks</button><button type="button" id="cClr" hidden>Clear my picks</button></div>
   <p class="small cnote" id="cNote" hidden></p>
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
@@ -330,19 +331,20 @@ const fixed=o=>/fixed/i.test(o.t);
 const shortK=o=>fixed(o)&&o.term>=1&&o.term<12;const savT=(o,m)=>shortK(o)?m0(m*o.term)+' over '+o.term+' mo':m0(m*12)+'/yr';
 const shortT=o=>fixed(o)&&o.term>0&&o.term<6;
 const termB=(o,long)=>{const t=o.term>1?o.term+(long?' months':' mo'):(long?'Month to month':'Monthly');return shortT(o)?`${t} <button type="button" class="tag w pq0" data-k="short" data-id="${o.id}">Price resets sooner</button>`:t};
-const fx6=o=>fixed(o)&&o.term>=6&&!o.intro&&!o.fee;
+const fx6=o=>fixed(o)&&o.term>=6&&!o.intro&&!o.fee&&!o.bundle;
 function fill(){$('util').innerHTML=utils().map((u,i)=>`<option value="${i}">${esc(u.name)} (${esc(u.area)})</option>`).join('')}
 function tags(o){
   const t=[];
   if(o.intro)t.push(`<button type="button" class="tag w pq0" data-k="intro" data-id="${o.id}">Teaser price</button>`);
   if(!fixed(o))t.push(`<button type="button" class="tag w pq0" data-k="var" data-id="${o.id}">Variable: can change</button>`);
+  if(o.bundle)t.push(`<button type="button" class="tag w pq0" data-k="bundle" data-id="${o.id}">Gas + electric only</button>`);
   return t.join('');
 }
 function signup(o){return `${o.url?`<a class="go" href="${esc(o.url)}" target="_blank" rel="noopener">Switch →</a>`:''}<span class="note ph">${esc(o.ph)}</span>`}
 function row(o,worse){
   const tl=fixed(o)?'Fixed':'Variable', term=o.term>1?o.term+' mo':'Monthly';
   return `<details class="offer${worse?' worse':''}"><summary><div class="srow">
-  <span class="s-name">${esc(o.s)}<small>${tl} · ${term}${shortT(o)?' (resets sooner)':''}${o.etf?' · $'+o.etf+' to cancel':''}${o.fee?' · $'+o.fee+'/mo fee':''}</small></span>
+  <span class="s-name">${esc(o.s)}<small>${tl} · ${term}${shortT(o)?' (resets sooner)':''}${o.bundle?' · Gas + electric only':''}${o.etf?' · $'+o.etf+' to cancel':''}${o.fee?' · $'+o.fee+'/mo fee':''}</small></span>
   <span class="s-rate">$${o.p.toFixed(4)}<small>per ${UNIT}</small></span>
   <span class="s-sv ${worse?'up':'sv'}"><button type="button" class="pq" data-k="o" data-id="${o.id}">${pc(o.d)} ${worse?'more':'less'}</button><small>${worse?'+':''}${savT(o,Math.abs(o.d))}</small></span>
   <span class="chev" aria-hidden="true"></span></div></summary>
@@ -400,6 +402,7 @@ function popHtml(k,o){
     <p>At ${C.use} ${U} a month${C.typ}: about ${m2(o.c)} a month with this offer vs ${m2(cost)} now for supply. That's ${m2(diff)} a month ${less?'saved':'extra'}, ${shortK(o)?`about ${m0(diff*o.term)} over the ${o.term}-month term`:`about ${m0(diff*12)} a year`}.</p>
     <p>The percent holds at any usage${o.fee?' (except the fixed monthly fee, which matters more for small users)':''}. Delivery charges aren't included; they stay the same whoever supplies you.</p>${o.intro?'<p><b>Teaser price:</b> this low price lasts only a short time, then changes.</p>':''}${!fixed(o)?'<p><b>Variable:</b> this is today\'s price and it can change, so the savings can too.</p>':''}`}
   if(k==='me'){const d=(C.rate-C.u.def)/C.u.def*100;return `<h4>${Math.round(Math.abs(d))}% ${d>0?'above':'below'} standard</h4><p>Your rate of ${r4(C.rate)} per ${U} compared with ${esc(C.u.name.replace(/ \(.*\)/,''))}'s ${C.stdName} of ${r4(C.u.def)} per ${U}.</p><p>At ${C.use} ${U} a month that's about ${m2(Math.abs(C.rate-C.u.def)*C.use)} a month ${d>0?'more':'less'} than the standard price, around ${m0(Math.abs(C.rate-C.u.def)*C.use*12)} a year.</p>`}
+  if(k==='bundle')return `<h4>Why "gas + electric only"</h4><p>The supplier says this price is only for new customers who buy both gas and electric from them. If you only want to switch one bill, you can't get it. That's why we leave it out of our picks and the lowest-offer box. Check the details on the supplier's site.</p>`;
   if(k==='intro')return `<h4>What "teaser price" means</h4><p>PUCO lists this as an introductory offer. The ${r4(o.p)} per ${U} price lasts only a short time, often just the first month or first few bills, and then switches to another price, usually a variable one that can be higher.</p>${o.note?`<p>The supplier says: "${esc(o.note)}"</p>`:''}<p>Read the supplier's terms before signing up so you know what you'll pay after the teaser ends.</p>`;
   if(k==='var')return `<h4>What "variable" means</h4>${varText(o)}${o.note?`<p>The supplier says: "${esc(o.note)}"</p>`:''}`;
   if(k==='short')return `<h4>Why "price resets sooner"</h4><p>This fixed price is only locked for ${o.term} month${o.term>1?'s':''}. After that, the supplier re-evaluates your price and sets a new one, which may be higher, unless you pick another plan.</p><p>A 12-month fixed price, by comparison, stays locked for a full year. Short terms can still be a good deal if you're ready to shop again when they end. Ratebird can remind you before it ends.</p>`;
@@ -451,7 +454,7 @@ function render(){
   }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
   // Compare
   // Our picks only ever show offers that cost less than your rate (or the standard price).
-  const lo=f=>rows.filter(o=>o.c<base&&f(o)).sort((a,b)=>a.c-b.c)[0];
+  const lo=f=>rows.filter(o=>o.c<base&&!o.bundle&&f(o)).sort((a,b)=>a.c-b.c)[0];
   // Same offer winning several picks shares one column; empty slots are filled with runners-up from other suppliers so there are always up to 4.
   const seen=new Set(),cols=[];
   const PK=[['Lowest rate',o=>!o.intro,1],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];
@@ -587,7 +590,6 @@ $('wform').addEventListener('submit',e=>{
   $('wmsg').innerHTML='<b>Almost done.</b> Check your inbox for a confirmation email from Ratebird and tap the link in it. Your alerts start once you confirm.';
   const gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'alerts-signup',title:'Submitted rate alerts',event:true})});
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('upd').textContent='Last updated '+d.updated+'.';stLoad();const pc=document.body.dataset.cat||'electric';if(pc==='electric'&&location.hash==='#gas'){location.replace('gas.html');return}if(pc!==cat||SEL[pc]!=null||RATE[pc]||USE[pc])setCat(pc);else{fill();render()}if(location.hash==='#alerts')openAlerts();if(location.hash==='#alerts-internet'){WTOUCH=true;$('wE').checked=$('wG').checked=false;$('wI').checked=true;openAlerts()}const QP=new URLSearchParams(location.search),qz=(QP.get('zip')||'').replace(/\D/g,'').slice(0,5),qu=QP.get('u');if(qu){const i=utils().findIndex(x=>x.name===qu);if(i>=0){$('util').value=i;SEL[cat]=i;render()}}if(qz.length===5){$('zip').value=qz;zipCheck()}if(!$('zip').value&&sZip()){$('zip').value=sZip();zipCheck()}}).catch(()=>{$('hint').textContent='Could not load today\'s offers. Please try again shortly.'});
-addEventListener('claude:export',e=>{const u=D&&cur();if(!u)return;e.detail.setRows('table',u.offers.map(o=>({Supplier:o.s,Price:o.p,Type:o.t,Term:o.term,'Cancel fee':o.etf,'Monthly fee':o.fee,'Sign up':o.url})))});
 }
 </script>
 <script>
@@ -596,6 +598,5 @@ document.addEventListener('click',e=>{const gc=window.goatcounter;if(!gc||!gc.co
 if(a){let h='';try{h=new URL(a.href).hostname.replace(/^www\./,'')}catch(_){}gc.count({path:'switch-click/'+h,title:'Supplier link: '+h,event:true})}
 else if(b)gc.count({path:'alerts-open',title:'Opened rate alerts',event:true})});
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
