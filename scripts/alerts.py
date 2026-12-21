@@ -181,16 +181,21 @@ e = html.escape
 
 
 def button(label, url, color=BLUE):
-    return (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 4px"><tr>'
-            f'<td style="background:{color};border-radius:8px"><a href="{e(url)}" style="display:inline-block;'
-            f'padding:12px 22px;{FONT};font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">{e(label)}</a>'
+    # "Bulletproof" button: colour on the cell (bgcolor too), white text set on both the link and an inner
+    # span, because Gmail and Buttondown's template restyle plain links (the label came out blue on blue).
+    return (f'<table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:16px 0 4px"><tr>'
+            f'<td align="center" bgcolor="{color}" style="background-color:{color};border-radius:8px;mso-padding-alt:12px 22px">'
+            f'<a href="{e(url)}" target="_blank" style="display:inline-block;padding:12px 22px;{FONT};font-size:16px;'
+            f'font-weight:700;line-height:20px;color:#ffffff !important;text-decoration:none;border-radius:8px;'
+            f'background-color:{color}"><span style="color:#ffffff;text-decoration:none">{e(label)}</span></a>'
             f'</td></tr></table>')
 
 
 def big(label, value, sub=""):
-    return (f'<p style="margin:0;{FONT};font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:{MUT}">{e(label)}</p>'
-            f'<p style="margin:2px 0 0;{FONT};font-size:34px;line-height:1.15;font-weight:800;color:{RED}">{e(value)}</p>'
-            + (f'<p style="margin:2px 0 0;{FONT};font-size:14px;color:{MUT}">{e(sub)}</p>' if sub else ""))
+    # divs, not p: the newsletter template sets its own paragraph sizes and shrank the headline
+    return (f'<div style="margin:0;{FONT};font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:{MUT}">{e(label)}</div>'
+            f'<div style="margin:2px 0 0;{FONT};font-size:34px;line-height:40px;font-weight:800;color:{RED}">{e(value)}</div>'
+            + (f'<div style="margin:2px 0 0;{FONT};font-size:14px;color:{MUT}">{e(sub)}</div>' if sub else ""))
 
 
 def compare_table(rows):
