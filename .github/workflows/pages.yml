@@ -21,8 +21,9 @@ jobs:
           python scripts/build_local.py
       - name: Commit if gas.html changed
         run: |
-          git add -N ohio calendar robots.txt bill.html how-we-rank.html 2>/dev/null || true
-          if git diff --quiet -- index.html internet.html terms.html privacy.html gas.html ohio calendar bill.html how-we-rank.html sitemap.xml robots.txt; then echo "No changes"; exit 0; fi
+          git add -N ohio calendar bill.html how-we-rank.html 2>/dev/null || true
+          git add -N robots.txt 2>/dev/null || true
+          if git diff --quiet -- index.html internet.html terms.html privacy.html gas.html ohio calendar bill.html how-we-rank.html sitemap.xml robots.txt alerts-frequency.html; then echo "No changes"; exit 0; fi
           git config user.name "ratebird-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html internet.html terms.html privacy.html gas.html ohio calendar bill.html how-we-rank.html sitemap.xml
