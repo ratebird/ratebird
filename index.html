@@ -159,6 +159,7 @@ body.noscroll{overflow:hidden}
 .wend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 8px 28px}.wend label{min-height:0;display:inline;font-weight:600}.wend input{width:auto;min-height:38px}.wend input[type=radio]{min-height:0;width:18px;height:18px;margin:0 4px 0 0;vertical-align:-3px}.wtl{font-weight:600;font-size:.9em}.wrt input{width:110px}.wrh{margin:6px 0 0}#wTypeBox label{font-weight:400}
 .wsend{grid-column:1/-1;display:flex;gap:8px;max-width:560px}.wsend input{flex:1 1 auto}.wsend button{flex:none;padding:0 18px;background:var(--scar);color:#fff;border-color:var(--scar);white-space:nowrap}
 .small{font-size:13px;color:var(--mut)}
+.wnet{display:grid;gap:6px;margin-left:28px}.wnet .wck{margin:0;min-height:0;font-size:15px}.wnet label{min-height:0}.wpair input[type=month]{width:auto}.wpair{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.wpair label{font-weight:600;min-height:0}.wpair input{width:110px;min-height:38px}#wIeBox .small{flex-basis:100%}
 .wzip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.wzip label{font-weight:700;min-height:0}.wzip input{width:110px}.wzip .small{flex-basis:100%}
 .box h3 label{display:inline;font-size:inherit;margin:0;font-weight:inherit}
 .boxes{align-items:start}
@@ -266,29 +267,38 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 </details>
 </div></div>
 
-<section class="acta abot" id="alerts"><div><h2>Get free rate alerts</h2><p>We check prices every day and email you when an offer beats your rate, or before your contract ends. Free, unsubscribe anytime.</p></div><button type="button" class="abtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></section>
+<span id="alerts-internet" hidden></span><section class="acta abot" id="alerts"><div><h2>Get free rate alerts</h2><p>We check prices every day and email you when an offer beats your rate, or before your contract ends. Free, unsubscribe anytime.</p></div><button type="button" class="abtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></section>
 <section class="faq" aria-labelledby="faqH"><h2 id="faqH">Common questions about Ohio electric and gas rates</h2><details><summary>Is Ratebird free?</summary><p>Yes. The rate check is free and needs no signup. It runs in your browser, and what you type stays on your device. See <a href="terms.html#money" rel="noopener" target="_blank">How Ratebird makes money</a>.</p></details><details><summary>What is Ohio's Apples to Apples chart?</summary><p>Apples to Apples is the Public Utilities Commission of Ohio (PUCO) list of every electric and natural gas supplier offer for each utility, with price, contract length, cancellation fee and monthly fee. Ratebird pulls those charts every morning and sorts the offers against the rate on your bill.</p></details><details><summary>What is the Price to Compare?</summary><p>It's your utility's standard supply price, the one you pay if you never picked a supplier. Electric bills call it the Price to Compare. For natural gas it may be called the Standard Choice Offer or the gas cost rate, depending on your utility. An offer only saves you money if its price, plus any monthly fee, is below what you pay now.</p></details><details><summary>Where do I find my rate on my bill?</summary><p>Look in the supply or generation section of your bill. Electric rates are in dollars or cents per kWh. Gas rates are per ccf or per Mcf. If you already have a supplier, their name and price are shown there too. Tap the i next to "Your rate now" above for help.</p></details><details><summary>Which Ohio utilities does Ratebird cover?</summary><p>All 10 that let you shop. Electric: AEP Ohio, Ohio Edison, The Illuminating Company, Toledo Edison, Duke Energy Ohio and AES Ohio. Natural gas: Columbia Gas of Ohio, Enbridge Gas Ohio, Duke Energy Ohio and CenterPoint Energy Ohio.</p></details><details><summary>Will switching suppliers change my service?</summary><p>No. Your utility still delivers your power or gas, reads your meter, sends your bill and handles outages. Only the supply price changes. Delivery charges are the same no matter which supplier you choose.</p></details><details><summary>What should I check before I switch?</summary><p>Read the supplier's contract for the price, whether it is fixed or variable, the length of the term, any cancellation or monthly fee, and what price you move to when the term ends. Teaser prices often last only a month or a few bills. Ohio also gives you a short window after your utility's confirmation notice to cancel a new contract.</p></details><details><summary>How often are rates updated?</summary><p>Every morning. Suppliers can change or end offers at any time, so always confirm the price on the supplier's site before you sign up. The date of the last update is shown at the bottom of this page.</p></details></section>
 </div></main>
 <div id="adr" class="drawer" hidden><div class="dscrim" data-close></div>
 <section class="watch dpanel" role="dialog" aria-modal="true" aria-labelledby="wH" tabindex="-1">
   <button type="button" class="dclose" data-close aria-label="Close">&times;</button>
-  <div class="whead"><img class="fly" src="flying.png" alt="" width="150" height="113"><h2 id="wH">Get free rate alerts</h2><p class="small">Unsubscribe anytime. We never share your email with suppliers.</p></div>
+  <div class="whead"><img class="fly" data-src="flying.png" alt="" width="150" height="113"><h2 id="wH">Get free rate alerts</h2><p class="small">Unsubscribe anytime. We never share your email with suppliers.</p></div>
   <form id="wform" method="post" target="_blank">
     <fieldset><legend>Watch my</legend>
       <label class="wck"><input type="checkbox" id="wE"> Electric <span class="small" id="wEu"></span></label>
       <div class="wend wrt" id="wErow" hidden><label for="wEv">Your electric rate</label><input id="wEv" inputmode="decimal" placeholder="e.g. 0.139" autocomplete="off"><span class="small">$ per kWh</span></div>
       <label class="wck"><input type="checkbox" id="wG"> Gas <span class="small" id="wGu"></span></label>
       <div class="wend wrt" id="wGrow" hidden><label for="wGv">Your gas rate</label><input id="wGv" inputmode="decimal" placeholder="e.g. 0.65" autocomplete="off"><span class="small">$ per ccf</span></div>
-      <p class="small wrh">Your rate is the supply or generation price on your bill. Leave it blank and we'll compare to the utility's standard price.</p>
+      <p class="small wrh" id="wRh">Your rate is the supply or generation price on your bill. Leave it blank and we'll compare to the utility's standard price.</p>
+      <label class="wck"><input type="checkbox" id="wI"> Internet</label>
+      <div class="wend wnet" id="wIrow" hidden>
+        <span class="wpair"><label for="wIp">You pay</label><input id="wIp" inputmode="decimal" placeholder="e.g. 75" autocomplete="off"><span class="small">$ a month</span></span>
+        <span class="wpair"><label for="wIs">Your speed</label><input id="wIs" inputmode="numeric" placeholder="e.g. 300" autocomplete="off"><span class="small">Mbps</span></span>
+        <label class="wck"><input type="checkbox" id="wIc" checked> <span>A cheaper plan at my speed shows up in my ZIP</span></label>
+        <label class="wck"><input type="checkbox" id="wIn" checked> <span>A new provider starts serving my ZIP</span></label>
+        <label class="wck"><input type="checkbox" id="wIe"> <span>My promo price is about to end</span></label>
+        <span class="wpair" id="wIeBox" hidden><label for="wIeM">Promo ends</label><input type="month" id="wIeM"><span class="small">We'll email you about a month before, while you can still switch.</span></span>
+      </div>
     </fieldset>
-    <fieldset><legend>Email me when</legend>
+    <fieldset id="wEgas"><legend>Electric and gas: email me when</legend>
       <label class="wck"><input type="checkbox" id="wDrop" checked> <span>An offer beats my rate <span class="small" id="wRate"></span></span></label>
       <div class="wend" id="wTypeBox" role="radiogroup" aria-label="Offer type"><span class="wtl">Offer type</span><label><input type="radio" name="wType" value="fixed" checked> Fixed</label><label><input type="radio" name="wType" value="variable"> Variable</label><label><input type="radio" name="wType" value="both"> Both</label></div>
       <label class="wck"><input type="checkbox" id="wEnd"> <span>My contract is about to end</span></label>
       <div class="wend" id="wEndBox" hidden><label for="wEndM">Contract ends</label><input type="month" id="wEndM"><span class="small">We'll email you about 6 weeks before, so you can pick a new plan in time.</span></div>
-      <label class="wck"><input type="checkbox" id="wNews"> <span>Occasional Ohio energy news <span class="small">(a few times a year)</span></span></label>
     </fieldset>
-    <div class="wzip"><label for="wZip">ZIP code <span class="small">(optional)</span></label><input id="wZip" name="metadata__zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code" placeholder="e.g. 43215"><span class="small">So we can flag local deals, like your town's group rate.</span></div>
+    <label class="wck"><input type="checkbox" id="wNews"> <span>Occasional Ohio energy and internet news <span class="small">(a few times a year)</span></span></label>
+    <div class="wzip"><label for="wZip">ZIP code <span class="small">(optional)</span></label><input id="wZip" name="metadata__zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code" placeholder="e.g. 43215"><span class="small" id="wZh">So we can flag local deals, like your town's group rate.</span></div>
     <div id="wHid" hidden></div><input type="hidden" name="embed" value="1">
     <div class="wsend"><input id="email" name="email" type="email" required placeholder="you@example.com" aria-label="Email"><button type="submit">Get free rate alerts</button></div>
   </form>
@@ -518,8 +528,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if
 $('cAdd').addEventListener('change',e=>{const v=e.target.value;if(v==='')return;CMP.add(+v);render();$('ctab').closest('.cscroll').scrollLeft=1e5});
 $('cMine').onclick=()=>{MINE=!MINE;render()};$('cClr').onclick=()=>{CMP.clear();MINE=false;render()};
 $('cWhy').onclick=()=>{const h=$('cHow'),o=h.hidden;h.hidden=!o;$('cWhy').setAttribute('aria-expanded',o)};$('fReset').onclick=()=>{FIDS.forEach(i=>$(i).selectedIndex!==undefined&&$(i).tagName==='SELECT'?$(i).selectedIndex=0:$(i).value='');render()};
-// Rate alerts form (UI only until the email service is connected)
-const SEL={},RATE={electric:'',gas:''},USE={electric:'',gas:''},WRT={};let WTOUCH=false,WZTOUCH=false;
+// Rate alerts form: posts to Buttondown; the daily alerts job (scripts/alerts.py) reads the metadata.
+const SEL={},RATE={electric:'',gas:''},USE={electric:'',gas:''},WRT={};let WTOUCH=false,WZTOUCH=false,WITOUCH=false;
 // Buttondown newsletter username for Ratebird alerts. Signups post to its public embed form (no API key).
 const BD_USER='ratebird';
 function wUtil(c){if(!D)return'';const L=D.utilities.filter(x=>x.cat===c);let i=SEL[c];
@@ -532,11 +542,17 @@ function watchSync(){
   $('wEu').textContent=(n=>n?'('+n+')':'(pick on the Electric tab)')(wUtil('electric'));$('wGu').textContent=(n=>n?'('+n+')':'(pick on the Gas tab)')(wUtil('gas'));
   RATE[cat]=$('rate').value;
   for(const [c,f,row,box] of [['electric','wEv','wErow','wE'],['gas','wGv','wGrow','wG']]){if(!WRT[c])$(f).value=RATE[c];$(row).hidden=!$(box).checked}
+  const EG=$('wE').checked||$('wG').checked;$('wEgas').hidden=!EG;$('wRh').hidden=!EG;$('wIrow').hidden=!$('wI').checked;
+  if(!WITOUCH){const n=sNet();if(n.pay&&!$('wIp').value)$('wIp').value=n.pay;if(n.spd&&!$('wIs').value)$('wIs').value=n.spd}
+  $('wZh').textContent=$('wI').checked?'Needed for internet alerts. Also lets us flag local energy deals.':'So we can flag local deals, like your town\'s group rate.';
   $('wRate').textContent=($('wE').checked&&$('wEv').value)||($('wG').checked&&$('wGv').value)?'':'(or the standard price, if you leave your rate blank)';
 }
-['wE','wG'].forEach(i=>$(i).addEventListener('change',()=>{WTOUCH=true;watchSync()}));
+['wE','wG','wI'].forEach(i=>$(i).addEventListener('change',()=>{WTOUCH=true;watchSync()}));
+['wIp','wIs'].forEach(i=>$(i).addEventListener('input',()=>{WITOUCH=true}));
+$('wIe').addEventListener('change',()=>{$('wIeBox').hidden=!$('wIe').checked});
+function sNet(){try{return JSON.parse(sessionStorage.getItem('rbNet')||'{}')||{}}catch(_){return{}}}
 [['wEv','electric'],['wGv','gas']].forEach(([i,c])=>$(i).addEventListener('input',()=>{WRT[c]=true;watchSync()}));
-let ALB=null;function openAlerts(b){ALB=b||document.activeElement;watchSync();$('adr').hidden=false;document.body.classList.add('noscroll');$('adr').querySelector('.dpanel').focus()}
+let ALB=null;function openAlerts(b){ALB=b||document.activeElement;const fi=$('adr').querySelector('img[data-src]');if(fi){fi.src=fi.dataset.src;fi.removeAttribute('data-src')}watchSync();$('adr').hidden=false;document.body.classList.add('noscroll');$('adr').querySelector('.dpanel').focus()}
 function closeAlerts(){if($('adr').hidden)return;$('adr').hidden=true;document.body.classList.remove('noscroll');ALB&&ALB.focus&&ALB.focus()}
 document.querySelectorAll('[data-alerts]').forEach(b=>b.addEventListener('click',()=>openAlerts(b)));document.querySelectorAll('#adr [data-close]').forEach(b=>b.addEventListener('click',closeAlerts));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adr').hidden&&$('pop').hidden)closeAlerts();if(e.key==='Tab'&&!$('adr').hidden){const f=[...$('adr').querySelectorAll('button,input,select,a[href]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a||document.activeElement===$('adr').querySelector('.dpanel')&&e.shiftKey){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
@@ -544,26 +560,31 @@ $('wEnd').addEventListener('change',()=>{$('wEndBox').hidden=!$('wEnd').checked}
 $('wDrop').addEventListener('change',()=>{$('wTypeBox').hidden=!$('wDrop').checked});
 $('wZip').addEventListener('input',()=>{WZTOUCH=true;const z=$('wZip').value.replace(/\D/g,'');if(z.length===5){sZip(z);if(!ZIPS)fetch('zips.json').then(r=>r.json()).then(d=>{ZIPS=d;watchSync()}).catch(()=>{});else watchSync()}});
 $('wform').addEventListener('submit',e=>{
-  const E=$('wE').checked,G=$('wG').checked,z=$('wZip').value.replace(/\D/g,'');
-  if(!E&&!G){e.preventDefault();$('wmsg').textContent='Pick electric, gas or both.';return}
-  if(!$('wDrop').checked&&!$('wEnd').checked&&!$('wNews').checked){e.preventDefault();$('wmsg').textContent='Pick at least one kind of email.';return}
-  if(z&&z.length!==5){e.preventDefault();$('wmsg').textContent='Check your ZIP code (5 digits), or leave it blank.';$('wZip').focus();return}
+  const E=$('wE').checked,G=$('wG').checked,I=$('wI').checked,z=$('wZip').value.replace(/\D/g,'');
+  const EGok=(E||G)&&($('wDrop').checked||$('wEnd').checked),Iok=I&&($('wIc').checked||$('wIn').checked||$('wIe').checked);
+  const stop=(m,f)=>{e.preventDefault();$('wmsg').textContent=m;f&&$(f).focus()};
+  if(!E&&!G&&!I)return stop('Pick electric, gas, internet or a mix.');
+  if(!EGok&&!Iok&&!$('wNews').checked)return stop('Pick at least one kind of email.');
+  if(z&&z.length!==5)return stop('Check your ZIP code (5 digits), or leave it blank.','wZip');
+  if(I&&($('wIc').checked||$('wIn').checked)&&z.length!==5)return stop('Add your ZIP code so we know which internet providers serve you.','wZip');
+  if(I&&$('wIe').checked&&!$('wIeM').value)return stop('Pick the month your promo price ends.','wIeM');
   if(!BD_USER){e.preventDefault();$('wmsg').textContent='Thanks! Alerts open soon. This test version doesn\'t store emails yet.';return}
   $('wZip').value=z;
   const type=$('wDrop').checked?document.querySelector('input[name=wType]:checked').value:'',end=$('wEnd').checked?$('wEndM').value:'';
-  const md={source:'ratebird-site',bill:E&&G?'both':E?'electric':'gas',
+  const ip=$('wIp').value.replace(/[^\d.]/g,''),is=$('wIs').value.replace(/\D/g,'');
+  const md={source:'ratebird-site',bill:E&&G?'both':E?'electric':G?'gas':'',
     electric_utility:E?wUtil('electric'):'',electric_rate:E?$('wEv').value.trim():'',
     gas_utility:G?wUtil('gas'):'',gas_rate:G?$('wGv').value.trim():'',
-    rate_alerts:$('wDrop').checked?'yes':'no',offer_type:type,contract_end:end,news:$('wNews').checked?'yes':'no'};
-  const tags=[E&&'electric',G&&'gas',type&&'offer-'+type,end&&'contract-end',$('wNews').checked&&'news',E&&md.electric_utility,G&&md.gas_utility&&md.gas_utility+(md.gas_utility===md.electric_utility?' gas':'')].filter(Boolean);
+    rate_alerts:E||G?($('wDrop').checked?'yes':'no'):'',offer_type:E||G?type:'',contract_end:E||G?end:'',news:$('wNews').checked?'yes':'no',
+    internet:I?'yes':'',internet_pay:I?ip:'',internet_speed:I?is:'',internet_cheaper:I?($('wIc').checked?'yes':'no'):'',
+    internet_new_provider:I?($('wIn').checked?'yes':'no'):'',internet_promo_end:I&&$('wIe').checked?$('wIeM').value:''};
   const h=$('wHid');h.textContent='';
   const add=(n,v)=>{const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;h.appendChild(i)};
   for(const [k,v] of Object.entries(md))if(v)add('metadata__'+k,v);
-  tags.forEach(t=>add('tag',t));
   $('wform').action='https://buttondown.com/api/emails/embed-subscribe/'+encodeURIComponent(BD_USER);
   $('wmsg').innerHTML='<b>Almost done.</b> Check your inbox for a confirmation email from Ratebird and tap the link in it. Your alerts start once you confirm.';
   const gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'alerts-signup',title:'Submitted rate alerts',event:true})});
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('upd').textContent='Last updated '+d.updated+'.';stLoad();const pc=document.body.dataset.cat||'electric';if(pc==='electric'&&location.hash==='#gas'){location.replace('gas.html');return}if(pc!==cat||SEL[pc]!=null||RATE[pc]||USE[pc])setCat(pc);else{fill();render()}if(location.hash==='#alerts')openAlerts();const QP=new URLSearchParams(location.search),qz=(QP.get('zip')||'').replace(/\D/g,'').slice(0,5),qu=QP.get('u');if(qu){const i=utils().findIndex(x=>x.name===qu);if(i>=0){$('util').value=i;SEL[cat]=i;render()}}if(qz.length===5){$('zip').value=qz;zipCheck()}if(!$('zip').value&&sZip()){$('zip').value=sZip();zipCheck()}}).catch(()=>{$('hint').textContent='Could not load today\'s offers. Please try again shortly.'});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('upd').textContent='Last updated '+d.updated+'.';stLoad();const pc=document.body.dataset.cat||'electric';if(pc==='electric'&&location.hash==='#gas'){location.replace('gas.html');return}if(pc!==cat||SEL[pc]!=null||RATE[pc]||USE[pc])setCat(pc);else{fill();render()}if(location.hash==='#alerts')openAlerts();if(location.hash==='#alerts-internet'){WTOUCH=true;$('wE').checked=$('wG').checked=false;$('wI').checked=true;openAlerts()}const QP=new URLSearchParams(location.search),qz=(QP.get('zip')||'').replace(/\D/g,'').slice(0,5),qu=QP.get('u');if(qu){const i=utils().findIndex(x=>x.name===qu);if(i>=0){$('util').value=i;SEL[cat]=i;render()}}if(qz.length===5){$('zip').value=qz;zipCheck()}if(!$('zip').value&&sZip()){$('zip').value=sZip();zipCheck()}}).catch(()=>{$('hint').textContent='Could not load today\'s offers. Please try again shortly.'});
 addEventListener('claude:export',e=>{const u=D&&cur();if(!u)return;e.detail.setRows('table',u.offers.map(o=>({Supplier:o.s,Price:o.p,Type:o.t,Term:o.term,'Cancel fee':o.etf,'Monthly fee':o.fee,'Sign up':o.url})))});
 }
 </script>

@@ -52,7 +52,7 @@ def main():
     s = site_header.new_tabs(same_alert_wording(s))
     idx.write_text(s)
     net = ROOT / "internet.html"
-    net.write_text(site_header.new_tabs(site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True))))
+    net.write_text(site_header.new_tabs(site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True, alerts_hash="alerts-internet"))))
     for name in ("terms.html", "privacy.html"):
         f = ROOT / name
         f.write_text(site_header.new_tabs(f.read_text()))
