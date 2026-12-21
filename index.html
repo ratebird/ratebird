@@ -273,7 +273,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <div id="adr" class="drawer" hidden><div class="dscrim" data-close></div>
 <section class="watch dpanel" role="dialog" aria-modal="true" aria-labelledby="wH" tabindex="-1">
   <button type="button" class="dclose" data-close aria-label="Close">&times;</button>
-  <div class="whead"><img class="fly" src="flying.png" alt="" width="150" height="113"><h2 id="wH">Get free rate alerts</h2><p class="small">Unsubscribe anytime. We never share your email with suppliers.</p></div>
+  <div class="whead"><img class="fly" data-src="flying.png" alt="" width="150" height="113"><h2 id="wH">Get free rate alerts</h2><p class="small">Unsubscribe anytime. We never share your email with suppliers.</p></div>
   <form id="wform" method="post" target="_blank">
     <fieldset><legend>Watch my</legend>
       <label class="wck"><input type="checkbox" id="wE"> Electric <span class="small" id="wEu"></span></label>
@@ -552,7 +552,7 @@ function watchSync(){
 $('wIe').addEventListener('change',()=>{$('wIeBox').hidden=!$('wIe').checked});
 function sNet(){try{return JSON.parse(sessionStorage.getItem('rbNet')||'{}')||{}}catch(_){return{}}}
 [['wEv','electric'],['wGv','gas']].forEach(([i,c])=>$(i).addEventListener('input',()=>{WRT[c]=true;watchSync()}));
-let ALB=null;function openAlerts(b){ALB=b||document.activeElement;watchSync();$('adr').hidden=false;document.body.classList.add('noscroll');$('adr').querySelector('.dpanel').focus()}
+let ALB=null;function openAlerts(b){ALB=b||document.activeElement;const fi=$('adr').querySelector('img[data-src]');if(fi){fi.src=fi.dataset.src;fi.removeAttribute('data-src')}watchSync();$('adr').hidden=false;document.body.classList.add('noscroll');$('adr').querySelector('.dpanel').focus()}
 function closeAlerts(){if($('adr').hidden)return;$('adr').hidden=true;document.body.classList.remove('noscroll');ALB&&ALB.focus&&ALB.focus()}
 document.querySelectorAll('[data-alerts]').forEach(b=>b.addEventListener('click',()=>openAlerts(b)));document.querySelectorAll('#adr [data-close]').forEach(b=>b.addEventListener('click',closeAlerts));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adr').hidden&&$('pop').hidden)closeAlerts();if(e.key==='Tab'&&!$('adr').hidden){const f=[...$('adr').querySelectorAll('button,input,select,a[href]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a||document.activeElement===$('adr').querySelector('.dpanel')&&e.shiftKey){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
