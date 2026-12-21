@@ -271,7 +271,7 @@ def plan_for(sub, today, data, force=False):
     st = {k: v for k, v in md.items() if k.startswith("rb_")}
     new = dict(st)
     sections, kinds = [], []
-    welcome = force or not st.get("rb_welcomed")
+    welcome = not force and not st.get("rb_welcomed")
     zip_ = str(md.get("zip") or "").strip()[:5]
     tstr = today.isoformat()
 
@@ -306,7 +306,7 @@ def plan_for(sub, today, data, force=False):
             if last is None or eff(best, cat) <= float(last) * (1 - RENOTIFY):
                 why = "drop"
         if force and not why:
-            why = "drop" if best else "welcome"
+            why = "drop"
         if why:
             sections.append(energy_section(cat, u, rate, otype, offers, why))
             kinds.append(why)
@@ -387,8 +387,22 @@ class BD:
             url = page.get("next")
 
     def send(self, sub_id, subject, body):
-        em = self.call("POST", "/emails", {"subject": subject, "body": body, "status": "transactional"})
+        # archival_mode disabled: personal alerts must never appear in the public web archive
+        em = self.call("POST", "/emails", {"subject": subject, "body": body, "status": "transactional",
+                                            "archival_mode": "disabled"})
         self.call("POST", f"/subscribers/{sub_id}/emails/{em['id']}")
+
+    def hide_archived(self):
+        """Take any alert email out of the public archive (safety net; returns how many)."""
+        n, url = 0, API + "/emails"
+        while url:
+            page = self.call("GET", url)
+            for em in page.get("results", []):
+                if em.get("subject", "").endswith("| Ratebird") and em.get("archival_mode") != "disabled":
+                    self.call("PATCH", f'/emails/{em["id"]}', {"archival_mode": "disabled"})
+                    n += 1
+            url = page.get("next")
+        return n
 
     def save(self, sub_id, metadata):
         self.call("PATCH", f"/subscribers/{sub_id}", {"metadata": metadata})
@@ -475,7 +489,8 @@ def main():
         if mode == "live":
             bd.save(sub["id"], newmd)   # stops the run if Buttondown refuses, so no one gets repeats
             saved += 1
-    print(f"mode={mode} subscribers={n} emails_sent={sent} states_saved={saved}")
+    hidden = bd.hide_archived() if mode != "dry-run" else 0
+    print(f"mode={mode} subscribers={n} emails_sent={sent} states_saved={saved} hidden_from_archive={hidden}")
     for k, v in sorted(kinds.items()):
         print(f"  would send / sent: {v} x '{k}'")
 
