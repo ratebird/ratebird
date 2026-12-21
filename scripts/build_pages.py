@@ -31,8 +31,8 @@ SWAPS = [
 
 
 ALERT_LABEL = "Get free rate alerts"
-ALERT_BLURB = ("We check prices every day and email you when an offer beats your rate, "
-               "or before your contract ends. Free, unsubscribe anytime.")
+ALERT_BLURB = ("We check prices every day and send you a weekly or monthly update with offers that "
+               "beat your rate, plus a reminder before your contract ends. Free, unsubscribe anytime.")
 
 
 def same_alert_wording(s):
