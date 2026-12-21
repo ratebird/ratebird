@@ -572,11 +572,19 @@ SUB_CAP = int(os.environ.get("BUTTONDOWN_SUB_CAP") or 100)
 
 
 def cap_warning(n):
-    """Flag the run when the list nears the plan's cap, so there's time to upgrade before signups stop."""
-    if n < SUB_CAP * 0.8:
+    """Flag the run as the list nears the plan's cap, so there's time to upgrade before signups stop.
+
+    60%: upgrade before the next planned push (one push can add 20+ signups in a day).
+    80%: upgrade now."""
+    if n < SUB_CAP * 0.6:
         return
-    msg = (f"Ratebird alerts list has {n} subscribers, {SUB_CAP - n} below the plan's {SUB_CAP} cap. "
-           "Upgrade Buttondown (next tier: $9/month for up to 1,000) before it fills.")
+    left = SUB_CAP - n
+    if n < SUB_CAP * 0.8:
+        msg = (f"Ratebird alerts list has {n} subscribers ({left} left on the plan's {SUB_CAP} cap). "
+               "Upgrade Buttondown ($9/month for up to 1,000) BEFORE the next planned push.")
+    else:
+        msg = (f"Ratebird alerts list has {n} subscribers, only {left} below the plan's {SUB_CAP} cap. "
+               "Upgrade Buttondown now ($9/month for up to 1,000) or new signups may be lost.")
     print(f"::warning title=Subscriber cap::{msg}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
