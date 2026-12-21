@@ -47,8 +47,8 @@ header h1{font-size:clamp(26px,4.5vw,42px)}
 header p{margin:8px 0 0;color:#dbe4ee;max-width:68ch}
 main{padding:16px}
 .controls label{min-height:2.6em;display:flex;align-items:flex-end}
-.controls{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
-@media(max-width:820px){.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls .seg,.controls .u{grid-column:1/-1}}
+.controls{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+@media(max-width:820px){.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls .u{grid-column:1/-1}}
 label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
 .seg{display:flex;gap:6px}
 .segl{display:inline-flex;align-items:center;font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}.segl:hover{border-color:var(--scar)}
@@ -199,20 +199,28 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 .deco{width:clamp(120px,13vw,190px);height:auto;display:block}@media(max-width:900px){.deco{display:none}.hA .wrap{grid-template-columns:minmax(0,1fr) auto}}
 .mA{flex:none;width:clamp(150px,20vw,230px);height:auto}@media(max-width:600px){.mA{display:none}.hA .wrap{grid-template-columns:1fr;gap:20px}}
 .faq{margin:28px 0 8px}.faq h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:10px}.faq details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:0 0 8px}.faq summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}.faq p{margin:0 0 12px;color:var(--mut);max-width:80ch}.faq a{color:var(--scar)}
+
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.tabs .wrap{display:flex;gap:4px;padding:0 16px}
+.tabs a{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:6px 22px;font:700 16px Inter,sans-serif;color:var(--mut);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink);border-bottom-color:var(--line)}
+.tabs a[aria-current=page]{color:var(--scar);border-bottom-color:var(--scar)}
+.tabs svg{width:20px;height:20px;flex:none}
+@media(max-width:600px){.tabs .wrap{padding:0}.tabs a{flex:1 1 0;padding:6px 4px;font-size:15px;gap:6px}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Ratebird free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The rate check is free and needs no signup. It runs in your browser, and what you type stays on your device. See How Ratebird makes money."}}, {"@type": "Question", "name": "What is Ohio's Apples to Apples chart?", "acceptedAnswer": {"@type": "Answer", "text": "Apples to Apples is the Public Utilities Commission of Ohio (PUCO) list of every electric and natural gas supplier offer for each utility, with price, contract length, cancellation fee and monthly fee. Ratebird pulls those charts every morning and sorts the offers against the rate on your bill."}}, {"@type": "Question", "name": "What is the Price to Compare?", "acceptedAnswer": {"@type": "Answer", "text": "It's your utility's standard supply price, the one you pay if you never picked a supplier. Electric bills call it the Price to Compare. For natural gas it may be called the Standard Choice Offer or the gas cost rate, depending on your utility. An offer only saves you money if its price, plus any monthly fee, is below what you pay now."}}, {"@type": "Question", "name": "Where do I find my rate on my bill?", "acceptedAnswer": {"@type": "Answer", "text": "Look in the supply or generation section of your bill. Electric rates are in dollars or cents per kWh. Gas rates are per ccf or per Mcf. If you already have a supplier, their name and price are shown there too. Tap the i next to \"Your rate now\" above for help."}}, {"@type": "Question", "name": "Which Ohio utilities does Ratebird cover?", "acceptedAnswer": {"@type": "Answer", "text": "All 10 that let you shop. Electric: AEP Ohio, Ohio Edison, The Illuminating Company, Toledo Edison, Duke Energy Ohio and AES Ohio. Natural gas: Columbia Gas of Ohio, Enbridge Gas Ohio, Duke Energy Ohio and CenterPoint Energy Ohio."}}, {"@type": "Question", "name": "Will switching suppliers change my service?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your utility still delivers your power or gas, reads your meter, sends your bill and handles outages. Only the supply price changes. Delivery charges are the same no matter which supplier you choose."}}, {"@type": "Question", "name": "What should I check before I switch?", "acceptedAnswer": {"@type": "Answer", "text": "Read the supplier's contract for the price, whether it is fixed or variable, the length of the term, any cancellation or monthly fee, and what price you move to when the term ends. Teaser prices often last only a month or a few bills. Ohio also gives you a short window after your utility's confirmation notice to cancel a new contract."}}, {"@type": "Question", "name": "How often are rates updated?", "acceptedAnswer": {"@type": "Answer", "text": "Every morning. Suppliers can change or end offers at any time, so always confirm the price on the supplier's site before you sign up. The date of the last update is shown at the bottom of this page."}}]}</script>
 </head>
-<body>
+<body data-cat="electric">
 <header class="hA"><div class="wrap"><div class="wm"><span>rate<b>bird</b></span><span class="tgA">We watch your rates. You keep the savings.</span><button type="button" class="abtn hbtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></div>
 <svg class="deco" viewBox="0 0 218 239" aria-hidden="true"><path d="M10.0 31.0 L73.0 29.2 L89.1 35.8 L98.2 41.8 L107.4 46.0 L118.9 49.0 L139.6 44.8 L153.4 43.0 L167.2 34.0 L185.6 22.0 L207.6 14.2 L207.6 94.6 L200.7 98.2 L204.0 115.0 L197.1 139.0 L192.5 151.0 L176.4 169.0 L164.9 172.0 L151.1 181.0 L151.1 196.0 L137.3 217.0 L125.8 226.0 L112.0 229.0 L100.5 209.8 L79.9 217.0 L63.8 215.2 L43.1 205.0 L33.9 193.0 L24.7 187.0 L10.0 187.0Z" fill="rgba(255,255,255,.06)" stroke="#8cc0f0" stroke-width="5" stroke-linejoin="round"/></svg><div class="hl">
-<h1>See if you're overpaying for electricity or gas in Ohio.</h1>
-<p class="sub">Free for Ohio homes. 60 seconds, no signup.</p></div>
+<h1>See if you're overpaying for electricity, gas or internet in Ohio.</h1>
+<p class="sub">Free for Ohio homes. Check all three bills in about a minute, no signup.</p></div>
 <img class="mA" src="hero.png" alt="Ratebird as a superhero, with a red cape and a lightning-bolt badge, standing on a power line"></div></header>
+<nav class="tabs" aria-label="Bills"><div class="wrap"><a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>Electric</a><a href="gas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2s6 5.5 6 11a6 6 0 0 1-12 0c0-2.6 1.4-4.6 2.6-5.8.3 1.9 1.3 3.1 2.4 3.6C10.5 7.6 12 2 12 2Z" fill="currentColor"/></svg>Gas</a><a href="internet.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5ZM2.3 9.4a14 14 0 0 1 19.4 0l-1.8 1.9a11.4 11.4 0 0 0-15.8 0L2.3 9.4Zm3.6 3.6a9 9 0 0 1 12.2 0l-1.8 1.9a6.4 6.4 0 0 0-8.6 0L5.9 13Z" fill="currentColor"/></svg>Internet</a></div></nav>
 
 <main><div class="wrap">
-<ol class="steps"><li><b>Pick</b> electric or gas, then enter your <span class="nw">ZIP code</span>.</li><li><b>Enter</b> the rate from your bill.</li><li><b>See</b> offers that beat it. Tap one for details or to switch.</li></ol>
+<ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span> and pick your utility.</li><li><b>Enter</b> the rate from your bill.</li><li><b>See</b> offers that beat it. Tap one for details or to switch.</li></ol>
 <div class="controls">
-  <div class="seg" role="group" aria-label="Bill type"><button id="bElec" aria-pressed="true" type="button">Electric</button><button id="bGas" aria-pressed="false" type="button">Gas</button><a class="segl" href="internet.html">Internet</a></div>
   <div class="z"><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="e.g. 43215"></div>
   <div class="u"><label for="util">Your utility</label><select id="util"></select></div>
   <div><label for="use"><span id="useLab">Monthly usage</span> <button type="button" class="ib" data-tip="use" aria-label="Where to find your usage">i</button></label><input id="use" inputmode="numeric"></div>
@@ -499,8 +507,11 @@ function zipCheck(){
 }
 $('zip').addEventListener('input',zipCheck);
 document.addEventListener('click',e=>{const b=e.target.closest('.zb');if(!b)return;$('util').value=b.dataset.u;LIM=10;CMP.clear();render();document.querySelectorAll('.zb').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-function setCat(c){cat=c;if(TIP)showTip(null);CMP.clear();$('bElec').setAttribute('aria-pressed',c==='electric');$('bGas').setAttribute('aria-pressed',c==='gas');fill();$('use').value=USE[c];$('rate').value=RATE[c];render();zipCheck()}
-$('bElec').onclick=()=>setCat('electric');$('bGas').onclick=()=>setCat('gas');
+function setCat(c){cat=c;if(TIP)showTip(null);CMP.clear();fill();if(SEL[c]!=null&&$('util').options[SEL[c]])$('util').value=SEL[c];$('use').value=USE[c];$('rate').value=RATE[c];render();zipCheck()}
+// Keep what you typed when you switch between the Electric and Gas pages.
+function stSave(){try{SEL[cat]=+$('util').value;RATE[cat]=$('rate').value;USE[cat]=$('use').value;sessionStorage.setItem('rbState',JSON.stringify({SEL,RATE,USE}))}catch(_){}}
+function stLoad(){try{const o=JSON.parse(sessionStorage.getItem('rbState')||'null');if(o){Object.assign(SEL,o.SEL);Object.assign(RATE,o.RATE);Object.assign(USE,o.USE)}}catch(_){}}
+addEventListener('pagehide',stSave);
 $('util').addEventListener('input',()=>{if(TIP){const k=TIP;TIP=null;showTip(k)}});
 $('rate').addEventListener('input',()=>{RATE[cat]=$('rate').value;WRT[cat]=false});$('use').addEventListener('input',()=>{USE[cat]=$('use').value});
 ['util','rate','use'].forEach(i=>$(i).addEventListener('input',()=>{LIM=10;if(i==='util')CMP.clear();render()}));
@@ -552,7 +563,7 @@ $('wform').addEventListener('submit',e=>{
   $('wform').action='https://buttondown.com/api/emails/embed-subscribe/'+encodeURIComponent(BD_USER);
   $('wmsg').innerHTML='<b>Almost done.</b> Check your inbox for a confirmation email from Ratebird and tap the link in it. Your alerts start once you confirm.';
   const gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'alerts-signup',title:'Submitted rate alerts',event:true})});
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('upd').textContent='Last updated '+d.updated+'.';fill();render();if(location.hash==='#gas')setCat('gas');if(!$('zip').value&&sZip()){$('zip').value=sZip();zipCheck()}}).catch(()=>{$('hint').textContent='Could not load today\'s offers. Please try again shortly.'});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('upd').textContent='Last updated '+d.updated+'.';stLoad();const pc=document.body.dataset.cat||'electric';if(pc==='electric'&&location.hash==='#gas'){location.replace('gas.html');return}if(pc!==cat||SEL[pc]!=null||RATE[pc]||USE[pc])setCat(pc);else{fill();render()}if(location.hash==='#alerts')openAlerts();if(!$('zip').value&&sZip()){$('zip').value=sZip();zipCheck()}}).catch(()=>{$('hint').textContent='Could not load today\'s offers. Please try again shortly.'});
 addEventListener('claude:export',e=>{const u=D&&cur();if(!u)return;e.detail.setRows('table',u.offers.map(o=>({Supplier:o.s,Price:o.p,Type:o.t,Term:o.term,'Cancel fee':o.etf,'Monthly fee':o.fee,'Sign up':o.url})))});
 }
 </script>

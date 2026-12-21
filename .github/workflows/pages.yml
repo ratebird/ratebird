@@ -1,0 +1,27 @@
+name: Rebuild gas page
+on:
+  push:
+    branches: [main]
+    paths: [index.html, scripts/build_pages.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Copy index.html to gas.html with gas titles
+        run: python scripts/build_pages.py
+      - name: Commit if gas.html changed
+        run: |
+          if git diff --quiet gas.html; then echo "No changes"; exit 0; fi
+          git config user.name "ratebird-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gas.html
+          git commit -m "Rebuild gas.html from index.html"
+          git push

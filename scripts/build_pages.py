@@ -1,0 +1,41 @@
+"""Build gas.html from index.html.
+
+The Electric and Gas tabs run the same page code. index.html is the
+Electric page; this script copies it to gas.html with gas-specific
+title, description, canonical link and starting tab, so each bill has
+its own web address. Run it after any change to index.html:
+
+    python scripts/build_pages.py
+"""
+import pathlib, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BASE = "https://ratebird.github.io/ratebird/"
+
+SWAPS = [
+    ("<title>Ohio Electric &amp; Gas Rate Checker: Compare Every Supplier Offer | Ratebird</title>",
+     "<title>Ohio Natural Gas Rate Checker: Compare Every Supplier Offer | Ratebird</title>"),
+    ('<meta name="description" content="Free Ohio electricity and natural gas rate checker. Compare your rate with the utility\'s Price to Compare and every supplier offer on PUCO\'s Apples to Apples chart, updated daily. AEP Ohio, Ohio Edison, Duke, AES, Columbia Gas and more.">',
+     '<meta name="description" content="Free Ohio natural gas rate checker. Compare your gas rate with your utility\'s standard price and every supplier offer on PUCO\'s Apples to Apples chart, updated daily. Columbia Gas, Enbridge Gas Ohio, Duke Energy and CenterPoint.">'),
+    (f'<link rel="canonical" href="{BASE}">', f'<link rel="canonical" href="{BASE}gas.html">'),
+    (f'<meta property="og:url" content="{BASE}">', f'<meta property="og:url" content="{BASE}gas.html">'),
+    ('<meta property="og:title" content="Are you overpaying for electricity or gas in Ohio?">',
+     '<meta property="og:title" content="Are you overpaying for natural gas in Ohio?">'),
+    ('<body data-cat="electric">', '<body data-cat="gas">'),
+    ('<a href="./" aria-current="page">', '<a href="./">'),
+    ('<a href="gas.html">', '<a href="gas.html" aria-current="page">'),
+]
+
+
+def main():
+    s = (ROOT / "index.html").read_text()
+    for old, new in SWAPS:
+        if old not in s:
+            sys.exit(f"build_pages: expected text not found in index.html:\n{old}")
+        s = s.replace(old, new, 1)
+    (ROOT / "gas.html").write_text(s)
+    print("wrote gas.html")
+
+
+if __name__ == "__main__":
+    main()
