@@ -1,0 +1,29 @@
+{
+  "_readme": "Hand-kept town aggregation (opt-out group buying) data. Research rechecks monthly. Prices in cents per kWh. Only add a town with a source link you checked. 'checked' = date the row was last verified.",
+  "checked": "2026-12-21",
+  "councils": {
+    "NOPEC": {
+      "full": "Northeast Ohio Public Energy Council",
+      "url": "https://www.nopec.org/residents/pricingrates/electric-pricing",
+      "members_url": "https://www.nopec.org/communities/community-map",
+      "note": "Hundreds of Northeast Ohio towns are members. Prices are set per utility, not per town.",
+      "electric": [
+        {"plan": "Standard program", "type": "variable", "term": "September 2026 to June 2027", "prices": {"The Illuminating Company (FirstEnergy)": 10.399, "Ohio Edison (FirstEnergy)": 10.399, "AEP Ohio": 10.499}},
+        {"plan": "12-month fixed", "type": "fixed", "term": "12 months", "prices": {"The Illuminating Company (FirstEnergy)": 10.299, "Ohio Edison (FirstEnergy)": 10.299, "AEP Ohio": 10.599}},
+        {"plan": "Green Community Choice", "type": "variable", "term": "", "towns_only": ["Cleveland Heights", "Lakewood", "Olmsted Township", "Richmond Heights", "South Euclid"], "prices": {"The Illuminating Company (FirstEnergy)": 10.599, "Ohio Edison (FirstEnergy)": 10.599}}
+      ]
+    },
+    "SOPEC": {
+      "full": "Sustainable Ohio Public Energy Council",
+      "url": "https://www.sopec-oh.gov/ohio",
+      "note": "Electric only. Prices are set per town; see each town's rates page."
+    }
+  },
+  "towns": [
+    {"town": "Cleveland", "program": "SOPEC", "utility": "The Illuminating Company (FirstEnergy)", "cents": 10.457, "type": "fixed", "term": "August 2026 to July 2027", "source": "https://www.clevelandohio.gov/", "checked": "2026-12-21"},
+    {"town": "Cleveland Heights", "program": "NOPEC", "utility": "The Illuminating Company (FirstEnergy)", "green": true, "source": "https://www.nopec.org/communities/community-map", "checked": "2026-12-21"},
+    {"town": "Lakewood", "program": "NOPEC", "utility": "The Illuminating Company (FirstEnergy)", "green": true, "source": "https://www.nopec.org/communities/community-map", "checked": "2026-12-21"},
+    {"town": "Cincinnati", "program": "City of Cincinnati", "utility": "Duke Energy Ohio", "source": "https://www.cincinnati-oh.gov/oes/buildings-and-energy/aggregation-program/", "checked": "2026-12-21"},
+    {"town": "Dayton", "program": "City of Dayton", "utility": "AES Ohio", "source": "https://www.daytonohio.gov/155/Electric-Power-Aggregation", "checked": "2026-12-21"}
+  ]
+}

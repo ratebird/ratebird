@@ -322,6 +322,7 @@ def city_page(c):
                  f'<p class="cta"><a class="btn" href="../internet.html?zip={max(zs, key=lambda z: (ISP["zips"].get(z) or {}).get("homes", 0))}">See internet plans by ZIP</a></p>')
     zl = ', '.join(zs)
     body += f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
+    body += town_block(c['name'])
     body += '<h2>Other Ohio cities</h2><p class="chips">' + ''.join(f'<a href="{slug(o["name"])}.html">{E(o["name"])}</a>' for o in CITIES if o is not c) + '</p>'
     ue = [u for u in lines if u['cat'] == 'electric']
     title = f"{c['name']}, Ohio Electric, Gas & Internet Rates: Compare Offers | Ratebird"
@@ -340,7 +341,7 @@ def hub():
         d = u.get('def')
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
                  f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{price(b["p"], u) if b else "–"}</td><td class="n">{len(u["offers"])}</td></tr>')
-    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a></p>'
+    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a></p>'
             f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Lowest fixed</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
     return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
@@ -349,9 +350,103 @@ def hub():
                 crumbs=[('Ohio rates', None)])
 
 
+# ---------- Town aggregation (hand-kept scripts/aggregation.json; Ken 2026-12-21 approved the lookup) ----------
+AGG = load('scripts/aggregation.json')
+AGG_TOWNS = {t['town']: t for t in AGG['towns']}
+
+
+def _vs_std(cents, uname):
+    """Plain comparison against today's standard price. Never calls a price good or bad."""
+    u = UBY.get(uname)
+    d = u and u.get('def')
+    if not d:
+        return ''
+    diff = cents / 100 - d
+    if abs(diff) < 0.00005:
+        return f"the same as {E(u['label'])}'s standard price today"
+    word = 'below' if diff < 0 else 'above'
+    return f"{abs(diff) * 100:.2f}¢ {word} {E(u['label'])}'s standard price today ({price(d, u)})"
+
+
+def _nopec_lines(town=None, utility=None):
+    out = []
+    for p in AGG['councils']['NOPEC']['electric']:
+        if p.get('towns_only') and town not in p['towns_only']:
+            continue
+        for un, c in p['prices'].items():
+            if utility and un != utility:
+                continue
+            u = UBY.get(un)
+            t = f", {E(p['term'])}" if p.get('term') else ''
+            out.append(f"<li><b>{E(p['plan'])}</b> ({E(u['label'] if u else un)}): {c:.3f}¢/kWh, {p['type']}{t}. That is {_vs_std(c, un)}.</li>")
+    return out
+
+
+def town_block(name):
+    """Short section for a city page."""
+    t = AGG_TOWNS.get(name)
+    h = f'<h2 id="aggregation">Does {E(name)} have a group electric program?</h2>'
+    how = ('<p class="note">To see if you are in one, look at the supplier name in the electric supply section of your bill. '
+           'If it names your city, NOPEC, SOPEC or a supplier you never picked, you are probably in your town\'s program. '
+           'You can leave a town program and choose any offer; programs usually have no fee to leave, but check the letter your town sent.</p>')
+    if not t:
+        return (h + f'<p>We have not confirmed a town program for {E(name)} yet. Many Ohio towns have one, and residents are signed up '
+                'automatically unless they picked their own supplier.</p>' + how
+                + '<p><a href="aggregation.html">Town programs we have checked</a></p>')
+    src = f'<a href="{E(t["source"])}">{E(t["program"])} program page</a>'
+    if t.get('cents'):
+        body = (f'<p>Yes. {E(name)} has a {E(t["program"])} program: {t["cents"]:.3f}¢/kWh, {t["type"]}, {E(t.get("term", ""))}. '
+                f'That is {_vs_std(t["cents"], t["utility"])}. Source: {src}, checked {t["checked"]}.</p>')
+    elif t['program'] == 'NOPEC':
+        body = (f'<p>Yes. {E(name)} is a NOPEC member town. NOPEC prices for {E(UBY[t["utility"]]["label"])} customers:</p>'
+                f'<ul>{"".join(_nopec_lines(name, t["utility"]))}</ul>'
+                f'<p class="note small">Source: <a href="{AGG["councils"]["NOPEC"]["url"]}">NOPEC prices</a>, checked {t["checked"]}.</p>')
+    else:
+        body = (f'<p>Yes. {E(name)} runs its own program ({E(t["program"])}). We have not confirmed its current price, so check the {src} '
+                'and compare it with the offers above.</p>')
+    return h + body + how + '<p><a href="aggregation.html">All town programs we have checked</a></p>'
+
+
+def aggregation_page():
+    rows = ''
+    for t in sorted(AGG['towns'], key=lambda x: x['town']):
+        u = UBY.get(t['utility'])
+        if t.get('cents'):
+            pr = f"{t['cents']:.3f}¢/kWh {t['type']}<span class=\"sm\">{E(t.get('term', ''))}</span>"
+        elif t['program'] == 'NOPEC':
+            pr = 'NOPEC prices below'
+        else:
+            pr = f'<a href="{E(t["source"])}">City\'s page</a>'
+        cp = f'<a href="{slug(t["town"])}.html">{E(t["town"])}</a>' if any(c['name'] == t['town'] for c in CITIES) else E(t['town'])
+        rows += f'<tr data-town="{E(t["town"].lower())}"><td><b>{cp}</b></td><td>{E(t["program"])}<span class="sm">{E(u["label"] if u else t["utility"])}</span></td><td>{pr}</td></tr>'
+    n = AGG['councils']['NOPEC']
+    body = (f'<p>Many Ohio cities and townships buy electricity (and sometimes gas) for all their residents as a group. It is called '
+            '<b>aggregation</b>. If your town has a program, you were signed up automatically unless you had already picked a supplier, '
+            'and you can leave it to take any other offer.</p>'
+            '<p class="note">The quickest check is your bill: the electric supply section names your supplier. If it names your city, NOPEC, '
+            'SOPEC or a company you never picked, you are probably in a town program.</p>'
+            '<h2>Find your town</h2><label for="aggq" class="sm">Town name</label> '
+            '<input id="aggq" type="search" autocomplete="off" placeholder="e.g. Lakewood" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;max-width:260px">'
+            '<p id="aggnone" class="note" hidden>We have not checked that town yet. Look at the supplier name on your bill, or search your town\'s website for "electric aggregation". '
+            f'Towns in Northeast Ohio are often in NOPEC: see the <a href="{n["members_url"]}">NOPEC member map</a>.</p>'
+            '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t" id="aggt"><thead><tr><th>Town</th><th>Program and utility</th><th>Price</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>'
+            f'<h2>NOPEC prices</h2><p>{E(n["full"])}. {E(n["note"])}</p><ul>{"".join(_nopec_lines())}</ul>'
+            '<p class="note small">Green Community Choice is offered only in Cleveland Heights, Lakewood, Olmsted Township, Richmond Heights and South Euclid.</p>'
+            f'<p class="note small">Sources: <a href="{n["url"]}">NOPEC prices</a> and each program page linked above. Checked {AGG["checked"]}. '
+            'Standard prices are today\'s from PUCO and change on their own schedule; see <a href="price-changes.html">when prices change</a>. '
+            'A town price is one more offer to compare. Compare it with your own rate on the <a href="../">Electric</a> tab.</p>'
+            '<script>(()=>{const q=document.getElementById("aggq"),rs=[...document.querySelectorAll("#aggt tbody tr")],no=document.getElementById("aggnone");'
+            'q.addEventListener("input",()=>{const v=q.value.trim().toLowerCase();let n=0;rs.forEach(r=>{const m=!v||r.dataset.town.includes(v);r.hidden=!m;n+=m});no.hidden=!v||n>0})})()</script>')
+    return page('ohio/aggregation.html', 'Ohio Town Electric Aggregation Programs: NOPEC, SOPEC and City Prices | Ratebird',
+                'Is your Ohio town in an electric aggregation program? NOPEC, SOPEC and city program prices compared with today\'s standard price.',
+                'Is your town buying your electricity?', f'Ohio town aggregation programs we have checked, compared with today\'s standard prices. Checked {AGG["checked"]}.',
+                body, crumbs=[('Ohio rates', './'), ('Town programs', None)])
+
+
 def main():
     OUT.mkdir(exist_ok=True)
-    pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files())}
+    pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files()), 'aggregation.html': aggregation_page()}
     for u in DATA['utilities']:
         pages[u['slug'] + '.html'] = utility_page(u)
     for c in CITIES:
