@@ -17,6 +17,7 @@ import html.parser, json, os, pathlib, re, sys, urllib.parse, urllib.request, ss
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'.git', '.github', 'scripts'}
+SITE = 'https://ratebird.github.io/ratebird/'
 UA = 'Mozilla/5.0 (compatible; RatebirdLinkCheck/1.0; +https://ratebird.github.io/ratebird/)'
 
 
@@ -62,7 +63,11 @@ def main():
         for tag, v in p.links:
             if v.startswith(('mailto:', 'tel:', 'javascript:', 'data:')):
                 continue
-            if v.startswith(('http://', 'https://')):
+            if v.startswith(SITE):
+                v = os.path.relpath(ROOT / v[len(SITE):].split('#')[0].split('?')[0], f.parent) + (('#' + v.split('#', 1)[1]) if '#' in v else '')
+                if v.endswith('/.') or v == '.':
+                    v = v[:-1] or './'
+            elif v.startswith(('http://', 'https://')):
                 outside.setdefault(v, set()).add(rel)
                 continue
             if v.startswith('//'):
@@ -119,7 +124,7 @@ def main():
         broken = [(u, s, f) for u, s, f in res if not (isinstance(s, int) and s < 400)]
         blocked = [(u, s) for u, s, _ in broken if s in (401, 403, 429)]
         dead = [(u, s) for u, s, _ in broken if s not in (401, 403, 429)]
-        moved = [(u, f) for u, s, f in res if isinstance(s, int) and s < 400 and f and urllib.parse.urlsplit(f).netloc.removeprefix('www.') != urllib.parse.urlsplit(u).netloc.removeprefix('www.')]
+        moved = [(u, f) for u, s, f in res if isinstance(s, int) and s < 400 and f and urllib.parse.urlsplit(f).netloc.lower().removeprefix('www.') != urllib.parse.urlsplit(u).netloc.lower().removeprefix('www.')]
         out.append(f'\n## Outside links\n\nChecked {len(res)} unique outside links (pages, supplier sign-up links, provider links).\n')
         out += [f'- ❌ `{s}` {u} (used on: {", ".join(sorted(outside[u])[:3])})' for u, s in dead] or ['- ✅ No dead outside links.']
         if blocked:

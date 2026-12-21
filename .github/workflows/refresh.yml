@@ -16,6 +16,8 @@ jobs:
           python-version: "3.12"
       - name: Pull today's offers from PUCO Apples to Apples
         run: python scripts/refresh.py data.json
+      - name: Replace dead sign-up links with the supplier's home page
+        run: python scripts/fix_offer_links.py data.json
       - name: Save today's prices and rebuild city, utility and help pages
         run: |
           python scripts/history.py data.json history.json

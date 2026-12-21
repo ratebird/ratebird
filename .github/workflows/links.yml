@@ -18,3 +18,6 @@ jobs:
           python-version: "3.12"
       - name: Check every internal and outside link
         run: python scripts/check_links.py --external
+      - name: Preview which dead sign-up links the daily refresh would replace
+        if: always()
+        run: python scripts/fix_offer_links.py --dry data.json
