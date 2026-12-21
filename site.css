@@ -45,3 +45,14 @@ a,.tabs a[aria-current=page],#cWhy,.need summary{color:var(--link)}
 /* Hero art: WebP, and not downloaded at all on phones, where it's hidden. */
 .mP{display:contents}.mP source{display:none}
 .hA .wrap>*,.hA .wm>*{min-width:0}
+/* Roomier header (Ken, 2026-12-21): a wider row with the Ohio outline and the bird
+   pushed toward the edges, so the headline fits in 2-3 lines instead of 4.
+   Phones keep their own layout above. */
+@media(min-width:601px){
+.hA{padding-left:max(20px,2.5vw);padding-right:max(20px,2.5vw)}
+.hA .wrap{max-width:1480px;gap:8px clamp(28px,3.5vw,64px)}
+.hA .deco{width:clamp(110px,10vw,170px)}
+.hA .mA{width:clamp(220px,22vw,320px)}
+.hA h1,.hA .hh{max-width:none;text-wrap:balance;font-size:clamp(30px,3.6vw,50px)}
+.hA .sub{max-width:60ch;text-wrap:balance}
+}
