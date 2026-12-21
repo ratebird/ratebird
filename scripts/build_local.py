@@ -87,6 +87,11 @@ def best(u):
     return s[0] if s else None
 
 
+def money(x):
+    """$75, $12.50 (never $12.5)."""
+    return f"${x:,.0f}" if float(x).is_integer() else f"${x:,.2f}"
+
+
 def term(o):
     return f"{o['term']} months" if (o.get('term') or 0) > 1 else 'Month to month'
 
@@ -126,6 +131,7 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=()):
 <link rel="icon" type="image/png" href="{up}favicon-64.png">
 <link rel="apple-touch-icon" href="{up}apple-touch-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Nunito:wght@900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{up}ohio/local.css">
 <link rel="stylesheet" href="{up}site.css">
@@ -189,8 +195,8 @@ def offer_table(u, n=10):
               (f'<span class="bad">{(o["p"] - d) / d * 100:.0f}% more</span>' if d else ''))
         link = f'<a class="go" href="{E(o["url"])}" target="_blank" rel="noopener nofollow">Switch →</a>' if o.get('url') else E(o.get('ph') or '')
         tr += (f'<tr><td><b>{E(o["s"])}</b></td><td class="n">{price(o["p"], u)}</td><td class="n">{sv}</td><td>{term(o)}</td>'
-               f'<td class="n">{"$" + format(o["etf"], "g") if o.get("etf") else "None"}</td><td>{link}</td></tr>')
-    return f'<div class="tscroll"><table class="t"><thead><tr><th>Supplier</th><th class="n">Price</th><th class="n">vs standard</th><th>Term</th><th class="n">Cancel fee</th><th></th></tr></thead><tbody>{tr}</tbody></table></div>'
+               f'<td class="n">{money(o["etf"]) if o.get("etf") else "None"}</td><td>{link}</td></tr>')
+    return f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Supplier</th><th class="n">Price</th><th class="n">vs standard</th><th>Term</th><th class="n">Cancel fee</th><th><span class="sr">Sign up</span></th></tr></thead><tbody>{tr}</tbody></table></div>'
 
 
 def cities_for(u):
@@ -213,9 +219,9 @@ def utility_page(u):
     q = f'?u={E(u["name"])}'
     stdname = 'Price to Compare' if u['cat'] == 'electric' else 'standard price (Standard Choice Offer or gas cost rate)'
     boxes = f'''<div class="boxes">
-<div class="box"><h3>Standard price</h3><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.</p></div>
-<div class="box best"><h3>Lowest fixed offer</h3>{f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", $" + format(b["etf"], "g") + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About ${yearly(d - b["p"], u)}/yr less than the standard price at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else '<p>None today.</p>'}</div>
-<div class="box"><h3>Offers today</h3><div class="big">{n_all}</div><p>{n_beat} beat the standard price today, counting monthly fees.</p></div>
+<div class="box"><h2>Standard price</h2><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.</p></div>
+<div class="box best"><h2>Lowest fixed offer</h2>{f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About ${yearly(d - b["p"], u)}/yr less than the standard price at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else '<p>None today.</p>'}</div>
+<div class="box"><h2>Offers today</h2><div class="big">{n_all}</div><p>{n_beat} beat the standard price today, counting monthly fees.</p></div>
 </div>
 <p class="cta"><a class="btn" href="{tool}{q}">Check with the rate on your bill</a></p>'''
     cs = cities_for(u)
@@ -312,7 +318,7 @@ def city_page(c):
         body += (f'<h2>Internet in {E(c["name"])}</h2><p class="note">'
                  + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
                  + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st-year price" means it goes up after the first year.</p>'
-                 f'<div class="tscroll"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Up to</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
+                 f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Up to</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
                  f'<p class="cta"><a class="btn" href="../internet.html?zip={max(zs, key=lambda z: (ISP["zips"].get(z) or {}).get("homes", 0))}">See internet plans by ZIP</a></p>')
     zl = ', '.join(zs)
     body += f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
@@ -334,7 +340,7 @@ def hub():
         d = u.get('def')
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
                  f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{price(b["p"], u) if b else "–"}</td><td class="n">{len(u["offers"])}</td></tr>')
-    body = (f'<h2>By utility</h2><div class="tscroll"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Lowest fixed</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
+    body = (f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Lowest fixed</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
     return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
                 f'Standard prices and the lowest fixed electric and gas offers for every Ohio utility that lets you shop, plus internet providers for {len(CITIES)} Ohio cities. Updated {UPDATED}.',

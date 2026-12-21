@@ -3,10 +3,12 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
 a{color:var(--scar)}
 .wrap{max-width:1080px;margin:0 auto}
-@media(max-width:600px){main{padding:18px 16px 32px}
+main{padding:28px max(24px,4vw) 48px}
+@media(max-width:600px){main{padding:18px 16px 32px}}
 .bc{font-size:14px;color:var(--mut);margin-bottom:10px}.bc a{color:var(--mut)}
 main h1{font:800 clamp(26px,4vw,38px)/1.12 Archivo,Inter,sans-serif;margin:0 0 8px}
 h2{font:800 clamp(20px,2.4vw,26px)/1.2 Archivo,Inter,sans-serif;margin:30px 0 10px}
+h3,.box h2{font:700 13px/1.4 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 6px}
 h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 6px}
 .lede{color:var(--mut);margin:0 0 18px;max-width:75ch}
 .note{color:var(--mut);max-width:80ch}.small{font-size:13px}
@@ -15,7 +17,7 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)
 .box p{margin:6px 0 0}.box.best{border-top-color:var(--good);background:var(--goodbg)}
 .big{font:800 26px Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .cta{margin:14px 0}.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:10px;background:var(--scar);color:#fff;font-weight:700;text-decoration:none}
-.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tscroll{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 table.t{border-collapse:collapse;width:100%;font-size:15px}
 .t th,.t td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .t th{background:var(--panel);font-size:13px}.t tr:last-child td{border-bottom:0}
@@ -41,3 +43,5 @@ ul{padding-left:22px;max-width:80ch}li{margin:6px 0}
 .bill .hl{fill:light-dark(#eaf2fb,#1a2633);stroke:var(--scar);stroke-width:2}.bill .num{fill:var(--scar)}.bill .nt{font:800 13px Inter,sans-serif;fill:#fff;text-anchor:middle}
 .cta .btn{margin:0 8px 8px 0}
 .tz{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:light-dark(#fff4dc,#2d2410);color:light-dark(#8a5a00,#f2c14e);font-weight:700;font-size:11px;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tscroll:focus-visible{outline:2px solid var(--scar);outline-offset:2px}
