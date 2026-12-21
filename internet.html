@@ -220,6 +220,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 .need .nb{padding:0 0 14px}.nq{margin:0 0 12px;border:0;padding:0}.nl{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .seg2{display:flex;flex-wrap:wrap;gap:6px}.ck{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;min-height:36px;margin:0}.ck input{width:20px;height:20px;min-height:0}
 .nres{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--panel);border-radius:12px;padding:12px 14px}.nres p{margin:0;flex:1 1 260px}
+.tz{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:6px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:11px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -252,7 +253,7 @@ header .sub{font-size:clamp(18px,1.8vw,22px);color:#dbe4ee;margin:12px auto 0}
 <div class="ifil" role="group" aria-label="Connection type" id="types"></div>
 <p class="count" id="cnt"></p>
 <div class="olist" id="list"></div>
-<p class="explain"><b>How to read this:</b> "Homes covered" is the share of homes in your ZIP where the FCC says the provider offers service. Prices are advertised starting prices and often rise after a promo year, so the plan notes say when. Prices don't include taxes, fees or equipment.</p>
+<p class="explain"><b>How to read this:</b> Each provider shows its lowest advertised starting price and its top speed. Speeds are all in Mbps (1,000 Mbps is 1 Gig). A <b>1st-year price</b> tag means that starting price goes up after the first year; tap the provider to see by how much. "Homes covered" is the share of homes in your ZIP where the FCC says the provider offers service. Prices are advertised starting prices and often rise after a promo year, so the plan notes say when. Prices don't include taxes, fees or equipment.</p>
 </div></main>
 <footer><div class="wrap">
 <nav class="fnav"><a href="ohio/">Rates by city and utility</a><a href="how-we-rank.html">How we rank</a><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html#disclaimer" target="_blank" rel="noopener">Disclaimer</a><a href="terms.html#money" target="_blank" rel="noopener">How Ratebird makes money</a><a href="terms.html#contact" target="_blank" rel="noopener">Contact</a></nav>
@@ -265,7 +266,9 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'
 let P=null,Z=null,ZTRY=false,TYPE='All';
 const KIND={'5G home':'5G home','Fixed wireless':'Fixed wireless','Fiber':'Fiber','Cable':'Cable','DSL':'DSL','Satellite':'Satellite'};
 const money=v=>'$'+(Math.round(v*100)/100).toFixed(v%1?2:0);
-const sp=m=>m>=1000?(m/1000).toFixed(m%1000?1:0)+' Gig':m+' Mbps';
+// One unit everywhere: Mbps, with gig tiers spelled out, e.g. "1,000 Mbps (1 Gig)".
+const sp=m=>m>=1000?`${m.toLocaleString('en-US')} Mbps (${+(m/1000).toFixed(1)} Gig)`:m+' Mbps';
+const teaser=p=>!!p&&(/^first year/i.test(p.note||'')||/rises|goes up|increase/i.test(p.warn||''));
 function prov(brand){const b=brand.toLowerCase();return P.providers.find(p=>p.match.some(m=>b.includes(m)))}
 function rows(){const z=$('zip').value.trim(),out=[];
  const zd=Z&&Z.zips&&Z.zips[z];
@@ -291,7 +294,7 @@ function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value.trim(),pay
   const U=usable(r),cp=U.find(p=>p.price===c),save=pay>0&&isFinite(c)&&c<pay?`<small class="sv">Save about ${money((pay-c)*12)}/yr${cp&&cp.warn?' the first year':''}</small>`:'';
   const plans=U.length?`<table class="pl"><thead><tr><th>Plan</th><th class="n">Speed</th><th class="n">Price/mo</th></tr></thead><tbody>${U.map(p=>`<tr><td><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span>${p.warn?`<span class="tag w">${esc(p.warn)}</span>`:''}</td><td class="n">${sp(p.down)}</td><td class="n">${money(p.price)}</td></tr>`).join('')}</tbody></table>`:`<p class="o-note">We don't have prices for this provider yet. Check their site for plans at your address.</p>`;
   const link=pr?`<a class="go" href="${esc(pr.url)}" target="_blank" rel="noopener nofollow">Check your address</a>`:`<a href="https://www.google.com/search?q=${encodeURIComponent(r.name+' internet Ohio')}" target="_blank" rel="noopener nofollow">Search for ${esc(r.name)}</a>`;
-  return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate">${sp(r.down)}<small>fastest</small></div><div class="s-sv">${isFinite(c)?'from '+money(c):'—'}<small>a month</small>${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">${U.length?`Prices from ${esc(P.checked)}; confirm on the provider's site.`:''}</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
+  return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate">${r.down.toLocaleString('en-US')} Mbps<small>${r.down>=1000?+(r.down/1000).toFixed(1)+' Gig · ':''}top speed</small></div><div class="s-sv">${isFinite(c)?'from '+money(c):'—'}<small>a month</small>${teaser(cp)?'<small class="tz">1st-year price</small>':''}${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">${U.length?`Prices from ${esc(P.checked)}; confirm on the provider's site.`:''}</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
 }
 $('types').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){TYPE=b.dataset.k;render()}});
 for(const i of ['pay','spd'])$(i).addEventListener('input',render);

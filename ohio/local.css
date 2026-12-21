@@ -53,3 +53,4 @@ ul{padding-left:22px;max-width:80ch}li{margin:6px 0}
 .bill .bt{font:700 12px Inter,sans-serif;fill:var(--mut)}.bill .bb{font:700 13px Inter,sans-serif;fill:var(--ink)}.bill .bs{font:500 12px Inter,sans-serif;fill:var(--mut)}
 .bill .hl{fill:light-dark(#eaf2fb,#1a2633);stroke:var(--scar);stroke-width:2}.bill .num{fill:var(--scar)}.bill .nt{font:800 13px Inter,sans-serif;fill:#fff;text-anchor:middle}
 .cta .btn{margin:0 8px 8px 0}
+.tz{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:light-dark(#fff4dc,#2d2410);color:light-dark(#8a5a00,#f2c14e);font-weight:700;font-size:11px;white-space:nowrap}

@@ -263,13 +263,18 @@ def isp_city(zs):
 
 
 def price_from(name, tech):
-    """Cheapest advertised plan for this provider and connection type."""
+    """Lowest advertised starting price for this provider and connection type,
+    and whether it is a first-year (teaser) price."""
     nl = name.lower()
     for p in NET['providers']:
         if any(m in nl for m in p['match']):
             pk = 'Fixed wireless' if p['kind'] == '5G home' else p['kind']
-            ok = [x['price'] for x in p.get('plans', []) if x.get('price') and (x.get('kind') or pk) == tech]
-            return min(ok) if ok else None
+            ok = [x for x in p.get('plans', []) if x.get('price') and (x.get('kind') or pk) == tech]
+            if not ok:
+                return None
+            x = min(ok, key=lambda x: x['price'])
+            teaser = bool(re.match(r'(?i)first year', x.get('note') or '') or re.search(r'(?i)rises|goes up|increase', x.get('warn') or ''))
+            return x['price'], teaser
     return None
 
 
@@ -301,13 +306,13 @@ def city_page(c):
         tr = ''
         for n, k, down, cov in isps[:10]:
             pf = price_from(n, k)
-            sp = f'{down/1000:g} Gbps' if down >= 1000 else f'{down} Mbps'
-            tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{"$" + str(pf) if pf else "–"}</td></tr>'
+            sp = f'{down:,} Mbps ({down/1000:g} Gig)' if down >= 1000 else f'{down} Mbps'
+            tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + (' <span class="tz">1st year</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
         fiber = [n for n, k, _, cov in isps if k == 'Fiber' and cov >= .1]
         body += (f'<h2>Internet in {E(c["name"])}</h2><p class="note">'
                  + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
-                 + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves.</p>'
-                 f'<div class="tscroll"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Top speed</th><th class="n">Homes covered</th><th class="n">From /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
+                 + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st year" means it goes up after the first year.</p>'
+                 f'<div class="tscroll"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Top speed</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
                  f'<p class="cta"><a class="btn" href="../internet.html?zip={max(zs, key=lambda z: (ISP["zips"].get(z) or {}).get("homes", 0))}">See internet plans by ZIP</a></p>')
     zl = ', '.join(zs)
     body += f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
