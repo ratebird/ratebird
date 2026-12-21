@@ -393,9 +393,12 @@ def plan_for(sub, today, data, force=False):
         except ValueError:
             return False
 
-    # "Monthly summary": price alerts (better offer, cheaper plan, new provider) wait until 30 days
-    # after the last one, then go out together. Contract and promo reminders are never held.
-    held = md.get("frequency") == "monthly" and not force and recent("rb_m_date", MONTHLY_DAYS)
+    # One email per week at most ("Weekly", the default) or per 30 days ("Monthly summary"),
+    # reminders included. Nothing goes out while held; reminders look one gap further ahead so
+    # they still arrive before the date.
+    gap = MONTHLY_DAYS if md.get("frequency") == "monthly" else MIN_DAYS
+    held = not force and recent("rb_m_date", gap)
+    ahead = gap
 
     for cat, c in (("electric", "e"), ("gas", "g")):
         bill = md.get("bill", "")
@@ -411,9 +414,9 @@ def plan_for(sub, today, data, force=False):
         why = None
         if welcome:
             why = "welcome"
-        elif md.get("contract_end") and st.get("rb_contract_sent") != md["contract_end"]:
+        elif not held and md.get("contract_end") and st.get("rb_contract_sent") != md["contract_end"]:
             m = month_start(md["contract_end"])
-            if m and m - dt.timedelta(days=CONTRACT_DAYS) <= today <= m + dt.timedelta(days=31):
+            if m and m - dt.timedelta(days=CONTRACT_DAYS + ahead) <= today <= m + dt.timedelta(days=31):
                 why = "contract"
                 new["rb_contract_sent"] = md["contract_end"]
         if not why and not held and md.get("rate_alerts") == "yes" and best \
@@ -453,9 +456,9 @@ def plan_for(sub, today, data, force=False):
                 sections.append(net_section("cheaper", zip_, pay, speed, plans=plans))
                 kinds.append("cheaper")
             pe = md.get("internet_promo_end")
-            if pe and (force or st.get("rb_promo_sent") != pe):
+            if pe and not held and (force or st.get("rb_promo_sent") != pe):
                 m = month_start(pe)
-                if force or (m and m - dt.timedelta(days=PROMO_DAYS) <= today <= m + dt.timedelta(days=31)):
+                if force or (m and m - dt.timedelta(days=PROMO_DAYS + ahead) <= today <= m + dt.timedelta(days=31)):
                     sections.append(net_section("promo", zip_, pay, speed))
                     kinds.append("promo")
                     new["rb_promo_sent"] = pe
@@ -466,7 +469,7 @@ def plan_for(sub, today, data, force=False):
 
     if welcome:
         new["rb_welcomed"] = tstr
-    if welcome or {"drop", "new", "cheaper"} & set(kinds):
+    if sections:
         new["rb_m_date"] = tstr
     if not sections:
         return None if new == st else (None, None, {**md, **new})
