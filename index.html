@@ -540,7 +540,7 @@ $('wform').addEventListener('submit',e=>{
   if(!BD_USER){e.preventDefault();$('wmsg').textContent='Thanks! Alerts open soon. This test version doesn\'t store emails yet.';return}
   $('wZip').value=z;
   const type=$('wDrop').checked?document.querySelector('input[name=wType]:checked').value:'',end=$('wEnd').checked?$('wEndM').value:'';
-  const md={source:'ratebird.com',bill:E&&G?'both':E?'electric':'gas',
+  const md={source:'ratebird-site',bill:E&&G?'both':E?'electric':'gas',
     electric_utility:E?wUtil('electric'):'',electric_rate:E?$('wEv').value.trim():'',
     gas_utility:G?wUtil('gas'):'',gas_rate:G?$('wGv').value.trim():'',
     rate_alerts:$('wDrop').checked?'yes':'no',offer_type:type,contract_end:end,news:$('wNews').checked?'yes':'no'};
