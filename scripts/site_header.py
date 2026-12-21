@@ -44,7 +44,10 @@ _A = re.compile(r'<a\b([^>]*)>')
 def link_is_exempt(attrs):
     href = re.search(r'href=\\?"([^"\\]*)', attrs)
     href = href.group(1) if href else ''
-    return (not href or href.startswith('#') or re.search(r'class=\\?"(wml|wm)\b', attrs) is not None)
+    # data-nx: "Check your other bills" links between Ratebird's own tabs stay in the
+    # same tab, like the Electric|Gas|Internet tab bar (Ken 2026-12-21).
+    return (not href or href.startswith('#') or 'data-nx' in attrs
+            or re.search(r'class=\\?"(wml|wm)\b', attrs) is not None)
 
 
 def new_tabs(html):

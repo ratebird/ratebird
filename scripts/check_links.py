@@ -88,7 +88,8 @@ def main():
                 tp = parsed.get(target) or parse(target)
                 if frag not in tp.ids:
                     bad.append(f'{rel}: `{v}` points to a missing section #{frag}')
-    # Every link opens in a new tab, except the bill tabs, the logo and #jump links.
+    # Every link opens in a new tab, except the bill tabs, the logo, #jump links and
+    # data-nx links between our own tabs (cross-bill prompt/strip, built in next.js).
     for f in parsed:
         rel = f.relative_to(ROOT).as_posix()
         for t in re.findall(r'<a\b[^>]*>', site_header._TABS.sub('', f.read_text())):
