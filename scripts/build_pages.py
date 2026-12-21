@@ -8,7 +8,7 @@ its own web address. Run it after any change to index.html:
 
     python scripts/build_pages.py
 """
-import pathlib, sys
+import pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import site_header
 
@@ -30,10 +30,26 @@ SWAPS = [
 ]
 
 
+ALERT_LABEL = "Get free rate alerts"
+ALERT_BLURB = ("We check prices every day and email you when an offer beats your rate, "
+               "or before your contract ends. Free, unsubscribe anytime.")
+
+
+def same_alert_wording(s):
+    """Every button that opens the alerts form says the same thing."""
+    s = re.sub(r'(<button type="button" class="abtn[^"]*" data-alerts>(?:<svg.*?</svg>)?)[^<]*(</button>)',
+               lambda m: m.group(1) + ALERT_LABEL + m.group(2), s, flags=re.S)
+    s = re.sub(r'(<div class="acta"><p>)[^<]*(</p>)', lambda m: m.group(1) + ALERT_BLURB + m.group(2), s)
+    s = re.sub(r'(<section class="acta abot"[^>]*><div><h2>)[^<]*(</h2><p>)[^<]*(</p>)',
+               lambda m: m.group(1) + ALERT_LABEL + m.group(2) + ALERT_BLURB + m.group(3), s)
+    return s
+
+
 def main():
     # One shared header on the Electric and Internet pages (gas.html copies Electric).
     idx = ROOT / "index.html"
     s = site_header.inject(idx.read_text(), site_header.render(cur="electric", main_h1=True, alerts_here=True))
+    s = same_alert_wording(s)
     idx.write_text(s)
     net = ROOT / "internet.html"
     net.write_text(site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True)))
