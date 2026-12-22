@@ -212,6 +212,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 .scanf{border:0;padding:0;margin:0;display:grid;gap:10px}.scanf label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}.scanf input,.scanf select{font-size:16px;min-height:44px}
 .scanmiss{font-size:12px;color:#E63946;margin-top:-6px}.scant{display:flex;gap:6px}.scant button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}.scant button[aria-pressed=true]{background:#2B76BD;border-color:#2B76BD;color:#fff}
 .scana{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 4px}.scand .btn{min-height:46px;padding:10px 20px;border:0;border-radius:10px;background:#2B76BD;color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}.scand .small{font-size:12px;color:var(--mut)}
+.lf{display:block;margin:8px 0 0;color:var(--mut);line-height:1.45}.lf b{color:var(--ink)}
 </style>
 <link rel="stylesheet" href="site.css?v=6f66f98b">
 <script src="next.js" defer></script>
@@ -264,7 +265,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
   <div class="cbar"><label for="cAdd" class="vh">Add an offer to compare</label><select id="cAdd"><option value="">+ Add any offer to compare</option></select><button type="button" id="cMine" aria-pressed="false">Show only my picks</button><button type="button" id="cClr" hidden>Clear my picks</button></div>
   <p class="small cnote" id="cNote" hidden></p>
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
-<details class="gloss sw" id="howSw"><summary>What happens when you switch?</summary><ol><li>Tap <b>Switch</b> to open the supplier's sign-up page, or call the number shown. Keep your bill handy: the supplier will ask for your utility account number.</li><li>Read the contract before you agree: the price, fixed or variable, how long it lasts, any cancel or monthly fee, and what price you move to when it ends.</li><li>Your utility mails you a letter confirming the switch. If anything is wrong or you change your mind, call your utility. You have 7 days from the postmark on that letter to stop the switch.</li><li>Nothing else changes. Your utility still delivers your power or gas, reads your meter, sends your bill and handles outages.</li></ol><p class="small">Source: <a href="https://energychoice.ohio.gov/Pages/Steps%20to%20Switching.aspx" rel="noopener" target="_blank">PUCO, Steps to Switching</a>.</p></details>
+<details class="gloss sw" id="howSw"><summary>What happens when you switch?</summary><ol><li>Tap <b>Switch</b> to open the supplier's sign-up page, or call the number shown. Keep your bill handy: the supplier will ask for your utility account number.</li><li>Already with a supplier? Check your contract for an early termination fee first.</li><li>Read the contract before you agree: the price, fixed or variable, how long it lasts, any cancel or monthly fee, and what price you move to when it ends.</li><li>Your utility mails you a letter confirming the switch. If anything is wrong or you change your mind, call your utility. You have 7 days from the postmark on that letter to stop the switch.</li><li>Nothing else changes. Your utility still delivers your power or gas, reads your meter, sends your bill and handles outages.</li></ol><p class="small">Source: <a href="https://energychoice.ohio.gov/Pages/Steps%20to%20Switching.aspx" rel="noopener" target="_blank">PUCO, Steps to Switching</a>.</p></details>
 </section>
 <div class="acta"><p>We check prices every day and send you a weekly or monthly update with offers that beat your rate, plus a reminder before your contract ends. Free, unsubscribe anytime.</p><button type="button" class="abtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></div>
 
@@ -375,12 +376,16 @@ function tags(o){
   if(o.bundle)t.push(`<button type="button" class="tag w pq0" data-k="bundle" data-id="${o.id}">Gas + electric only</button>`);
   return t.join('');
 }
+// What to look for on the supplier's page, plus the early-termination reminder (PUCO FAQ: know the termination policy; ending early may cost a fee).
+function lookFor(o,short){const t=(o.term||0)>1?`${fixed(o)?'fixed':'variable'} for ${o.term} months`:(fixed(o)?'fixed':'variable, month to month');const what=`Look for <b>${r4(o.p)} per ${UNIT}, ${t}</b> from ${esc(o.s)} on their page; supplier sites often show other plans first.`;
+ if(short)return `<span class="lf small">Look for ${r4(o.p)}, ${t}.</span>`;
+ return `<p class="lf small">${what} Already with a supplier? Check your contract for an early termination fee first.</p>`}
 function signup(o){return `${o.url?`<a class="go" data-sw="${esc(o.s)}" data-term="${fixed(o)?o.term||0:0}" href="${esc(o.url)}" target="_blank" rel="noopener">Switch →</a>`:''}<span class="note ph">${esc(o.ph)}</span>`}
 function row(o,worse){
   const tl=fixed(o)?'Fixed':'Variable', term=o.term>1?o.term+' mo':'Monthly';
   return `<details class="offer${worse?' worse':''}"><summary><div class="srow">
   <span class="s-name">${esc(o.s)}<small>${tl} · ${term}${shortT(o)?' (resets sooner)':''}${o.bundle?' · Gas + electric only':''}${o.etf?' · $'+o.etf+' to cancel':''}${o.fee?' · $'+o.fee+'/mo fee':''}</small></span>
-  <span class="s-rate">$${o.p.toFixed(4)}<small>per ${UNIT}</small></span>
+  <span class="s-rate">${r4(o.p)}<small>per ${UNIT}</small></span>
   <span class="s-sv ${worse?'up':'sv'}"><button type="button" class="pq" data-k="o" data-id="${o.id}">${pc(o.d)} ${worse?'more':'less'}</button><small>${worse?'+':''}${savT(o,Math.abs(o.d))}</small></span>
   <span class="chev" aria-hidden="true"></span></div></summary>
   <div class="o-body">
@@ -392,7 +397,7 @@ function row(o,worse){
    </div>
    <div style="margin-bottom:8px">${tags(o)}</div>
    <p class="o-note">Estimated ${m2(o.c)}/mo for supply at your usage.${o.note?' '+esc(o.note):''}</p>
-   <div class="o-act">${o.url?`<a class="go" data-sw="${esc(o.s)}" data-term="${fixed(o)?o.term||0:0}" href="${esc(o.url)}" target="_blank" rel="noopener">Switch to ${esc(o.s)} →</a>`:''}<button type="button" class="addc" data-id="${o.id}" aria-pressed="${CMP.has(o.id)}">${CMP.has(o.id)?'✓ In compare':'+ Compare'}</button><span class="small">or call ${esc(o.ph)}</span></div>
+   <div class="o-act">${o.url?`<a class="go" data-sw="${esc(o.s)}" data-term="${fixed(o)?o.term||0:0}" href="${esc(o.url)}" target="_blank" rel="noopener">Switch to ${esc(o.s)} →</a>${lookFor(o)}`:''}<button type="button" class="addc" data-id="${o.id}" aria-pressed="${CMP.has(o.id)}">${CMP.has(o.id)?'✓ In compare':'+ Compare'}</button><span class="small">or call ${esc(o.ph)}</span></div>
   </div></details>`;
 }
 const TIPS={
@@ -425,7 +430,7 @@ function showTip(k){
   if(k==='rate')$('bMe').append(box);else document.querySelector('.controls').after(box);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.ib');if(b){e.preventDefault();showTip(b.dataset.tip);return}if(e.target.closest('#tip .x'))showTip(null)});
-const r4=n=>'$'+n.toFixed(4);
+const cents=n=>(n*100).toFixed(3).replace(/0$/,'')+'¢';const r4=n=>UNIT==='kWh'?cents(n):'$'+n.toFixed(4);const r4u=(n,u)=>u==='kWh'?cents(n)+'/kWh':'$'+n.toFixed(4)+'/'+u;
 function hidePop(){const p=$('pop');if(p&&!p.hidden){p.hidden=true;POPB&&POPB.setAttribute('aria-expanded','false');POPB=null}}
 let POPB=null;
 function varText(o){const t=o.term>1?`This is a variable price on a ${o.term}-month contract: the price can change, usually every month, for all ${o.term} months.`:`This is a month-to-month variable price: it can change every month, and you can leave when you like${o.etf?` (there is a $${o.etf} cancel fee)`:''}.`;
@@ -460,7 +465,7 @@ function render(){
   const unit=u.unit, use=parseFloat($('use').value)||useDef[cat], el=cat==='electric';
   const stdName=el?'Price to Compare':'Standard Choice Offer';
   $('use').placeholder=useDef[cat]+' '+unit;$('useLab').textContent='Monthly usage ('+unit+')';
-  $('rateUnit').textContent=el?'$ per kWh':'$ per ccf';$('rate').placeholder=el?'e.g. 0.139 or 13.9¢':'e.g. 0.65';
+  $('rateUnit').textContent=el?'¢ or $ per kWh':'$ per ccf';$('rate').placeholder=el?'e.g. 13.9¢ or 0.139':'e.g. 0.65';
   $('hint').textContent='';zHint();memShow();$('cUl').textContent=unit;
   UNIT=unit;$('hRate').textContent='Rate';
   let rate=parseFloat(String($('rate').value).replace(/[^0-9.]/g,''));if(rate>2)rate/=el?100:10;
@@ -471,7 +476,7 @@ function render(){
   CTX={u,unit,use,has,rate,base,vs,typ,rows,stdName,el};
   // Standard price box
   $('defH').textContent='Utility standard price';
-  $('defBig').textContent='$'+u.def.toFixed(4)+'/'+unit;
+  $('defBig').textContent=r4u(u.def,unit);
   $('defSub').innerHTML=`What ${esc(u.name.replace(/ \(.*\)/,''))} charges if you've never picked a supplier. Your bill calls it the <b>${stdName}</b>. No contract; ${stdEnd(u)?'this price runs through <b>'+esc(stdEnd(u))+'</b>, then changes.':'it resets every few months.'}`;
   // Your rate box
   const me=$('bMe');
@@ -487,7 +492,7 @@ function render(){
     $('bestSub').textContent=`than ${vs}. ${best.s}, fixed for ${best.term} months${best.etf?', $'+best.etf+' to cancel':', no cancel fee'}. About ${shortK(best)?m0((base-best.c)*best.term)+' less over the '+best.term+'-month term':m0((base-best.c)*12)+' a year less'} at ${use} ${unit}/mo${typ}.`;
     const sh=rows.filter(o=>fixed(o)&&o.term>0&&o.term<6&&!o.intro&&!o.fee&&!o.bundle&&o.c<best.c).sort((a,b)=>a.c-b.c)[0];
     if(sh)$('bestSub').textContent+=` A shorter ${sh.term}-month fixed offer is ${pc(base-sh.c)} cheaper, but it only lasts ${sh.term} months; it's in the table below.`;
-    $('bestGo').innerHTML=best.url?`<a class="go" data-sw="${esc(best.s)}" data-term="${best.term||0}" href="${esc(best.url)}" target="_blank" rel="noopener">Switch →</a>`:'';
+    $('bestGo').innerHTML=best.url?`<a class="go" data-sw="${esc(best.s)}" data-term="${best.term||0}" href="${esc(best.url)}" target="_blank" rel="noopener">Switch →</a>${lookFor(best)}`:'';
   }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
   // Compare
   // Our picks only ever show offers that cost less than your rate (or the standard price).
@@ -504,17 +509,17 @@ function render(){
   $('cMine').setAttribute('aria-pressed',MINE);$('cClr').hidden=!CMP.size;
   cn.textContent=MINE?(nm?'Showing only the offers you added.':'Add offers with the list above to build your own comparison.'):!picks?`No offer without a teaser price costs less than ${vs} right now, so we have no picks. You can still add any offer yourself.`:picks<4?`Only ${picks} offer${picks>1?'s':''} without a teaser price cost${picks>1?'':'s'} less than ${vs} right now, so we show ${picks} pick${picks>1?'s':''} instead of 4.`:'';cn.hidden=!cn.textContent;
   const fmtT=o=>(fixed(o)?'Fixed':'Variable')+((o.term||0)>1?` ${o.term} mo`:', month to month')+(o.intro?', teaser':'');
-  $('cAdd').innerHTML='<option value="">+ Add any offer to compare</option>'+[...rows].sort((a,b)=>a.c-b.c).map(o=>`<option value="${o.id}"${CMP.has(o.id)?' disabled':''}>${esc(o.s)} · $${o.p.toFixed(4)} · ${fmtT(o)}${o.fee?` · $${o.fee}/mo fee`:''}${CMP.has(o.id)?' (added)':''}</option>`).join('');
+  $('cAdd').innerHTML='<option value="">+ Add any offer to compare</option>'+[...rows].sort((a,b)=>a.c-b.c).map(o=>`<option value="${o.id}"${CMP.has(o.id)?' disabled':''}>${esc(o.s)} · ${r4(o.p)} · ${fmtT(o)}${o.fee?` · $${o.fee}/mo fee`:''}${CMP.has(o.id)?' (added)':''}</option>`).join('');
   $('ctab').closest('.cscroll').hidden=!cols.length;
   const cell=f=>cols.map(f).join('');
   $('ctab').innerHTML=`<thead><tr><th scope="row">Offer</th>${cell(c=>`<td>${c.labs.map(l=>`<span class="pick${c.top?' top':''}">${esc(l)}</span> `).join('')}<span class="cn">${esc(c.o.s)}</span>${c.mine?`<button type="button" class="xbtn" data-id="${c.o.id}">Remove</button>`:''}</td>`)}</tr></thead><tbody>
-  <tr><th scope="row">Rate</th>${cell(c=>`<td><span class="bigv">$${c.o.p.toFixed(4)}</span><br><span class="small">per ${unit}</span></td>`)}</tr>
+  <tr><th scope="row">Rate</th>${cell(c=>`<td><span class="bigv">${r4(c.o.p)}</span><br><span class="small">per ${unit}</span></td>`)}</tr>
   <tr><th scope="row">vs ${has?'you':'standard'}</th>${cell(c=>`<td class="${c.o.d<0?'sv':'up'}"><button type="button" class="pq" data-k="o" data-id="${c.o.id}">${pc(c.o.d)} ${c.o.d<0?'less':'more'}</button><br><span class="small">${c.o.d<0?'':'+'}${savT(c.o,Math.abs(c.o.d))}</span></td>`)}</tr>
   <tr><th scope="row">Type</th>${cell(c=>`<td>${fixed(c.o)?`<button type="button" class="pq t" data-k="fix" data-id="${c.o.id}">Fixed</button>`:`<button type="button" class="pq t w" data-k="var" data-id="${c.o.id}">Variable</button>`}${c.o.intro?`<br><button type="button" class="pq t w" data-k="intro" data-id="${c.o.id}">Teaser price</button>`:''}</td>`)}</tr>
   <tr><th scope="row">Term</th>${cell(c=>`<td>${termB(c.o,1)}</td>`)}</tr>
   <tr><th scope="row">Cancel fee</th>${cell(c=>`<td>${c.o.etf?`<span class="w">$${c.o.etf}</span>`:'None'}</td>`)}</tr>
   <tr><th scope="row">Monthly fee</th>${cell(c=>`<td>${c.o.fee?`<span class="w">$${c.o.fee}</span>`:'None'}</td>`)}</tr>
-  <tr><th scope="row">Sign up</th>${cell(c=>`<td>${c.o.url?`<a class="go" data-sw="${esc(c.o.s)}" data-term="${fixed(c.o)?c.o.term||0:0}" href="${esc(c.o.url)}" target="_blank" rel="noopener">Switch →</a>`:''}<br><span class="small">${esc(c.o.ph)}</span></td>`)}</tr></tbody>`;
+  <tr><th scope="row">Sign up</th>${cell(c=>`<td>${c.o.url?`<a class="go" data-sw="${esc(c.o.s)}" data-term="${fixed(c.o)?c.o.term||0:0}" href="${esc(c.o.url)}" target="_blank" rel="noopener">Switch →</a>`:''}<br><span class="small">${esc(c.o.ph)}</span>${lookFor(c.o,1)}</td>`)}</tr></tbody>`;
   if(window.RBNext)RBNext.cardify($('ctab'));
   // Tables
   const q=$('fq').value.trim().toLowerCase(),so=FSORT,qok=o=>!q||o.s.toLowerCase().includes(q);
@@ -567,7 +572,7 @@ $('zip').addEventListener('input',zHint);
 document.addEventListener('click',e=>{if(e.target.closest('#seeO'))$('cmpH').scrollIntoView({behavior:'smooth'})});
 // Work out a rate from one bill's supply charges and usage.
 const CALC0='Add up the charges in the supply or generation part of one bill (not delivery), and enter the usage from the same bill.';
-function calcR(){const S=parseFloat($('cS').value.replace(/[^0-9.]/g,'')),U=parseFloat($('cU').value.replace(/[^0-9.]/g,''));const ok=S>0&&U>0;$('cGo').hidden=!ok;$('cOut').textContent=ok?`That works out to $${(S/U).toFixed(4)} per ${$('cUl').textContent}.`:CALC0;return ok?[S/U,U]:null}
+function calcR(){const S=parseFloat($('cS').value.replace(/[^0-9.]/g,'')),U=parseFloat($('cU').value.replace(/[^0-9.]/g,''));const ok=S>0&&U>0;$('cGo').hidden=!ok;$('cOut').textContent=ok?`That works out to ${r4(S/U)} per ${$('cUl').textContent}.`:CALC0;return ok?[S/U,U]:null}
 ['cS','cU'].forEach(i=>$(i).addEventListener('input',calcR));
 // Bill reader: billscan.js reads a bill photo or PDF on this device (nothing is uploaded), the
 // visitor checks the numbers, then they fill this form. A gas bill on the Electric page (or the

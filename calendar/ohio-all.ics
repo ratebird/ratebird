@@ -33,7 +33,7 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:AEP Ohio: new Price to Compare
 DESCRIPTION:AEP Ohio starts a new Price to Compare today (January 1\, 2027)
- . On 2026-12-21 it was $0.1019/kWh. If you pay the standard price\, compar
+ . On 2026-12-21 it was 10.19¢/kWh. If you pay the standard price\, compar
  e fixed offers before and after it changes. Prices from PUCO Apples to App
  les. Ratebird: https://ratebird.github.io/ratebird/ohio/aep-ohio-electrici
  ty-rates.html
@@ -53,7 +53,7 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Ohio Edison: new Price to Compare
 DESCRIPTION:Ohio Edison starts a new Price to Compare today (January 1\, 20
- 27). On 2026-12-21 it was $0.1107/kWh. If you pay the standard price\, com
+ 27). On 2026-12-21 it was 11.07¢/kWh. If you pay the standard price\, com
  pare fixed offers before and after it changes. Prices from PUCO Apples to 
  Apples. Ratebird: https://ratebird.github.io/ratebird/ohio/ohio-edison-ele
  ctricity-rates.html
@@ -73,7 +73,7 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:The Illuminating Company: new Price to Compare
 DESCRIPTION:The Illuminating Company starts a new Price to Compare today (J
- anuary 1\, 2027). On 2026-12-21 it was $0.1124/kWh. If you pay the standar
+ anuary 1\, 2027). On 2026-12-21 it was 11.24¢/kWh. If you pay the standar
  d price\, compare fixed offers before and after it changes. Prices from PU
  CO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio/il
  luminating-company-electricity-rates.html
@@ -93,7 +93,7 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Toledo Edison: new Price to Compare
 DESCRIPTION:Toledo Edison starts a new Price to Compare today (January 1\, 
- 2027). On 2026-12-21 it was $0.1126/kWh. If you pay the standard price\, c
+ 2027). On 2026-12-21 it was 11.26¢/kWh. If you pay the standard price\, c
  ompare fixed offers before and after it changes. Prices from PUCO Apples t
  o Apples. Ratebird: https://ratebird.github.io/ratebird/ohio/toledo-edison
  -electricity-rates.html
@@ -113,7 +113,7 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Duke Energy Ohio (electric): new Price to Compare
 DESCRIPTION:Duke Energy Ohio (electric) starts a new Price to Compare today
-  (January 1\, 2027). On 2026-12-21 it was $0.1049/kWh. If you pay the stan
+  (January 1\, 2027). On 2026-12-21 it was 10.49¢/kWh. If you pay the stan
  dard price\, compare fixed offers before and after it changes. Prices from
   PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio
  /duke-energy-ohio-electricity-rates.html
@@ -192,7 +192,7 @@ DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:AES Ohio: new Price to Compare
 DESCRIPTION:AES Ohio starts a new Price to Compare today (June 1\, 2027). O
- n 2026-12-21 it was $0.1086/kWh. If you pay the standard price\, compare f
+ n 2026-12-21 it was 10.86¢/kWh. If you pay the standard price\, compare f
  ixed offers before and after it changes. Prices from PUCO Apples to Apples
  . Ratebird: https://ratebird.github.io/ratebird/ohio/aes-ohio-electricity-
  rates.html
