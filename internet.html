@@ -222,7 +222,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 .nres{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--panel);border-radius:12px;padding:12px 14px}.nres p{margin:0;flex:1 1 260px}
 .tz{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:6px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:11px;white-space:nowrap}
 </style>
-<link rel="stylesheet" href="site.css?v=6f66f98b">
+<link rel="stylesheet" href="site.css?v=a847759e">
 <script src="next.js" defer></script>
 </head>
 <body>
@@ -275,12 +275,14 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <div class="acta"><p>We check internet prices and send you a weekly or monthly update with cheaper plans at your speed, new providers in your ZIP, and a reminder before your promo price ends. Free, unsubscribe anytime.</p><a class="abtn" href="./#alerts-internet" target="_self"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free price alerts</a></div>
 <p class="explain"><b>How to read this:</b> Each provider shows its lowest advertised starting price and the speed that price buys, plus the top speed the FCC says it offers in your ZIP. Speeds are all in Mbps (1,000 Mbps is 1 Gig). A <b>1st-year price</b> tag means that starting price goes up after the first year; tap the provider to see by how much. "Homes covered" is the share of homes in your ZIP where the FCC says the provider offers service. Prices are advertised starting prices and often rise after a promo year, so the plan notes say when. Prices don't include taxes, fees or equipment.</p>
 </div></main>
-<footer><div class="wrap">
-<nav class="fnav"><a href="ohio/" rel="noopener" target="_blank">Rates by city and utility</a><a href="ohio/price-changes.html" rel="noopener" target="_blank">When prices change</a><a href="how-we-rank.html" rel="noopener" target="_blank">How we rank</a><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html#disclaimer" target="_blank" rel="noopener">Disclaimer</a><a href="terms.html#money" target="_blank" rel="noopener">How Ratebird makes money</a><a href="terms.html#contact" target="_blank" rel="noopener">Contact</a></nav>
-<p><b>Data:</b> which providers serve each ZIP comes from the FCC National Broadband Map (<span id="asof">updated twice a year</span>). Prices are advertised starting prices, <span id="chk"></span>.</p>
-<p><b>Information only.</b> Availability can differ by street address, so check your exact address on the provider's site before you order. Ratebird is independent and not affiliated with the FCC or any provider.</p>
+<!-- site-footer -->
+<footer class="sf"><div class="wrap">
+<nav class="fnav" aria-label="Footer"><a href="how-we-rank.html" rel="noopener" target="_blank">How we rank</a><a href="terms.html#money" rel="noopener" target="_blank">How we make money</a><a href="privacy.html" rel="noopener" target="_blank">Privacy</a><a href="terms.html" rel="noopener" target="_blank">Terms</a><a href="terms.html#contact" rel="noopener" target="_blank">Contact</a></nav>
+<p>Providers by ZIP from the FCC National Broadband Map (<span id="asof">updated twice a year</span>). Prices are advertised starting prices, <span id="chk"></span>. Availability can differ by street address.</p>
+<p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>
 <p class="fcopy">© 2026 Ratebird · Beta</p>
 </div></footer>
+<!-- /site-footer -->
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P=null,Z=null,ZTRY=false,TYPE='All',MINE=false;const CMP=new Set();
