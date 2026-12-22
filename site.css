@@ -53,8 +53,8 @@ a,.tabs a[aria-current=page],#cWhy,.need summary{color:var(--link)}
 .hA .wrap{max-width:1480px;gap:8px clamp(28px,3.5vw,64px)}
 .hA .deco{width:clamp(110px,10vw,170px)}
 .hA .mA{width:clamp(220px,22vw,320px)}
-.hA h1,.hA .hh{max-width:none;text-wrap:balance;font-size:clamp(30px,3.6vw,50px)}
-.hA .sub{max-width:60ch;text-wrap:balance}
+.hA h1,.hA .hh{max-width:none;text-wrap:balance;font-size:clamp(34px,4vw,62px);line-height:1.04}
+.hA .sub{max-width:60ch;text-wrap:balance;font-size:clamp(19px,1.7vw,26px);margin-top:8px}
 }
 
 /* next.js: "Check your other bills", the after-switch prompt and phone compare cards */
