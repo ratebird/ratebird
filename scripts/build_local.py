@@ -88,9 +88,26 @@ def yearly(diff, u):
     return round(diff * USAGE[u['cat']] * 12)
 
 
-def best(u):
+def best(u, base=None):
+    """Same pick as the main page: 'Best for most people' (fixed 12+ months, no cancel fee) when one beats the
+    standard price, else the lowest fixed offer of 6+ months."""
+    base = base if base is not None else u.get('def')
+    top = sorted((o for o in u['offers'] if safe(o) and o['term'] >= 12 and not o.get('etf') and base and o['p'] < base), key=lambda o: o['p'])
+    if top:
+        return top[0]
     s = sorted((o for o in u['offers'] if safe(o)), key=lambda o: o['p'])
     return s[0] if s else None
+
+
+def pick_label(o):
+    return 'Best for most people (fixed 12+ months, no fees)' if o and o['term'] >= 12 and not o.get('etf') else 'Lowest fixed offer, 6+ months'
+
+
+def savings(diff, o, u):
+    """'$105 over 6 months' for short fixed terms, '$210 a year' for 12+ months: never present a 6-month price as yearly."""
+    m = o['term'] if (o.get('term') or 0) < 12 else 12
+    amt = round(diff * USAGE[u['cat']] * m)
+    return f'${amt} over {m} months' if m < 12 else f'${amt} a year'
 
 
 def money(x):
@@ -226,7 +243,7 @@ def utility_page(u):
     stdname = 'Price to Compare' if u['cat'] == 'electric' else 'standard price (Standard Choice Offer or gas cost rate)'
     boxes = f'''<div class="boxes">
 <div class="box"><h2>Standard price</h2><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.</p></div>
-<div class="box best"><h2>Lowest fixed offer</h2>{f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About ${yearly(d - b["p"], u)}/yr less than the standard price at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else '<p>None today.</p>'}</div>
+<div class="box best"><h2>{pick_label(b)}</h2>{f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About {savings(d - b["p"], b, u)} less than the standard price at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else '<p>None today.</p>'}</div>
 <div class="box"><h2>Offers today</h2><div class="big">{n_all}</div><p>{n_beat} beat the standard price today, counting monthly fees.</p></div>
 </div>
 <p class="cta"><a class="btn" href="{tool}{q}">Check with the rate on your bill</a></p>'''
@@ -305,9 +322,9 @@ def city_page(c):
         for u in us:
             b = best(u)
             d = u.get('def')
-            sv = f' That is about ${yearly(d - b["p"], u)}/yr less at {USAGE[cat]} {u["unit"]}/mo.' if b and d and b['p'] < d else ''
+            sv = f' That is about {savings(d - b["p"], b, u)} less at {USAGE[cat]} {u["unit"]}/mo.' if b and d and b['p'] < d else ''
             cards += (f'<div class="box"><h3>{E(u["label"])}</h3><p>Standard price <b>{price(d, u) if d else "not posted"}</b>.'
-                      + (f' Lowest fixed offer <b>{price(b["p"], u)}</b> from {E(b["s"])}, {b["term"]} months.{sv}' if b else '')
+                      + (f' {pick_label(b)}: <b>{price(b["p"], u)}</b> from {E(b["s"])}, {b["term"]} months.{sv}' if b else '')
                       + f'</p><p><a href="{u["slug"]}.html">All {E(u["label"])} offers</a> · <a href="{tool}?u={E(u["name"])}">Check my rate</a></p></div>')
             lines.append(u)
         multi = ' Which one serves you depends on your street, so check your ZIP.' if len(us) > 1 else ''
@@ -348,7 +365,7 @@ def hub():
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
                  f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{price(b["p"], u) if b else "–"}</td><td class="n">{len(u["offers"])}</td></tr>')
     body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a></p>'
-            f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Lowest fixed</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Best fixed offer</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
     return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
                 f'Standard prices and the lowest fixed electric and gas offers for every Ohio utility that lets you shop, plus internet providers for {len(CITIES)} Ohio cities. Updated {UPDATED}.',
@@ -741,7 +758,7 @@ def rank_page():
 <ul>
 <li>Offers are sorted by what they cost you: the price per kWh or ccf, plus any monthly fee spread over your usage. Nothing else moves an offer up or down.</li>
 <li>We compare against the rate on your bill if you type it in, or the utility's standard price if you don't.</li>
-<li><b>Our picks</b> and the <b>Lowest fixed offer</b> box only count offers with a fixed price for 6 months or more, no teaser price and no monthly fee, and that anyone can sign up for. Teaser prices usually last a month or a few bills before they change, so they aren't a fair comparison. Offers a supplier only gives to customers who buy both gas and electric from it are left out too. You can still see and compare them.</li>
+<li><b>The green box</b> shows our "Best for most people" pick (a fixed price for 12 months or more, no cancel fee and no monthly fee) when one beats your rate, otherwise the lowest fixed offer of 6 months or more. Savings for contracts shorter than a year are shown over the contract, not per year. <b>Our picks</b> only count offers with a fixed price for 6 months or more, no teaser price and no monthly fee, and that anyone can sign up for. Teaser prices usually last a month or a few bills before they change, so they aren't a fair comparison. Offers a supplier only gives to customers who buy both gas and electric from it are left out too. You can still see and compare them.</li>
 <li>Variable prices, short terms, cancel fees and monthly fees get a plain-language tag on every offer.</li>
 <li>Internet providers are sorted by the cheapest plan that meets the speed you ask for. Satellite goes last because it's slower and costs more almost everywhere.</li>
 </ul>
