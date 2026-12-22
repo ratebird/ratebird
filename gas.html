@@ -391,7 +391,7 @@ function row(o,worse){
   return `<details class="offer${worse?' worse':''}"><summary><div class="srow">
   <span class="s-name">${esc(o.s)}<small>${tl} · ${term}${shortT(o)?' (resets sooner)':''}${o.bundle?' · Gas + electric only':''}${o.etf?' · $'+o.etf+' to cancel':''}${o.fee?' · $'+o.fee+'/mo fee':''}</small></span>
   <span class="s-rate">${r4(o.p)}<small>per ${UNIT}</small></span>
-  <span class="s-sv ${worse?'up':'sv'}"><button type="button" class="pq" data-k="o" data-id="${o.id}">${pc(o.d)} ${worse?'more':'less'}</button><small>${worse?'+':''}${savT(o,Math.abs(o.d))}</small></span>
+  <span class="s-sv ${worse?'up':'sv'}"><b>${pc(o.d)} ${worse?'more':'less'}</b><small>${worse?'+':''}${savT(o,Math.abs(o.d))}</small></span>
   <span class="chev" aria-hidden="true"></span></div></summary>
   <div class="o-body">
    <div class="o-grid">
@@ -399,6 +399,7 @@ function row(o,worse){
     <div class="o-f"><span class="k">Term</span><span class="v">${termB(o,1)}</span></div>
     <div class="o-f"><span class="k">Cancel fee</span><span class="v${o.etf?' w':''}">${o.etf?'$'+o.etf:'None'}</span></div>
     <div class="o-f"><span class="k">Monthly fee</span><span class="v${o.fee?' w':''}">${o.fee?'$'+o.fee:'None'}</span></div>
+    <div class="o-f"><span class="k">Difference</span><span class="v"><button type="button" class="pq t" data-k="o" data-id="${o.id}">${pc(o.d)} ${worse?'more':'less'}</button></span></div>
    </div>
    <div style="margin-bottom:8px">${tags(o)}</div>
    <p class="o-note">Estimated ${m2(o.c)}/mo for supply at your usage.${o.note?' '+esc(o.note):''}</p>
