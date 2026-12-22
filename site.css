@@ -93,3 +93,16 @@ a,.tabs a[aria-current=page],#cWhy,.need summary{color:var(--link)}
  .ccnav button:disabled{opacity:.35}
  .ccn{font-weight:700;font-size:14px;min-width:60px;text-align:center}
 }
+
+/* "Rates by city" menu at the end of the Electric | Gas | Internet bar (Ken 2026-12-21: city links at the top, neat) */
+.cmenu{margin-left:auto;position:relative;flex:none}
+.cmenu summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:54px;padding:6px 18px;font:700 16px Inter,sans-serif;color:var(--mut);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1px}
+.cmenu summary::-webkit-details-marker{display:none}.cmenu summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 0 0 2px}
+.cmenu summary:hover,.cmenu[open] summary{color:var(--ink)}.cmenu svg{width:20px;height:20px}.cmenu .cs{display:none}
+.cpanel{position:absolute;right:0;top:100%;z-index:30;width:min(520px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.18);padding:14px 16px 12px}
+.cpanel .ch{margin:0 0 8px;font:700 13px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.cpanel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px 12px}
+.tabs .cpanel a{display:block;min-height:0;padding:6px 0;font:600 15px Inter,sans-serif;color:var(--link,#2B76BD);border:0;margin:0;justify-content:flex-start;flex:none;text-decoration:none}.tabs .cpanel a:hover{text-decoration:underline}
+.cpanel .cf{display:flex;flex-wrap:wrap;gap:4px 20px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:600px){.cmenu summary{padding:6px 10px;font-size:15px;gap:4px}.cmenu .cl{display:none}.cmenu .cs{display:inline}.cmenu summary::after{display:none}.cpanel{position:fixed;left:12px;right:12px;top:auto;width:auto;max-height:70vh;overflow:auto}.cpanel ul{grid-template-columns:repeat(2,1fr)}}
+.cmenu summary:focus:not(:focus-visible){outline:none}
