@@ -35,7 +35,9 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 API = "https://api.buttondown.com/v1"
-SITE = "https://ratebird.github.io/ratebird/"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import site_url  # noqa: E402
+SITE = site_url.base()
 USAGE = {"electric": 900, "gas": 70}        # typical Ohio home, same as the site
 UNIT = {"electric": "kWh", "gas": "ccf"}
 MIN_TERM = 6             # fixed offers shorter than this are left out, like the site's "lowest fixed" box

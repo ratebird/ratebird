@@ -2,7 +2,7 @@ name: Rebuild generated pages
 on:
   push:
     branches: [main]
-    paths: [index.html, internet.html, billscan.js, ohio/local.css, terms.html, privacy.html, internet.json, site.css, scripts/header.html, scripts/site_header.py, isp_zips.json, scripts/build_pages.py, scripts/build_local.py, scripts/oh_cities.json, scripts/aggregation.json]
+    paths: [CNAME, scripts/site_url.py, index.html, internet.html, billscan.js, ohio/local.css, terms.html, privacy.html, internet.json, site.css, scripts/header.html, scripts/site_header.py, isp_zips.json, scripts/build_pages.py, scripts/build_local.py, scripts/oh_cities.json, scripts/aggregation.json]
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,9 +22,11 @@ jobs:
       - name: Commit if gas.html changed
         run: |
           git add -N ohio calendar bill.html how-we-rank.html 2>/dev/null || true
-          if git diff --quiet -- index.html internet.html terms.html privacy.html gas.html ohio calendar bill.html how-we-rank.html sitemap.xml; then echo "No changes"; exit 0; fi
+          git add -N robots.txt 2>/dev/null || true
+          if git diff --quiet -- index.html internet.html terms.html privacy.html gas.html ohio calendar bill.html how-we-rank.html sitemap.xml robots.txt alerts-frequency.html; then echo "No changes"; exit 0; fi
           git config user.name "ratebird-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html internet.html terms.html privacy.html gas.html ohio calendar bill.html how-we-rank.html sitemap.xml
+          git add robots.txt alerts-frequency.html 2>/dev/null || true
           git commit -m "Rebuild generated pages"
           git push

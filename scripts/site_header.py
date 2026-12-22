@@ -63,6 +63,7 @@ def link_is_exempt(attrs):
 # pages and not others (Ken saw the new Ohio outline but the old "bird" color, 2026-12-21).
 # Every page passes through new_tabs(), so it also stamps these files with a hash of their content.
 import hashlib
+import site_url
 _BUST = re.compile(r'((?:site|local)\.css|billscan\.js)(?:\?v=[0-9a-f]+)?(?=["\'])')
 
 
@@ -97,4 +98,4 @@ def new_tabs(html):
     s = _A.sub(fix, s)
     for k, v in keep.items():
         s = s.replace(k, v)
-    return bust(s)
+    return site_url.swap(bust(s))

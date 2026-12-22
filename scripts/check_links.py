@@ -20,8 +20,9 @@ import html.parser, json, os, pathlib, re, sys, urllib.parse, urllib.request, ss
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'.git', '.github', 'scripts'}
-SITE = 'https://ratebird.github.io/ratebird/'
-UA = 'Mozilla/5.0 (compatible; RatebirdLinkCheck/1.0; +https://ratebird.github.io/ratebird/)'
+import site_url
+SITE = site_url.base()
+UA = 'Mozilla/5.0 (compatible; RatebirdLinkCheck/1.0; +' + SITE + ')'
 
 
 class P(html.parser.HTMLParser):
