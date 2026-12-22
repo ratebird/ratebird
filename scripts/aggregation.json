@@ -1,0 +1,449 @@
+{
+ "_readme": "Hand-kept town aggregation (opt-out group buying) data. Research rechecks monthly (research/aggregation-updates.md). Electric prices in cents/kWh, gas in $/ccf. status: program | ending | municipal | unconfirmed | none. conf: high | med | low (low shows 'check your bill' instead of a price).",
+ "checked": "2026-12-21",
+ "councils": {
+  "NOPEC": {
+   "full": "Northeast Ohio Public Energy Council",
+   "url": "https://www.nopec.org/residents/pricingrates/electric-pricing",
+   "members_url": "https://www.nopec.org/communities/community-map",
+   "note": "Hundreds of Northeast Ohio towns are members. Prices are set per utility, not per town.",
+   "electric": [
+    {
+     "plan": "Standard program",
+     "type": "variable",
+     "term": "September 2026 to June 2027",
+     "prices": {
+      "The Illuminating Company (FirstEnergy)": 10.399,
+      "Ohio Edison (FirstEnergy)": 10.399,
+      "AEP Ohio": 10.499
+     }
+    },
+    {
+     "plan": "12-month fixed",
+     "type": "fixed",
+     "term": "12 months",
+     "prices": {
+      "The Illuminating Company (FirstEnergy)": 10.299,
+      "Ohio Edison (FirstEnergy)": 10.299,
+      "AEP Ohio": 10.599
+     }
+    },
+    {
+     "plan": "Green Community Choice",
+     "type": "variable",
+     "term": "",
+     "towns_only": [
+      "Cleveland Heights",
+      "Lakewood",
+      "Olmsted Township",
+      "Richmond Heights",
+      "South Euclid"
+     ],
+     "prices": {
+      "The Illuminating Company (FirstEnergy)": 10.599,
+      "Ohio Edison (FirstEnergy)": 10.599
+     }
+    }
+   ],
+   "gas": [
+    {
+     "plan": "Standard program",
+     "utility": "Columbia Gas of Ohio",
+     "price": 0.659,
+     "term": "January to June 2027 meter reads"
+    }
+   ],
+   "url_gas": "https://www.nopec.org/residents/pricingrates/gas-pricing/columbia-gas-of-ohio"
+  },
+  "SOPEC": {
+   "full": "Sustainable Ohio Public Energy Council",
+   "url": "https://www.sopec-oh.gov/ohio",
+   "note": "Electric only. Prices are set per town; see each town's rates page."
+  },
+  "Dynegy": {
+   "full": "Dynegy town programs",
+   "url": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/Ohio"
+  }
+ },
+ "towns": [
+  {
+   "town": "Parma",
+   "program": "NOPEC",
+   "utility": "The Illuminating Company (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.nopec.org/communities/community-map",
+   "checked": "2026-12-21",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   }
+  },
+  {
+   "town": "Mentor",
+   "program": "NOPEC",
+   "utility": "The Illuminating Company (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.nopec.org/communities/community-map",
+   "checked": "2026-12-21",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   }
+  },
+  {
+   "town": "Strongsville",
+   "program": "NOPEC",
+   "utility": "The Illuminating Company (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.nopec.org/communities/community-map",
+   "checked": "2026-12-21",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   }
+  },
+  {
+   "town": "Elyria",
+   "program": "NOPEC",
+   "utility": "Ohio Edison (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.nopec.org/communities/community-map",
+   "checked": "2026-12-21",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   }
+  },
+  {
+   "town": "Cleveland Heights",
+   "program": "NOPEC",
+   "utility": "The Illuminating Company (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.nopec.org/communities/community-map",
+   "checked": "2026-12-21",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   },
+   "green": true
+  },
+  {
+   "town": "Lakewood",
+   "program": "NOPEC",
+   "utility": "The Illuminating Company (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.nopec.org/communities/community-map",
+   "checked": "2026-12-21",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   },
+   "green": true
+  },
+  {
+   "town": "Reynoldsburg",
+   "program": "NOPEC",
+   "utility": "AEP Ohio",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.nopec.org/newsroom/post/reynoldsburg-joins-nopec",
+   "checked": "2026-12-21",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   }
+  },
+  {
+   "town": "Mansfield",
+   "program": "NOPEC",
+   "utility": "Ohio Edison (FirstEnergy)",
+   "status": "program",
+   "conf": "med",
+   "source": "https://www.nopec.org/communities/community-map",
+   "checked": "2026-12-21",
+   "note": "Mansfield joined NOPEC for electricity in 2026."
+  },
+  {
+   "town": "Springfield",
+   "program": "NOPEC",
+   "utility": "Ohio Edison (FirstEnergy)",
+   "status": "program",
+   "conf": "med",
+   "source": "https://www.nopec.org/communities/community-map",
+   "checked": "2026-12-21",
+   "note": "NOPEC lists \"Springfield (Clark County)\". Check your bill to confirm it covers your address."
+  },
+  {
+   "town": "Cleveland",
+   "program": "SOPEC",
+   "utility": "The Illuminating Company (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.clevelandohio.gov/",
+   "checked": "2026-12-21",
+   "cents": 10.457,
+   "type": "fixed",
+   "term": "August 2026 to July 2027",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   }
+  },
+  {
+   "town": "Lorain",
+   "program": "City of Lorain (Dynegy)",
+   "utility": "Ohio Edison (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Lorain",
+   "checked": "2026-12-21",
+   "cents": 8.14,
+   "type": "100% carbon-free default",
+   "term": "May 2023 to March 2028",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   }
+  },
+  {
+   "town": "Euclid",
+   "program": "City of Euclid (Dynegy)",
+   "utility": "The Illuminating Company (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.cityofeuclid.gov/electric-aggregation-program",
+   "checked": "2026-12-21",
+   "cents": 9.95,
+   "type": "fixed",
+   "term": "May 2026 to June 2028",
+   "note": "An optional renewable choice is 10.22¢/kWh."
+  },
+  {
+   "town": "Akron",
+   "program": "City of Akron (Dynegy)",
+   "utility": "Ohio Edison (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Akron",
+   "checked": "2026-12-21",
+   "cents": 9.95,
+   "type": "100% carbon-free default",
+   "term": "June 2026 to June 2028"
+  },
+  {
+   "town": "Canton",
+   "program": "City of Canton (Dynegy)",
+   "utility": "AEP Ohio",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Canton",
+   "checked": "2026-12-21",
+   "cents": 9.99,
+   "type": "default",
+   "term": "March 2026 to June 2027"
+  },
+  {
+   "town": "Toledo",
+   "program": "Northwest Ohio Aggregation Coalition (NOAC)",
+   "utility": "Toledo Edison (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://toledo.oh.gov/",
+   "checked": "2026-12-21",
+   "cents": 9.86,
+   "type": "fixed",
+   "term": "through June 2028 meter reads"
+  },
+  {
+   "town": "Youngstown",
+   "program": "City of Youngstown (Dynegy)",
+   "utility": "Ohio Edison (FirstEnergy)",
+   "status": "program",
+   "conf": "high",
+   "source": "https://youngstownohio.gov/",
+   "checked": "2026-12-21",
+   "cents": 9.97,
+   "type": "fixed",
+   "term": "June 2026 to June 2028 meter reads"
+  },
+  {
+   "town": "Cincinnati",
+   "program": "City of Cincinnati (Dynegy)",
+   "utility": "Duke Energy Ohio",
+   "status": "program",
+   "conf": "med",
+   "source": "https://www.cincinnati-oh.gov/oes/buildings-and-energy/aggregation-program/",
+   "checked": "2026-12-21",
+   "note": "The city page lists two different prices (10.67¢ and 10.44¢), so check your bill for the one you pay.",
+   "gas": {
+    "program": "City of Cincinnati (IGS)",
+    "utility": "Duke Energy Ohio (gas)",
+    "price": 0.598,
+    "term": "September 2026 to August 2027"
+   }
+  },
+  {
+   "town": "Kettering",
+   "program": "Miami Valley Communications Council (Dynegy)",
+   "utility": "AES Ohio",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Kettering",
+   "checked": "2026-12-21",
+   "cents": 11.53,
+   "type": "default",
+   "term": "December 2026 to December 2029",
+   "note": "An optional renewable choice is 11.73¢/kWh."
+  },
+  {
+   "town": "Fairfield",
+   "program": "City of Fairfield (Dynegy)",
+   "utility": "Duke Energy Ohio",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Fairfield",
+   "checked": "2026-12-21",
+   "cents": 10.07,
+   "type": "50% renewable default",
+   "term": "May 2026 to May 2027"
+  },
+  {
+   "town": "Grove City",
+   "program": "City of Grove City (Dynegy)",
+   "utility": "AEP Ohio",
+   "status": "program",
+   "conf": "med",
+   "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Grove-City",
+   "checked": "2026-12-21",
+   "cents": 10.97,
+   "type": "100% renewable default",
+   "term": "July 2026 to July 2028"
+  },
+  {
+   "town": "Newark",
+   "program": "Licking County (Dynegy)",
+   "utility": "AEP Ohio",
+   "status": "program",
+   "conf": "med",
+   "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Licking-County-Newark",
+   "checked": "2026-12-21",
+   "cents": 11.87,
+   "type": "default",
+   "term": "December 2026 to May 2028",
+   "note": "Listed as a Licking County program; check your bill to confirm it covers your address."
+  },
+  {
+   "town": "Columbus",
+   "program": "City of Columbus (AEP Energy)",
+   "utility": "AEP Ohio",
+   "status": "program",
+   "conf": "high",
+   "source": "https://www.aepenergy.com/",
+   "checked": "2026-12-21",
+   "cents": 10.01,
+   "type": "100% clean (renewable credits)",
+   "term": "June 2026 to June 2027 meter reads; resets each June"
+  },
+  {
+   "town": "Middletown",
+   "program": "City of Middletown (Dynegy)",
+   "utility": "Duke Energy Ohio",
+   "status": "unconfirmed",
+   "conf": "low",
+   "source": null,
+   "checked": "2026-12-21",
+   "note": "The last published term ends in December 2026 and we have not seen the next one."
+  },
+  {
+   "town": "Beavercreek",
+   "program": "City of Beavercreek (Constellation)",
+   "utility": "AES Ohio",
+   "status": "ending",
+   "conf": "high",
+   "source": "https://www.beavercreekohio.gov/608/Electric-Aggregation",
+   "checked": "2026-12-21",
+   "cents": 8.699,
+   "type": "fixed",
+   "term": "September 2025 to December 2026",
+   "note": "The city says the program ends in December 2026 and pauses, so homes in it go back to AES Ohio's standard price unless they pick a supplier."
+  },
+  {
+   "town": "Delaware",
+   "program": "City of Delaware (Dynegy)",
+   "utility": "AEP Ohio",
+   "status": "unconfirmed",
+   "conf": "low",
+   "source": "https://www.delawareohio.net/government/city-hall/aggregation",
+   "checked": "2026-12-21",
+   "note": "The last published term ended in June 2026 and we have not seen a renewal."
+  },
+  {
+   "town": "Dayton",
+   "program": "SOPEC",
+   "utility": "AES Ohio",
+   "status": "unconfirmed",
+   "conf": "low",
+   "source": "https://www.sopec-oh.gov/rates/dayton",
+   "checked": "2026-12-21",
+   "note": "SOPEC's Dayton page has conflicting dates, so we can't confirm the current price."
+  },
+  {
+   "town": "Huber Heights",
+   "program": "SOPEC",
+   "utility": "AES Ohio",
+   "status": "unconfirmed",
+   "conf": "low",
+   "source": "https://www.sopec-oh.gov/rates/huber-heights",
+   "checked": "2026-12-21",
+   "note": "SOPEC's page says more information is coming soon."
+  },
+  {
+   "town": "Dublin",
+   "program": "",
+   "utility": "AEP Ohio",
+   "status": "none",
+   "conf": "low",
+   "source": null,
+   "checked": "2026-12-21"
+  },
+  {
+   "town": "Cuyahoga Falls",
+   "program": "City of Cuyahoga Falls electric utility",
+   "utility": "Ohio Edison (FirstEnergy)",
+   "status": "municipal",
+   "conf": "high",
+   "source": "https://www.cityofcf.com/departments/electric",
+   "checked": "2026-12-21",
+   "gas": {
+    "program": "NOPEC",
+    "utility": "Columbia Gas of Ohio",
+    "nopec": true
+   }
+  },
+  {
+   "town": "Hamilton",
+   "program": "City of Hamilton electric and gas utilities",
+   "utility": "Duke Energy Ohio",
+   "status": "municipal",
+   "conf": "high",
+   "source": "https://www.hamilton-oh.gov/utility-operations",
+   "checked": "2026-12-21",
+   "gas_municipal": true
+  }
+ ]
+}
