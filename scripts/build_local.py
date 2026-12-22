@@ -73,7 +73,12 @@ def unit(u):
 
 
 def price(p, u):
-    return f'${p:.4f}/{unit(u)}' if u['unit'] == 'kWh' else f'${p:.3f}/{unit(u)}'
+    if u['unit'] == 'kWh':
+        c = f'{p * 100:.3f}'.rstrip('0').rstrip('.')
+        if '.' in c and len(c.split('.')[1]) < 2:
+            c += '0'
+        return f'{c}¢/kWh'
+    return f'${p:.3f}/{unit(u)}'
 
 
 USAGE = {'electric': 900, 'gas': 70}  # typical Ohio home per month: 900 kWh, about 70 ccf averaged over a year
