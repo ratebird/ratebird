@@ -216,6 +216,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 .usew{margin:10px 0 6px}.usew label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);margin-bottom:4px}.usew input{max-width:9em}
 @media(max-width:600px){.controls{grid-template-columns:6.8em minmax(0,1fr);gap:10px;padding:12px}.controls .u{grid-column:auto}.controls label{min-height:0}.zmsg{font-size:15px;padding:8px 12px;margin-top:8px}}
 main.pre .boxes,main.pre #mem,main.pre .sharer,main.pre #nxBar,main.pre #howS,main.pre #gloss,main.pre .cmp,main.pre .acta:not(.abot),main.pre [data-cb],main.pre #beatH,main.pre .olay,main.pre #hint{display:none}.premsg{display:none}main.pre .premsg{display:block;margin:14px 0 22px;padding:16px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--mut);font-size:17px}
+.fdet>summary{display:none}.fdet{border:0;padding:0;margin:0}@media(max-width:700px){.fdet>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer;margin:6px 0}.fdet>summary::-webkit-details-marker{display:none}.fdet>summary::before{content:"";width:16px;height:12px;background:linear-gradient(currentColor 0 0) 0 0/100% 2px no-repeat,linear-gradient(currentColor 0 0) 3px 5px/10px 2px no-repeat,linear-gradient(currentColor 0 0) 6px 10px/4px 2px no-repeat}#fOn{margin-left:auto;font-weight:600;font-size:14px;color:var(--scar)}}
 </style>
 <link rel="stylesheet" href="site.css?v=6f66f98b">
 <script src="next.js" defer></script>
@@ -250,15 +251,6 @@ main.pre .boxes,main.pre #mem,main.pre .sharer,main.pre #nxBar,main.pre #howS,ma
 </div>
 <p class="hint" id="mem" hidden>We remember what you type on this device only, so it's here next time. <button type="button" class="lnk" id="forget">Forget it</button></p>
 <p class="sharer"><button type="button" class="shareb" id="shareB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share my results</button> <span class="small" id="shareMsg" aria-live="polite"></span></p>
-<section class="nxbar" id="nxBar" aria-label="Check your other bills"></section>
-<details class="gloss" id="howS"><summary>How we figure savings</summary><p>Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. The green box shows our "Best for most people" pick (fixed 12+ months, no cancel or monthly fee) when one beats your rate, otherwise the lowest fixed offer of 6+ months, no teaser price and no monthly fee. Savings on contracts shorter than a year are shown over the contract, not per year.</p></details>
-<details class="gloss" id="gloss"><summary>What do Fixed, Variable and Teaser mean?</summary><dl>
-<dt>Fixed price</dt><dd>The price per unit stays the same for the whole contract (the term). When the term ends, most suppliers move you to a new price, often variable, unless you pick another plan. Ratebird can remind you before that happens.</dd>
-<dt>Variable price</dt><dd>The price can change during the contract, usually every month, for as long as you stay. The rate shown is only today's starting price, so the savings shown are based on today's price and could shrink or flip later. Month-to-month variable plans let you leave anytime; a variable plan with a term (say 12 months) can still change every month during those 12 months.</dd>
-<dt>Teaser (intro) price</dt><dd>PUCO marks these as introductory offers. The low price lasts only a short time, often just the first month or first few bills, and then switches to a different price, usually a variable one that can be higher. Each one is marked with a Teaser price tag, and they're hidden from the list unless you turn off the Teaser prices hidden button.</dd>
-<dt>Percent figures</dt><dd>Every percentage compares price per unit, including any monthly fee, against your rate (or the utility's standard price if you left your rate blank). Tap any percentage on the page to see the exact math.</dd>
-</dl></details>
-
 <section class="cmp" aria-labelledby="cmpH">
   <p class="catb" data-cb></p>
   <h2 id="cmpH">Compare side by side</h2>
@@ -269,16 +261,16 @@ main.pre .boxes,main.pre #mem,main.pre .sharer,main.pre #nxBar,main.pre #howS,ma
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
 <details class="gloss sw" id="howSw"><summary>What happens when you switch?</summary><ol><li>Tap <b>Switch</b> to open the supplier's sign-up page, or call the number shown. Keep your bill handy: the supplier will ask for your utility account number.</li><li>Already with a supplier? Check your contract for an early termination fee first.</li><li>Read the contract before you agree: the price, fixed or variable, how long it lasts, any cancel or monthly fee, and what price you move to when it ends.</li><li>Your utility mails you a letter confirming the switch. If anything is wrong or you change your mind, call your utility. You have 7 days from the postmark on that letter to stop the switch.</li><li>Nothing else changes. Your utility still delivers your power or gas, reads your meter, sends your bill and handles outages.</li></ol><p class="small">Source: <a href="https://energychoice.ohio.gov/Pages/Steps%20to%20Switching.aspx" rel="noopener" target="_blank">PUCO, Steps to Switching</a>.</p></details>
 </section>
-<div class="acta"><p>We check prices every day and send you a weekly or monthly update with offers that beat your rate, plus a reminder before your contract ends. Free, unsubscribe anytime.</p><button type="button" class="abtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></div>
+
 
 <p class="catb" data-cb></p>
 <h2 id="beatH">Offers that beat your rate</h2>
-<div class="olay"><div class="fbar" role="group" aria-label="Filter and sort offers">
+<div class="olay"><details class="fdet" id="fdet" open><summary>Filter and sort<span id="fOn"></span></summary><div class="fbar" role="group" aria-label="Filter and sort offers">
   <p class="flab">Show only <span style="font-weight:500">· the number is how many would beat your rate</span></p><div class="chips" id="fShow"></div>
   <p class="flab">Hide</p><div class="chips" id="fHide"></div>
   <p class="flab">Sort by</p><div class="seg" id="fSortB"></div>
   <div class="fq"><label for="fq" class="vh">Supplier name</label><input id="fq" type="search" placeholder="Search suppliers"></div>
-</div><div class="ocol">
+</div></details><div class="ocol">
 <p class="count" id="count"></p>
 <div class="ohead" aria-hidden="true"><span>Supplier</span><span id="hRate">Rate</span><span id="hSv">vs your rate</span><span></span></div>
 <div class="olist" id="tb"></div>
@@ -288,6 +280,15 @@ main.pre .boxes,main.pre #mem,main.pre .sharer,main.pre #nxBar,main.pre #howS,ma
   <div class="olist" id="tb2"></div>
 </details>
 </div></div>
+
+<section class="nxbar" id="nxBar" aria-label="Check your other bills"></section>
+<details class="gloss" id="howS"><summary>How we figure savings</summary><p>Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. The green box shows our "Best for most people" pick (fixed 12+ months, no cancel or monthly fee) when one beats your rate, otherwise the lowest fixed offer of 6+ months, no teaser price and no monthly fee. Savings on contracts shorter than a year are shown over the contract, not per year.</p></details>
+<details class="gloss" id="gloss"><summary>What do Fixed, Variable and Teaser mean?</summary><dl>
+<dt>Fixed price</dt><dd>The price per unit stays the same for the whole contract (the term). When the term ends, most suppliers move you to a new price, often variable, unless you pick another plan. Ratebird can remind you before that happens.</dd>
+<dt>Variable price</dt><dd>The price can change during the contract, usually every month, for as long as you stay. The rate shown is only today's starting price, so the savings shown are based on today's price and could shrink or flip later. Month-to-month variable plans let you leave anytime; a variable plan with a term (say 12 months) can still change every month during those 12 months.</dd>
+<dt>Teaser (intro) price</dt><dd>PUCO marks these as introductory offers. The low price lasts only a short time, often just the first month or first few bills, and then switches to a different price, usually a variable one that can be higher. Each one is marked with a Teaser price tag, and they're hidden from the list unless you turn off the Teaser prices hidden button.</dd>
+<dt>Percent figures</dt><dd>Every percentage compares price per unit, including any monthly fee, against your rate (or the utility's standard price if you left your rate blank). Tap any percentage on the page to see the exact math.</dd>
+</dl></details>
 
 <span id="alerts-internet" hidden></span><section class="acta abot" id="alerts"><div><h2>Get free rate alerts</h2><p>We check prices every day and send you a weekly or monthly update with offers that beat your rate, plus a reminder before your contract ends. Free, unsubscribe anytime.</p></div><button type="button" class="abtn" data-alerts><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</button></section>
 <section class="faq" aria-labelledby="faqH"><h2 id="faqH">Common questions about Ohio electric and gas rates</h2><details><summary>Is Ratebird free?</summary><p>Yes. The rate check is free and needs no signup. It runs in your browser, and what you type stays on your device. See <a href="terms.html#money" rel="noopener" target="_blank">How Ratebird makes money</a>.</p></details><details><summary>What is Ohio's Apples to Apples chart?</summary><p>Apples to Apples is the Public Utilities Commission of Ohio (PUCO) list of every electric and natural gas supplier offer for each utility, with price, contract length, cancellation fee and monthly fee. Ratebird pulls those charts every morning and sorts the offers against the rate on your bill.</p></details><details><summary>What is the Price to Compare?</summary><p>It's your utility's standard supply price, the one you pay if you never picked a supplier. Electric bills call it the Price to Compare. For natural gas it may be called the Standard Choice Offer or the gas cost rate, depending on your utility. An offer only saves you money if its price, plus any monthly fee, is below what you pay now.</p></details><details><summary>Where do I find my rate on my bill?</summary><p>Look in the supply or generation section of your bill. Electric rates are in dollars or cents per kWh. Gas rates are per ccf or per Mcf. If you already have a supplier, their name and price are shown there too. Tap the i next to "Your rate now" above for help.</p></details><details><summary>Which Ohio utilities does Ratebird cover?</summary><p>All 10 that let you shop. Electric: AEP Ohio, Ohio Edison, The Illuminating Company, Toledo Edison, Duke Energy Ohio and AES Ohio. Natural gas: Columbia Gas of Ohio, Enbridge Gas Ohio, Duke Energy Ohio and CenterPoint Energy Ohio.</p></details><details><summary>Will switching suppliers change my service?</summary><p>No. Your utility still delivers your power or gas, reads your meter, sends your bill and handles outages. Only the supply price changes. Delivery charges are the same no matter which supplier you choose.</p></details><details><summary>What should I check before I switch?</summary><p>Read the supplier's contract for the price, whether it is fixed or variable, the length of the term, any cancellation or monthly fee, and what price you move to when the term ends. Teaser prices often last only a month or a few bills. Ohio also gives you a short window after your utility's confirmation notice to cancel a new contract.</p></details><details><summary>How often are rates updated?</summary><p>Every morning. Suppliers can change or end offers at any time, so always confirm the price on the supplier's site before you sign up. The date of the last update is shown at the bottom of this page.</p></details></section>
@@ -542,7 +543,7 @@ function render(){
   $('fShow').innerHTML=FC.filter(c=>c.g==='s').map(c=>{const on=FON.has(c.k),L2=on?list:rows.filter(o=>qok(o)&&fOK(o,fTog(new Set(FON),c.k))),n=L2.filter(o=>o.d<0).length;return `<button type="button" class="chip" data-f="${c.k}" aria-pressed="${on}"${!on&&!L2.length?' disabled title="No offers match with your other choices"':''}>${on?c.b:c.a} <span class="cc">${n}</span></button>`}).join('');
   $('fHide').innerHTML=FC.filter(c=>c.g==='h').map(c=>{const on=FON.has(c.k),n=rows.filter(o=>!c.f(o)).length;return `<button type="button" class="chip" data-f="${c.k}" aria-pressed="${on}">${on?c.b:c.a} <span class="cc">${n}</span></button>`}).join('');
   $('fSortB').innerHTML=FSO.map(([k,l])=>`<button type="button" data-fs="${k}" aria-pressed="${FSORT===k}">${l}</button>`).join('');
-  {const d=FDEF(),chg=q||FSORT!=='sv'||FON.size!==d.size||[...d].some(k=>!FON.has(k));$('count').innerHTML=`${beat.length} beat ${vs} · ${list.length} of ${rows.length} offers shown`+(chg?' <button type="button" class="lnk" id="fClr">Clear all</button>':'')}
+  {const d=FDEF(),chg=q||FSORT!=='sv'||FON.size!==d.size||[...d].some(k=>!FON.has(k));{const n=[...FON].filter(k=>!d.has(k)).length+[...d].filter(k=>!FON.has(k)).length+(FSORT!=='sv'?1:0)+(q?1:0);$('fOn').textContent=n?n+' on':''}$('count').innerHTML=`${beat.length} beat ${vs} · ${list.length} of ${rows.length} offers shown`+(chg?' <button type="button" class="lnk" id="fClr">Clear all</button>':'')}
   $('worseSum').textContent=`${worse.length} offer${worse.length===1?'':'s'} cost more than ${vs} (show)`;
   $('worse').hidden=!worse.length;
   $('tb2').innerHTML=worse.map(o=>row(o,true)).join('');
@@ -550,6 +551,7 @@ function render(){
 }
 let ZIPS=null;
 function sZip(z){try{if(z){localStorage.setItem('rbZip',z);memShow()}else return localStorage.getItem('rbZip')||''}catch(_){return''}}
+if(matchMedia('(max-width:700px)').matches){const fd=document.getElementById('fdet');if(fd)fd.open=false}
 let READY=false;function ready(){if(READY)return;READY=true;document.querySelector('main').classList.remove('pre')}
 function zipCheck(){
   const z=$('zip').value.replace(/\D/g,'').slice(0,5),box=$('zmsg');

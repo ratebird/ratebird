@@ -201,6 +201,7 @@ footer{border-top:6px solid var(--gray);padding:20px 16px 28px;font-size:13px;co
 footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;font-weight:600;margin-bottom:6px}.fnav a{color:var(--ink);text-decoration:none}.fnav a:hover{text-decoration:underline}.fcopy{margin-top:12px!important}
 .faq{margin:28px 0 8px}.faq h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:10px}.faq details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:0 0 8px}.faq summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}.faq p{margin:0 0 12px;color:var(--mut);max-width:80ch}.faq a{color:var(--scar)}
 .lfi{margin:10px 0 0;color:var(--mut);line-height:1.45}
+.ictl{grid-template-columns:minmax(0,14em)!important}.ictl>div:first-child{grid-column:auto}.ictl2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;border:0;background:none;padding:10px 0 0}.iopt{margin:10px 0}.iopt>summary{font-weight:700;color:var(--link,#2B76BD);cursor:pointer}.iopt .need{margin-top:10px}
 </style>
 <style>
 .pcard .s-name small{white-space:normal}
@@ -236,11 +237,12 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <!-- /site-header -->
 <main><div class="wrap">
 <p class="fresh" id="fresh" hidden></p>
-<ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span>.</li><li><b>Add</b> <span class="sx">what you pay now and your speed, if you know them</span><span class="sy">price, speed</span>.</li><li><b>See</b> <span class="sx">who serves you and what it costs. Tap a provider for plans</span><span class="sy">who serves you</span>.</li></ol>
 <div class="ictl">
  <div><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 43215" autocomplete="postal-code"></div>
- <div><label for="pay">What you pay a month (optional)</label><input id="pay" inputmode="decimal" placeholder="e.g. 75" autocomplete="off"></div>
- <div><label for="spd">Speed you want in Mbps (optional)</label><input id="spd" inputmode="numeric" placeholder="e.g. 300" autocomplete="off"></div>
+</div>
+<details class="iopt" id="iopt"><summary>Make it exact: what you pay and the speed you want (optional)</summary><div class="ictl ictl2">
+ <div><label for="pay">What you pay a month</label><input id="pay" inputmode="decimal" placeholder="e.g. 75" autocomplete="off"></div>
+ <div><label for="spd">Speed you want in Mbps</label><input id="spd" inputmode="numeric" placeholder="e.g. 300" autocomplete="off"></div>
 </div>
 <details class="need" id="need"><summary>How much speed do I need?</summary><div class="nb">
 <div class="nq"><span class="nl" id="nPl">People in your home</span><div class="seg2" role="group" aria-labelledby="nPl"><button type="button" data-p="1" aria-pressed="false">1</button><button type="button" data-p="2" aria-pressed="true">2</button><button type="button" data-p="4" aria-pressed="false">3 to 4</button><button type="button" data-p="6" aria-pressed="false">5 or more</button></div></div>
@@ -254,12 +256,13 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 <div class="nres" aria-live="polite"><p id="nOut"></p><button type="button" class="abtn" id="nGo">Show plans with this speed</button></div>
 <p class="small">Our rule of thumb, set a little above the FCC's own <a href="https://www.fcc.gov/consumers/guides/broadband-speed-guide" target="_blank" rel="noopener">speed guide</a> so several people can be online at once. Not sure what you get now? Run a free test at <a href="https://fast.com" target="_blank" rel="noopener">fast.com</a> or <a href="https://speed.measurementlab.net/" target="_blank" rel="noopener">M-Lab</a> while plugged in to your router.</p>
 </div></details>
+</details>
 <p class="zipmsg" id="zmsg"></p>
 <div class="ifil" role="group" aria-label="Connection type" id="types"></div>
 <section class="cmp" aria-labelledby="cmpH">
   <h2 id="cmpH">Compare side by side</h2>
-  <p class="small" style="margin:0 0 8px">Our picks from the providers in your ZIP, lined up. If you typed what you pay, every pick costs less; if you typed a speed, every pick is at least that fast. <button type="button" class="lnk" id="cWhy" aria-expanded="false" aria-controls="cHow">How we pick</button> Want something else? Add any plan from the list, or tap "+ Compare" on a plan below.<span class="swipe"> Swipe the table sideways to see every column.</span></p>
-  <div class="small chow" id="cHow" hidden><ul><li><b>Lowest price:</b> the plan with the lowest advertised starting price.</li><li><b>No 1st-year jump:</b> the lowest price that, as advertised, doesn't go up after a first-year promo.</li><li><b>Lowest per Mbps:</b> the plan where each dollar buys the most speed.</li><li><b>Fastest:</b> the fastest plan we have a price for, and the cheapest one if there's a tie.</li><li>If one plan wins two picks, it gets one column, and the next lowest prices from other providers fill the rest.</li><li>Picks come from the providers the FCC lists for your ZIP, so they change with your ZIP, and with the connection type, speed and price you enter. A provider serving part of your ZIP may not reach your street, so check your address.</li></ul></div>
+  <p class="small" style="margin:0 0 8px"><button type="button" class="lnk" id="cWhy" aria-expanded="false" aria-controls="cHow">How we pick</button><span class="swipe"> · Swipe sideways to see every column.</span></p>
+  <div class="small chow" id="cHow" hidden><p>Our picks from the providers in your ZIP, lined up. If you typed what you pay, every pick costs less; if you typed a speed, every pick is at least that fast. Want something else? Add any plan from the list, or tap "+ Compare" on a plan below.</p><ul><li><b>Lowest price:</b> the plan with the lowest advertised starting price.</li><li><b>No 1st-year jump:</b> the lowest price that, as advertised, doesn't go up after a first-year promo.</li><li><b>Lowest per Mbps:</b> the plan where each dollar buys the most speed.</li><li><b>Fastest:</b> the fastest plan we have a price for, and the cheapest one if there's a tie.</li><li>If one plan wins two picks, it gets one column, and the next lowest prices from other providers fill the rest.</li><li>Picks come from the providers the FCC lists for your ZIP, so they change with your ZIP, and with the connection type, speed and price you enter. A provider serving part of your ZIP may not reach your street, so check your address.</li></ul></div>
   <div class="cbar"><label for="cAdd" class="vh">Add a plan to compare</label><select id="cAdd"><option value="">+ Add any plan to compare</option></select><button type="button" id="cMine" aria-pressed="false">Show only my picks</button><button type="button" id="cClr" hidden>Clear my picks</button></div>
   <p class="small cnote" id="cNote" hidden></p>
   <div class="cscroll"><table class="ctab" id="ctab"></table></div>
@@ -298,7 +301,7 @@ function rows(){const z=$('zip').value.trim(),out=[];
  else for(const pr of P.providers.filter(x=>x.plans.length))out.push({name:pr.name,pr,share:null,down:Math.max(...pr.plans.map(x=>x.down)),kinds:[pr.kind]});
  return {out,zd}}
 const usable=r=>r.pr?r.pr.plans.filter(p=>!p.kind||r.share==null||r.kinds.includes(p.kind)):[];
-function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value.trim(),pay=parseFloat($('pay').value),spd=parseFloat($('spd').value)||0;
+let IOPT=0;function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value.trim(),pay=parseFloat($('pay').value),spd=parseFloat($('spd').value)||0;if(!IOPT&&(pay>0||spd>0)){IOPT=1;$('iopt').open=true}
  const kinds=['All',...new Set(out.flatMap(r=>r.kinds))];if(!kinds.includes(TYPE))TYPE='All';
  $('types').innerHTML=kinds.map(k=>`<button type="button" aria-pressed="${k===TYPE}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
  if(/^\d{5}$/.test(z)){$('zmsg').innerHTML=zd?`<b>${out.length} providers</b> offer home internet somewhere in ${esc(z)} (about ${zd.homes.toLocaleString()} homes).`:(Z?`We don't have FCC data for ${esc(z)}. It may not be an Ohio home ZIP. Showing the main Ohio providers instead.`:`Could not load provider data. Showing the main Ohio providers; check your address on each provider's site.`)}
