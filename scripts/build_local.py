@@ -168,12 +168,7 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=()):
 <p class="lede">{sub}</p>
 {body}
 </div></main>
-<footer><div class="wrap">
-<nav class="fnav"><a href="{up}ohio/">Rates by city and utility</a><a href="{up}ohio/price-changes.html">When prices change</a><a href="{up}bill.html">Find your rate on your bill</a><a href="{up}how-we-rank.html">How we rank</a><a href="{up}terms.html">Terms of use</a><a href="{up}privacy.html">Privacy</a><a href="{up}terms.html#money">How Ratebird makes money</a></nav>
-<p><b>Data:</b> electric and gas offers and standard prices from PUCO's public Apples to Apples charts, updated {UPDATED}. Internet providers from the FCC National Broadband Map ({E(ISP.get('as_of', ''))}); prices are advertised starting prices, checked {E(NET.get('checked', ''))}.</p>
-<p><b>Information only.</b> Savings are estimates for supply at typical usage, not guarantees. Always confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent and is not affiliated with PUCO, any utility, supplier or provider.</p>
-<p class="fcopy">© 2026 Ratebird · Beta</p>
-</div></footer>
+{site_header.footer(up=up, data=f"Electric and gas prices from PUCO's Apples to Apples charts, updated {UPDATED}. Internet providers from the FCC National Broadband Map ({E(ISP.get('as_of', ''))}); advertised prices checked {E(NET.get('checked', ''))}.")}
 </body>
 </html>
 '''

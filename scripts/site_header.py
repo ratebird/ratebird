@@ -99,3 +99,28 @@ def new_tabs(html):
     for k, v in keep.items():
         s = s.replace(k, v)
     return site_url.swap(bust(s))
+
+
+# ---------- one shared footer ----------
+# Ken 2026-12-22: consolidate the footer. City and utility pages are reached from the
+# "Rates by city" menu in the header, the ohio/ hub and the sitemap, so the footer keeps
+# only the essentials: a few links, where the data comes from, and one disclaimer line.
+FOOT_START, FOOT_END = '<!-- site-footer -->', '<!-- /site-footer -->'
+_FOOT_RE = re.compile(r'(?:<!-- site-footer -->\s*)?<footer\b.*?</footer>(?:\s*<!-- /site-footer -->)?', re.S)
+
+
+def footer(up='', data=''):
+    links = [('how-we-rank.html', 'How we rank'), ('terms.html#money', 'How we make money'),
+             ('privacy.html', 'Privacy'), ('terms.html', 'Terms'), ('terms.html#contact', 'Contact')]
+    nav = ''.join(f'<a href="{up}{h}">{t}</a>' for h, t in links)
+    data = data or "Electric and gas prices from PUCO's Apples to Apples charts. Internet providers from the FCC National Broadband Map."
+    return (f'{FOOT_START}\n<footer class="sf"><div class="wrap">\n<nav class="fnav" aria-label="Footer">{nav}</nav>\n'
+            f'<p>{data}</p>\n'
+            "<p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. "
+            "Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>\n"
+            f'<p class="fcopy">© 2026 Ratebird · Beta</p>\n</div></footer>\n{FOOT_END}')
+
+
+def inject_footer(html, block):
+    assert _FOOT_RE.search(html), 'no <footer> to replace'
+    return _FOOT_RE.sub(lambda m: block, html, count=1)
