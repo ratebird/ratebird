@@ -43,7 +43,7 @@ a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto}
 main{padding:16px}
 .controls label{min-height:2.6em;display:flex;align-items:flex-end}
-.controls{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 @media(max-width:820px){.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls .u{grid-column:1/-1}}
 label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
 .seg{display:flex;gap:6px}
@@ -213,6 +213,8 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 .scanmiss{font-size:12px;color:#E63946;margin-top:-6px}.scant{display:flex;gap:6px}.scant button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}.scant button[aria-pressed=true]{background:#2B76BD;border-color:#2B76BD;color:#fff}
 .scana{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 4px}.scand .btn{min-height:46px;padding:10px 20px;border:0;border-radius:10px;background:#2B76BD;color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}.scand .small{font-size:12px;color:var(--mut)}
 .lf{display:block;margin:8px 0 0;color:var(--mut);line-height:1.45}.lf b{color:var(--ink)}
+.usew{margin:10px 0 6px}.usew label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);margin-bottom:4px}.usew input{max-width:9em}
+@media(max-width:600px){.controls{grid-template-columns:6.8em minmax(0,1fr);gap:10px;padding:12px}.controls .u{grid-column:auto}.controls label{min-height:0}.zmsg{font-size:15px;padding:8px 12px;margin-top:8px}}
 </style>
 <link rel="stylesheet" href="site.css?v=6f66f98b">
 <script src="next.js" defer></script>
@@ -231,22 +233,21 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 
 <main><div class="wrap">
 <p class="fresh" id="fresh" hidden></p>
-<ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span><span class="sx"> and pick your utility</span>.</li><li><b>Enter</b> <span class="sx">the </span>rate<span class="sx"> from your bill</span>.</li><li><b>See</b> <span class="sx">offers that beat it. Tap one for details or to switch</span><span class="sy">cheaper offers</span>.</li></ol>
+<ol class="steps"><li><b>Enter</b> your <span class="nw">ZIP code</span><span class="sx"> (or pick your utility)</span>.</li><li><b>See</b> <span class="sx">the best fixed offer and the standard price right away</span><span class="sy">your answer</span>.</li><li><b>Add</b> <span class="sx">the rate from your bill to make it exact</span><span class="sy">your rate</span>.</li></ol>
 <div class="controls">
   <div class="z"><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="e.g. 43215"></div>
   <div class="u"><label for="util">Your utility</label><select id="util"></select></div>
-  <div><label for="use"><span id="useLab">Monthly usage</span> <button type="button" class="ib" data-tip="use" aria-label="Where to find your usage">i</button></label><input id="use" inputmode="numeric"></div>
 </div>
 <div class="zmsg" id="zmsg" aria-live="polite" hidden></div>
 <div class="tip" id="tip" hidden></div>
 <p class="hint" id="hint"></p>
-<p class="hint" id="mem" hidden>We remember what you type on this device only, so it's here next time. <button type="button" class="lnk" id="forget">Forget it</button></p>
 
 <div class="boxes">
-  <div class="box me" id="bMe"><h2><label for="rate" id="rateLab">Your rate now</label> <button type="button" class="ib" data-tip="rate" aria-label="Where to find your rate on your bill">i</button></h2><div class="rin"><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"><span id="rateUnit">per kWh</span></div><button type="button" class="scanb" id="scanB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" fill="currentColor"/></svg>Read my bill from a photo or PDF</button><input type="file" id="scanF" accept="image/*,application/pdf" hidden><p class="scann" id="scanNote" hidden></p><div class="big sm" id="meBig"></div><div class="sub" id="meSub">Type the supply rate from your bill (<a href="bill.html" rel="noopener" target="_blank">where to find it</a>). Never switched? Leave it blank.</div><details class="calc" id="calc"><summary>Can't find a rate on your bill? Work it out</summary><div class="cin"><label>Supply charges ($)<input id="cS" inputmode="decimal" placeholder="e.g. 62.40"></label><label><span id="cUl">kWh</span> used<input id="cU" inputmode="numeric" placeholder="e.g. 900"></label></div><p id="cOut">Add up the charges in the supply or generation part of one bill (not delivery), and enter the usage from the same bill.</p><button type="button" id="cGo" hidden>Use this rate</button></details></div>
-  <div class="box" id="bDef"><h2 id="defH">Utility standard price</h2><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
   <div class="box best" id="bBest"><h2>Lowest fixed offer, 6+ months</h2><div class="big" id="bestBig"></div><div class="sub" id="bestSub"></div><div id="bestGo"></div></div>
+  <div class="box me" id="bMe"><h2><label for="rate" id="rateLab">Make it exact: your rate</label> <button type="button" class="ib" data-tip="rate" aria-label="Where to find your rate on your bill">i</button></h2><div class="rin"><input id="rate" inputmode="decimal" placeholder="e.g. 0.139"><span id="rateUnit">per kWh</span></div><div class="usew"><label for="use"><span id="useLab">Monthly usage</span> <button type="button" class="ib" data-tip="use" aria-label="Where to find your usage">i</button></label><input id="use" inputmode="numeric"></div><button type="button" class="scanb" id="scanB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" fill="currentColor"/></svg>Read my bill from a photo or PDF</button><input type="file" id="scanF" accept="image/*,application/pdf" hidden><p class="scann" id="scanNote" hidden></p><div class="big sm" id="meBig"></div><div class="sub" id="meSub">Type the supply rate from your bill (<a href="bill.html" rel="noopener" target="_blank">where to find it</a>). Never switched? Leave it blank.</div><details class="calc" id="calc"><summary>Can't find a rate on your bill? Work it out</summary><div class="cin"><label>Supply charges ($)<input id="cS" inputmode="decimal" placeholder="e.g. 62.40"></label><label><span id="cUl">kWh</span> used<input id="cU" inputmode="numeric" placeholder="e.g. 900"></label></div><p id="cOut">Add up the charges in the supply or generation part of one bill (not delivery), and enter the usage from the same bill.</p><button type="button" id="cGo" hidden>Use this rate</button></details></div>
+  <div class="box" id="bDef"><h2 id="defH">Utility standard price</h2><div class="big" id="defBig"></div><div class="sub" id="defSub"></div></div>
 </div>
+<p class="hint" id="mem" hidden>We remember what you type on this device only, so it's here next time. <button type="button" class="lnk" id="forget">Forget it</button></p>
 <p class="sharer"><button type="button" class="shareb" id="shareB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share my results</button> <span class="small" id="shareMsg" aria-live="polite"></span></p>
 <section class="nxbar" id="nxBar" aria-label="Check your other bills"></section>
 <details class="gloss" id="howS"><summary>How we figure savings</summary><p>Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. The "Lowest fixed offer" box counts only offers with a fixed price for 6 months or more, no teaser price and no monthly fee.</p></details>
@@ -465,7 +466,7 @@ function render(){
   const unit=u.unit, use=parseFloat($('use').value)||useDef[cat], el=cat==='electric';
   const stdName=el?'Price to Compare':'Standard Choice Offer';
   $('use').placeholder=useDef[cat]+' '+unit;$('useLab').textContent='Monthly usage ('+unit+')';
-  $('rateUnit').textContent=el?'¢ or $ per kWh':'$ per ccf';$('rate').placeholder=el?'e.g. 13.9¢ or 0.139':'e.g. 0.65';
+  $('rateUnit').textContent=el?'per kWh':'per ccf';$('rate').placeholder=el?'e.g. 13.9¢ or 0.139':'e.g. 0.65';
   $('hint').textContent='';zHint();memShow();$('cUl').textContent=unit;
   UNIT=unit;$('hRate').textContent='Rate';
   let rate=parseFloat(String($('rate').value).replace(/[^0-9.]/g,''));if(rate>2)rate/=el?100:10;
