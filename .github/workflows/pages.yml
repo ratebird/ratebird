@@ -2,7 +2,7 @@ name: Rebuild generated pages
 on:
   push:
     branches: [main]
-    paths: [CNAME, scripts/site_url.py, index.html, internet.html, billscan.js, ohio/local.css, terms.html, privacy.html, internet.json, site.css, scripts/header.html, scripts/site_header.py, isp_zips.json, scripts/build_pages.py, scripts/build_local.py, scripts/oh_cities.json]
+    paths: [CNAME, scripts/site_url.py, index.html, internet.html, billscan.js, ohio/local.css, terms.html, privacy.html, internet.json, site.css, scripts/header.html, scripts/site_header.py, isp_zips.json, scripts/build_pages.py, scripts/build_local.py, scripts/oh_cities.json, scripts/aggregation.json]
   workflow_dispatch:
 permissions:
   contents: write
