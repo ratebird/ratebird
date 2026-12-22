@@ -106,3 +106,4 @@ a,.tabs a[aria-current=page],#cWhy,.need summary{color:var(--link)}
 .cpanel .cf{display:flex;flex-wrap:wrap;gap:4px 20px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:600px){.cmenu summary{padding:6px 10px;font-size:15px;gap:4px}.cmenu .cl{display:none}.cmenu .cs{display:inline}.cmenu summary::after{display:none}.cpanel{position:fixed;left:12px;right:12px;top:auto;width:auto;max-height:70vh;overflow:auto}.cpanel ul{grid-template-columns:repeat(2,1fr)}}
 .cmenu summary:focus:not(:focus-visible){outline:none}
+.tabs details.cmenu{border:0;border-radius:0;padding:0;margin:0 0 0 auto;background:none;box-shadow:none}
