@@ -757,8 +757,8 @@ def rank_page():
 <li>Variable prices, short terms, cancel fees and monthly fees get a plain-language tag on every offer.</li>
 <li>Internet providers are sorted by the cheapest plan that meets the speed you ask for. Satellite goes last because it's slower and costs more almost everywhere.</li>
 </ul>
-<h2>How Ratebird makes money</h2>
-<p>Right now, it doesn't. Ratebird takes no commissions, referral fees or advertising money, and every offer on the chart is shown whether or not the supplier works with us. If that ever changes, we'll say so on this page and next to any offer it affects before it starts, and it will never change how offers are ranked. <a href="terms.html#money">Read the full policy</a>.</p>
+<h2>Why it's free</h2>
+<p>Ratebird is free to use, and right now it earns nothing. It takes no commissions, referral fees or advertising money, and every offer on the chart is shown whether or not the supplier works with us. If that ever changes, we'll say so on this page and next to any offer it affects before it starts, and it will never change how offers are ranked. <a href="terms.html#money">Read the full policy</a>.</p>
 <h2>What we don't do</h2>
 <ul>
 <li>We don't sign you up or call you. Sign-up links go straight to the supplier's own page.</li>
@@ -766,9 +766,9 @@ def rank_page():
 <li>We don't guarantee savings. Prices change, so always confirm the price and contract on the supplier's site.</li>
 </ul>
 <p class="cta"><a class="btn" href="./">Check my rates</a></p>'''
-    return page('how-we-rank.html', 'How Ratebird Ranks Offers and Makes Money | Ratebird',
-                'Where Ratebird gets its Ohio electric, gas and internet data, how offers are sorted, why teaser prices are left out of our picks, and how Ratebird makes money.',
-                'How we rank offers', 'Where our data comes from, how we sort it, and how we make money. No hidden pay-to-rank.', body)
+    return page('how-we-rank.html', "How Ratebird Ranks Offers and Why It's Free | Ratebird",
+                'Where Ratebird gets its Ohio electric, gas and internet data, how offers are sorted, why teaser prices are left out of our picks, and why Ratebird is free.',
+                'How we rank offers', "Where our data comes from, how we sort it, and why it's free. No hidden pay-to-rank.", body)
 
 
 def extra():
