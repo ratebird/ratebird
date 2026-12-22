@@ -107,7 +107,7 @@ def savings(diff, o, u):
     """'$105 over 6 months' for short fixed terms, '$210 a year' for 12+ months: never present a 6-month price as yearly."""
     m = o['term'] if (o.get('term') or 0) < 12 else 12
     amt = round(diff * USAGE[u['cat']] * m)
-    return f'${amt} over {m} months' if m < 12 else f'${amt} a year'
+    return f'${amt} less over {m} months' if m < 12 else f'${amt} less a year'
 
 
 def money(x):
@@ -127,8 +127,11 @@ ICON = {
 }
 
 
-def page(path, title, desc, h1, sub, body, cur=None, crumbs=()):
+def page(path, title, desc, h1, sub, body, cur=None, crumbs=(), faq=()):
     up = '../' * path.count('/')
+    ld = _jsonld(path, crumbs, faq)
+    if faq:
+        body += faq_html(faq)
     bc = ''
     if crumbs:
         items = [('Ratebird', up or './')] + list(crumbs)
@@ -151,7 +154,7 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=()):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="{up}favicon-64.png">
+{ld}<link rel="icon" type="image/png" href="{up}favicon-64.png">
 <link rel="apple-touch-icon" href="{up}apple-touch-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -173,6 +176,52 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=()):
 </html>
 '''
 
+
+
+# ---------- common questions + search markup (FAQPage, BreadcrumbList) ----------
+def _plain(h):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', h)).replace('&amp;', '&').strip()
+
+
+def faq_html(faq):
+    return ('<section class="faq" aria-labelledby="faqH"><h2 id="faqH">Common questions</h2>'
+            + ''.join(f'<details><summary>{E(q)}</summary><p>{a}</p></details>' for q, a in faq) + '</section>')
+
+
+def _jsonld(path, crumbs, faq):
+    out = []
+    if crumbs:
+        items = [('Ratebird', BASE)] + [(t, BASE + ('ohio/' + h if h and h != './' else 'ohio/') if h else BASE + path) for t, h in crumbs]
+        out.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': t, 'item': u} for i, (t, u) in enumerate(items)]})
+    if faq:
+        out.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': _plain(a)}} for q, a in faq]})
+    return ''.join('<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False).replace('</', '<\\/') + '</script>\n' for o in out)
+
+
+def std_until(u):
+    nxt, per, st = change_info(u)
+    if st == 'posted':
+        return f' It runs through {(nxt - _dt.timedelta(days=1)):%B %-d, %Y}.'
+    if st == 'monthly':
+        return ' It is reset every month.'
+    return ''
+
+
+def beat_count(u):
+    d = u.get('def')
+    return sum(1 for o in u['offers'] if d and o['p'] + (o.get('fee') or 0) / USAGE[u['cat']] < d) if d else 0
+
+
+def save_line(u):
+    b, d = best(u), u.get('def')
+    if not b:
+        return f'No fixed offer for 6 months or more is posted for {u["label"]} today.'
+    t = f'{pick_label(b)}: {price(b["p"], u)} from {E(b["s"])}, {b["term"]} months'
+    if d and b['p'] < d:
+        return t + f', about {savings(d - b["p"], b, u)} than the standard price at {USAGE[u["cat"]]} {u["unit"]} a month.'
+    return t + '. That is not below the standard price today.'
 
 # ---------- chart (rate history) ----------
 def chart(u):
@@ -238,7 +287,7 @@ def utility_page(u):
     stdname = 'Price to Compare' if u['cat'] == 'electric' else 'standard price (Standard Choice Offer or gas cost rate)'
     boxes = f'''<div class="boxes">
 <div class="box"><h2>Standard price</h2><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.</p></div>
-<div class="box best"><h2>{pick_label(b)}</h2>{f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About {savings(d - b["p"], b, u)} less than the standard price at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else '<p>None today.</p>'}</div>
+<div class="box best"><h2>{pick_label(b)}</h2>{f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About {savings(d - b["p"], b, u)} than the standard price, at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else '<p>None today.</p>'}</div>
 <div class="box"><h2>Offers today</h2><div class="big">{n_all}</div><p>{n_beat} beat the standard price today, counting monthly fees.</p></div>
 </div>
 <p class="cta"><a class="btn" href="{tool}{q}">Check with the rate on your bill</a></p>'''
@@ -257,8 +306,27 @@ def utility_page(u):
             + (f", lowest fixed {price(b['p'], u)}" if b else '') + f". Updated {UPDATED}.")
     h1 = f"{E(u['label'])} {kind} rates today"
     sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {UPDATED}."
+    sn = std_name(u)
+    faq = [
+        (f"What is {u['label']}'s {sn} right now?",
+         f"{price(d, u) if d else 'Not posted today'} for {kind} supply. It's what {E(u['label'])} charges if you never picked a supplier.{std_until(u) if d else ''} "
+         f'See <a href="price-changes.html">when Ohio prices change next</a>.'),
+        (f"Can I pay less than {u['label']}'s standard price?",
+         f"{n_beat} of the {n_all} supplier offers on PUCO's chart beat it today, counting monthly fees. {save_line(u)} "
+         'Always check the term, any cancel fee and what you pay after the term ends.'),
+        (f"Will {u['label']} still deliver my {kind} if I switch?",
+         f"Yes. {E(u['label'])} still delivers it, reads your meter, sends your bill and handles outages. Only the supply price changes."),
+    ]
+    if cs:
+        faq.append((f"Which Ohio cities does {u['label']} serve?",
+                    ', '.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in cs[:12])
+                    + (f' and {len(cs) - 12} more of the cities we cover' if len(cs) > 12 else '') + '. Service can depend on your street, so check your ZIP.'))
+    if u['cat'] == 'electric':
+        faq.append(('Is my town already buying my electricity?',
+                    'Many Ohio towns buy power for residents as a group, and you are signed up automatically unless you picked a supplier. '
+                    '<a href="aggregation.html">See the town programs we have checked</a>.'))
     return page(f"ohio/{u['slug']}.html", title, desc, h1, sub, body, cur=u['cat'],
-                crumbs=[('Ohio rates', './'), (u['label'], None)])
+                crumbs=[('Ohio rates', './'), (u['label'], None)], faq=faq)
 
 
 def isp_city(zs):
@@ -317,7 +385,7 @@ def city_page(c):
         for u in us:
             b = best(u)
             d = u.get('def')
-            sv = f' That is about {savings(d - b["p"], b, u)} less at {USAGE[cat]} {u["unit"]}/mo.' if b and d and b['p'] < d else ''
+            sv = f' That is about {savings(d - b["p"], b, u)}, at {USAGE[cat]} {u["unit"]}/mo.' if b and d and b['p'] < d else ''
             cards += (f'<div class="box"><h3>{E(u["label"])}</h3><p>Standard price <b>{price(d, u) if d else "not posted"}</b>.'
                       + (f' {pick_label(b)}: <b>{price(b["p"], u)}</b> from {E(b["s"])}, {b["term"]} months.{sv}' if b else '')
                       + f'</p><p><a href="{u["slug"]}.html">All {E(u["label"])} offers</a> · <a href="{tool}?u={E(u["name"])}">Check my rate</a></p></div>')
@@ -341,15 +409,41 @@ def city_page(c):
     zl = ', '.join(zs)
     body += f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
     body += town_block(c['name'])
-    body += '<h2>Other Ohio cities</h2><p class="chips">' + ''.join(f'<a href="{slug(o["name"])}.html">{E(o["name"])}</a>' for o in CITIES if o is not c) + '</p>'
     ue = [u for u in lines if u['cat'] == 'electric']
+    ug = [u for u in lines if u['cat'] == 'gas']
+    if ue:
+        near = [o for o in cities_for(ue[0]) if o is not c]
+        if near:
+            body += (f'<h2>Other cities served by {E(ue[0]["label"])}</h2><p class="chips">'
+                     + ''.join(f'<a href="{slug(o["name"])}.html">{E(o["name"])}</a>' for o in near) + '</p>')
+    body += '<p><a href="./">All Ohio cities and utilities</a></p>'
+    n = E(c['name'])
+    faq = []
+    if ue:
+        faq.append((f"Who supplies electricity in {c['name']}, Ohio?",
+                    f"{' and '.join(E(u['label']) for u in ue)} {'deliver' if len(ue) > 1 else 'delivers'} electricity in {n}. Ohio lets you buy the supply part from any certified supplier, "
+                    'or stay on the standard price. Your utility still delivers your power, reads your meter and handles outages.'))
+        faq.append((f"What is the electric Price to Compare in {c['name']}?",
+                    ' '.join(f"{E(u['label'])}: {price(u['def'], u)}.{std_until(u)}" for u in ue if u.get('def')) or 'Not posted today.'))
+        faq.append((f"Can I save on electricity in {c['name']}?",
+                    ' '.join(f"{beat_count(u)} of {len(u['offers'])} {E(u['label'])} offers beat the Price to Compare today. {save_line(u)}" for u in ue)))
+    if ug:
+        faq.append((f"Who supplies natural gas in {c['name']}?",
+                    f"{' and '.join(E(u['label']) for u in ug)} {'deliver' if len(ug) > 1 else 'delivers'} natural gas in {n}. "
+                    + ' '.join(f"{E(u['label'])} standard price: {price(u['def'], u)}.{std_until(u)}" for u in ug if u.get('def'))))
+    if isps:
+        wired = [x for x in isps if x[1] in ('Fiber', 'Cable') and x[3] >= .1]
+        faq.append((f"What home internet is available in {c['name']}?",
+                    f"{len(isps)} providers serve at least some homes in {n}'s ZIP codes, besides satellite"
+                    + (f", including {', '.join(E(x[0]) + ' ' + x[1].lower() for x in wired[:3])}" if wired else '')
+                    + '. What you can get depends on your street address. <a href="../internet.html">Check plans by ZIP</a>.'))
     title = f"{c['name']}, Ohio Electric, Gas & Internet Rates: Compare Offers | Ratebird"
     desc = (f"Compare electricity, natural gas and internet in {c['name']}, Ohio. "
             + (f"{ue[0]['label']} standard price {price(ue[0]['def'], ue[0])}, " if ue and ue[0].get('def') else '')
             + f"every supplier offer from PUCO, updated {UPDATED}.")
     h1 = f'{E(c["name"])}, Ohio electricity, gas and internet rates'
     sub = f'Who serves {E(c["name"])}, the standard prices, and the lowest fixed offers today. Updated {UPDATED}.'
-    return page(f"ohio/{slug(c['name'])}.html", title, desc, h1, sub, body, crumbs=[('Ohio rates', './'), (c['name'], None)])
+    return page(f"ohio/{slug(c['name'])}.html", title, desc, h1, sub, body, crumbs=[('Ohio rates', './'), (c['name'], None)], faq=faq)
 
 
 def hub():
