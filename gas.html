@@ -251,7 +251,7 @@ main.pre .boxes,main.pre #mem,main.pre .sharer,main.pre #nxBar,main.pre #howS,ma
 <p class="hint" id="mem" hidden>We remember what you type on this device only, so it's here next time. <button type="button" class="lnk" id="forget">Forget it</button></p>
 <p class="sharer"><button type="button" class="shareb" id="shareB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share my results</button> <span class="small" id="shareMsg" aria-live="polite"></span></p>
 <section class="nxbar" id="nxBar" aria-label="Check your other bills"></section>
-<details class="gloss" id="howS"><summary>How we figure savings</summary><p>Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. The "Lowest fixed offer" box counts only offers with a fixed price for 6 months or more, no teaser price and no monthly fee.</p></details>
+<details class="gloss" id="howS"><summary>How we figure savings</summary><p>Percentages compare price per unit and hold at any usage. Tap any percentage to see the math. Dollar figures are estimates at the usage shown (change it above to match your bill), not guarantees, and cover supply only. Delivery charges stay the same no matter who supplies you. The green box shows our "Best for most people" pick (fixed 12+ months, no cancel or monthly fee) when one beats your rate, otherwise the lowest fixed offer of 6+ months, no teaser price and no monthly fee. Savings on contracts shorter than a year are shown over the contract, not per year.</p></details>
 <details class="gloss" id="gloss"><summary>What do Fixed, Variable and Teaser mean?</summary><dl>
 <dt>Fixed price</dt><dd>The price per unit stays the same for the whole contract (the term). When the term ends, most suppliers move you to a new price, often variable, unless you pick another plan. Ratebird can remind you before that happens.</dd>
 <dt>Variable price</dt><dd>The price can change during the contract, usually every month, for as long as you stay. The rate shown is only today's starting price, so the savings shown are based on today's price and could shrink or flip later. Month-to-month variable plans let you leave anytime; a variable plan with a term (say 12 months) can still change every month during those 12 months.</dd>
@@ -487,16 +487,22 @@ function render(){
     me.className='box me '+(d>3?'bad':'ok');
     $('meSub').innerHTML=d>3?'<button type="button" class="lnk" id="seeO">See offers that beat your rate &darr;</button>':'Compared with your utility\'s standard price.';
   }else{me.className='box me';$('meBig').textContent='';$('meSub').innerHTML='Type the supply rate from your bill (<a href="bill.html" rel="noopener" target="_blank">where to find it</a>). Never switched? Leave it blank and we compare to the standard price.';}
-  // Lowest fixed offer (6+ mo, no teaser, no monthly fee) vs baseline
-  const best=rows.filter(fx6).sort((a,b)=>a.c-b.c)[0];
+  // One recommendation: the table's "Best for most people" pick (fixed 12+ months, no fees) when one beats the baseline,
+  // else the lowest fixed offer of 6+ months. Savings are always over the locked term (or a year for 12+ month terms).
+  const lo=f=>rows.filter(o=>o.c<base&&!o.bundle&&f(o)).sort((a,b)=>a.c-b.c)[0];
+  const isTop=o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee&&!o.etf;
+  const top=lo(isTop),best=top||rows.filter(fx6).sort((a,b)=>a.c-b.c)[0];
+  const sav=o=>m0((base-o.c)*(shortK(o)?o.term:12))+(shortK(o)?` less over ${o.term} months`:' less a year');
+  $('bBest').querySelector('h2').textContent=top?'Best for most people':'Lowest fixed offer, 6+ months';
   if(best&&best.c<base){
     $('bestBig').innerHTML=`<button type="button" class="pq" data-k="o" data-id="${best.id}">${pc(base-best.c)} cheaper</button>`;
-    $('bestSub').textContent=`than ${vs}. ${r4u(best.p,unit)}, fixed ${best.term} months. ${best.s}, ${best.etf?'$'+best.etf+' to cancel':'no cancel fee'}. Estimated ${shortK(best)?m0((base-best.c)*best.term)+' less over the term':m0((base-best.c)*12)+' a year less'}.`;
-    $('bestGo').innerHTML=best.url?`<a class="go" data-sw="${esc(best.s)}" data-term="${best.term||0}" href="${esc(best.url)}" target="_blank" rel="noopener">Switch →</a>${lookFor(best)}`:'';
+    $('bestSub').textContent=`than ${vs}. ${r4u(best.p,unit)}, fixed ${best.term} months. ${best.s}, ${best.etf?'$'+best.etf+' to cancel':'no cancel fee'}. Estimated ${sav(best)}.`;
+    const sh=top&&rows.filter(o=>fx6(o)&&o.term<12&&o.c<best.c).sort((a,b)=>a.c-b.c)[0];
+    $('bestGo').innerHTML=(best.url?`<a class="go" data-sw="${esc(best.s)}" data-term="${best.term||0}" href="${esc(best.url)}" target="_blank" rel="noopener">Switch →</a>${lookFor(best)}`:'')
+      +(sh?`<p class="lf small">Shorter option: ${esc(sh.s)}, ${r4u(sh.p,unit)} for ${sh.term} months (${pc(base-sh.c)} cheaper, est. ${sav(sh)}). It's in the list below.</p>`:'');
   }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
   // Compare
   // Our picks only ever show offers that cost less than your rate (or the standard price).
-  const lo=f=>rows.filter(o=>o.c<base&&!o.bundle&&f(o)).sort((a,b)=>a.c-b.c)[0];
   // Same offer winning several picks shares one column; empty slots are filled with runners-up from other suppliers so there are always up to 4.
   const seen=new Set(),cols=[];
   const PK=[['Best for most people',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee&&!o.etf,1],['Lowest rate',o=>!o.intro],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];
@@ -555,10 +561,10 @@ function zipCheck(){
     const idx=L.map(n=>names.indexOf(n)).filter(i=>i>=0);
     let h='';
     if(!idx.length)h=el?`In ${z}, power comes from a city utility or co-op. Those aren't part of Ohio's shopping program, so there are no supplier offers to compare.`:`PUCO lists only small local gas companies around ${z}. They aren't on Ohio's comparison chart, so there are no supplier offers to compare.`;
-    else{ready();if(!idx.includes(+$('util').value)){$('util').value=idx[0];LIM=10;CMP.clear();render()}
+    else{if(idx.length===1)ready();if(!idx.includes(+$('util').value)){$('util').value=idx[0];LIM=10;CMP.clear();render()}
       const nm=i=>esc(utils()[i].name.replace(/ \(.*\)/,''));
       h=idx.length===1?`<b>${nm(idx[0])}</b> is the ${kind} utility for ${z}. We picked it for you below.`
-       :`${z} is split between ${idx.map(nm).join(' and ').replace(/ and (?=.* and )/g,', ')}. Which one is on your ${kind} bill?<br>`+idx.map(i=>`<button type="button" class="zb" data-u="${i}" aria-pressed="${+$('util').value===i}">${nm(i)}</button>`).join('');
+       :`${z} is split between ${idx.map(nm).join(' and ').replace(/ and (?=.* and )/g,', ')}. Which one is on your ${kind} bill?<br>`+idx.map(i=>`<button type="button" class="zb" data-u="${i}" aria-pressed="${READY&&+$('util').value===i}">${nm(i)}</button>`).join('');
       if(el&&Z.c)h+=`<br><span class="small">Some homes in ${z} get power from a city utility or co-op instead. If your bill isn't from ${idx.length>1?'one of these':'this company'}, you can't shop for a supplier.</span>`;
       if(!el)h+=`<br><span class="small">Gas is matched by county, so check the company name on your gas bill.</span>`;}
     box.innerHTML=h;box.hidden=false;watchSync()};
@@ -599,7 +605,7 @@ function scanNote(){let s='',e='';try{s=sessionStorage.getItem('rbScan');e=sessi
  try{sessionStorage.removeItem('rbScan')}catch(_){}}
 
 $('cGo').addEventListener('click',()=>{const r=calcR();if(!r)return;$('rate').value=r[0].toFixed(4);$('use').value=Math.round(r[1]);$('use').dispatchEvent(new Event('input'));$('rate').dispatchEvent(new Event('input'));$('calc').open=false;$('rate').focus()});
-document.addEventListener('click',e=>{const b=e.target.closest('.zb');if(!b)return;$('util').value=b.dataset.u;LIM=10;CMP.clear();render();document.querySelectorAll('.zb').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.addEventListener('click',e=>{const b=e.target.closest('.zb');if(!b)return;ready();$('util').value=b.dataset.u;LIM=10;CMP.clear();render();document.querySelectorAll('.zb').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 function setCat(c){cat=c;if(TIP)showTip(null);CMP.clear();fill();if(SEL[c]!=null&&$('util').options[SEL[c]])$('util').value=SEL[c];$('use').value=USE[c];$('rate').value=RATE[c];render();zipCheck()}
 // Keep what you typed when you switch between the Electric and Gas pages.
 function memShow(){let k=!!($('zip').value||$('rate').value||$('use').value);try{const o=JSON.parse(localStorage.getItem('rbState')||'null')||{},n=JSON.parse(localStorage.getItem('rbNet')||'null')||{};k=k||!!(localStorage.getItem('rbZip')||Object.values(o.RATE||{}).some(Boolean)||Object.values(o.USE||{}).some(Boolean)||n.pay||n.spd)}catch(_){}$('mem').hidden=!k}

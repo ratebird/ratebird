@@ -36,8 +36,11 @@
     } else if (cat === 'gas' && i == null) return { cat };
     const u = L[i == null ? 0 : i]; if (!u) return { cat };
     const rate = rateOf(cat, typed), base = rate || u.def, use = parseFloat(st.USE && st.USE[cat]) || USE[cat];
-    const best = u.offers.filter(o => /fixed/i.test(o.t) && (o.term || 0) >= 6 && !o.intro && !o.fee && !o.bundle && o.p < base).sort((a, b) => a.p - b.p)[0];
-    return { cat, util: u.name.replace(/ \(.*\)/, ''), save: best ? (base - best.p) * use * 12 : 0, has: !!rate, use, unit: u.unit, sure: i != null || !!z };
+    // Same pick as the main page: "Best for most people" (fixed 12+ months, no fees), else the lowest fixed 6+ months.
+    const ok = o => /fixed/i.test(o.t) && !o.intro && !o.fee && !o.bundle && o.p < base, by = (a, b) => a.p - b.p;
+    const best = u.offers.filter(o => ok(o) && (o.term || 0) >= 12 && !o.etf).sort(by)[0] || u.offers.filter(o => ok(o) && (o.term || 0) >= 6).sort(by)[0];
+    const mo = best ? (best.term < 12 ? best.term : 12) : 12;
+    return { cat, util: u.name.replace(/ \(.*\)/, ''), save: best ? (base - best.p) * use * mo : 0, span: mo < 12 ? `over ${mo} months` : 'a year', has: !!rate, use, unit: u.unit, sure: i != null || !!z };
   }
 
   // Internet: the plan with the lowest average monthly price over 2 years (first-year price, then the
@@ -74,8 +77,8 @@
     }
     if (e.none) return 'Your ZIP gets it from a city utility or co-op, so there are no supplier offers to compare.';
     if (!e.util) return 'Pick your utility to see what you could save.';
-    const how = `lowest fixed offer vs ${e.has ? 'your rate' : `${esc(e.util)}'s standard price`}, at ${Math.round(e.use).toLocaleString('en-US')} ${esc(e.unit)} a month`;
-    return e.save >= 12 ? `${e.sure ? '' : `${esc(e.util)}: `}Could save about <b>${money(e.save)} a year</b>. <span class="small">Estimate: ${how}.</span>`
+    const how = `best fixed offer vs ${e.has ? 'your rate' : `${esc(e.util)}'s standard price`}, at ${Math.round(e.use).toLocaleString('en-US')} ${esc(e.unit)} a month`;
+    return e.save >= 12 ? `${e.sure ? '' : `${esc(e.util)}: `}Could save about <b>${money(e.save)} ${e.span}</b>. <span class="small">Estimate: ${how}.</span>`
       : `No fixed offer beats ${e.has ? 'your rate' : 'the standard price'} by much right now. <span class="small">We can watch it for you.</span>`;
   }
   async function cards(skip) {
