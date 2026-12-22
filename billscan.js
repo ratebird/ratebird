@@ -380,12 +380,48 @@ ${cats.map(sec).join('')}
     };
   }
 
+  // What kind of file this is. Bills saved from a utility's website are usually PDFs; phone
+  // photos are JPG, PNG or HEIC (iPhone). Everything is read here on the device: nothing is uploaded.
+  async function fileKind(file) {
+    const t = (file.type || '').toLowerCase(), n = (file.name || '').toLowerCase();
+    if (t === 'application/pdf' || /\.pdf$/.test(n)) return 'pdf';
+    if (/hei[cf]/.test(t) || /\.hei[cf]$/.test(n)) return 'heic';
+    try {  // a HEIC file with no type or the wrong name
+      const b = new TextDecoder().decode(await file.slice(8, 12).arrayBuffer());
+      if (/^(heic|heix|hevc|hevx|mif1|msf1)$/.test(b)) return 'heic';
+    } catch (_) {}
+    if (/^image\/(jpeg|png|webp|gif|bmp)$/.test(t) || /\.(jpe?g|png|webp|gif|bmp)$/.test(n)) return 'image';
+    return 'other';
+  }
+
+  // Most browsers other than Safari can't open iPhone HEIC photos, so turn them into a JPEG here
+  // on the device first (vendor/heic, loaded only when needed). Safari opens them as they are.
+  async function heicToJpeg(file) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (bmp) { bmp.close && bmp.close(); return file; }
+    progress(6, 'Opening your iPhone photo');
+    if (!root.HeicTo) await loadScript(V + 'heic/heic-to.js');
+    return await root.HeicTo({ blob: file, type: 'image/jpeg', quality: 0.92 });
+  }
+
+  function cantRead(env, why) {
+    document.getElementById('scanBody').innerHTML = `<p><b>${why}</b> We can read a PDF of your bill, or a photo or screenshot saved as JPG, PNG or HEIC.</p>`
+      + '<ul><li>Saved your bill from your utility\'s website? Use the PDF they give you.</li><li>Other file types: take a screenshot of the first page and use that.</li></ul>'
+      + '<p><button type="button" class="btn" id="scanAgain">Pick another file</button></p>'
+      + '<p class="small">You can also type your rate in yourself (<a href="bill.html" target="_blank" rel="noopener">where to find it</a>).</p>';
+    document.getElementById('scanAgain').onclick = () => { env.dialog.close(); env.pick(); };
+    if (root.goatcounter && root.goatcounter.count) root.goatcounter.count({ path: 'bill-read/unreadable', event: true });
+  }
+
   async function run(file, env) {
     const d = env.dialog;
     if (!d.open) d.showModal();
     progress(3, 'Opening your bill');
     try {
-      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+      const kind = await fileKind(file);
+      if (kind === 'other') { cantRead(env, 'This file type can\'t be read.'); return; }
+      const isPdf = kind === 'pdf';
+      if (kind === 'heic') file = await heicToJpeg(file);
       const text = isPdf ? await pdfText(file, progress) : await ocr(file, progress);
       if (!isPdf && root.RBScan.lastConf < 50) {
         document.getElementById('scanBody').innerHTML = `<p><b>This photo is hard to read.</b> For the best result:</p><ul><li>Lay the first page flat in good light, no shadows.</li><li>Fill the screen with the page and hold the phone straight above it.</li><li>Or use the PDF of your bill from your utility's website or app.</li></ul><p><button type="button" class="btn" id="scanAgain">Try another photo</button></p><p class="small">You can also type your rate in yourself (<a href="bill.html" target="_blank" rel="noopener">where to find it</a>).</p>`;
@@ -397,7 +433,7 @@ ${cats.map(sec).join('')}
       if (root.goatcounter && root.goatcounter.count) root.goatcounter.count({ path: 'bill-read/' + (isPdf ? 'pdf' : 'photo') + '/' + (Object.keys(res.bills).length ? 'ok' : 'none'), event: true });
       confirmForm(res, env);
     } catch (e) {
-      document.getElementById('scanBody').innerHTML = `<p><b>Something went wrong reading this file.</b> Try a photo (JPG or PNG) or a PDF, or type your rate in yourself.</p>`;
+      cantRead(env, 'We couldn\'t read this file.');
       if (root.console) console.error(e);
     }
   }
