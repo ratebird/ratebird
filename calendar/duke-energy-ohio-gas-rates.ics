@@ -8,12 +8,12 @@ X-PUBLISHED-TTL:P1D
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 BEGIN:VEVENT
 UID:duke-energy-ohio-gas-rates-20270104@ratebird
-DTSTAMP:20261222T000000Z
+DTSTAMP:20261223T000000Z
 DTSTART;VALUE=DATE:20270104
 DTEND;VALUE=DATE:20270105
 SUMMARY:Duke Energy Ohio (gas): new Standard Service Offer
 DESCRIPTION:Duke Energy Ohio (gas) starts a new Standard Service Offer toda
- y (January 4\, 2027). On 2026-12-22 it was $1.061/ccf. If you pay the stan
+ y (January 4\, 2027). On 2026-12-23 it was $1.061/ccf. If you pay the stan
  dard price\, compare fixed offers before and after it changes. Prices from
   PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio
  /duke-energy-ohio-gas-rates.html

@@ -8,12 +8,12 @@ X-PUBLISHED-TTL:P1D
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 BEGIN:VEVENT
 UID:aep-ohio-electricity-rates-20270101@ratebird
-DTSTAMP:20261222T000000Z
+DTSTAMP:20261223T000000Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:AEP Ohio: new Price to Compare
 DESCRIPTION:AEP Ohio starts a new Price to Compare today (January 1\, 2027)
- . On 2026-12-22 it was 10.19¢/kWh. If you pay the standard price\, compar
+ . On 2026-12-23 it was 10.19¢/kWh. If you pay the standard price\, compar
  e fixed offers before and after it changes. Prices from PUCO Apples to App
  les. Ratebird: https://ratebird.github.io/ratebird/ohio/aep-ohio-electrici
  ty-rates.html
