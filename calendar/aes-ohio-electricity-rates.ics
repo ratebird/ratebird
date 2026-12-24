@@ -8,12 +8,12 @@ X-PUBLISHED-TTL:P1D
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 BEGIN:VEVENT
 UID:aes-ohio-electricity-rates-20270601@ratebird
-DTSTAMP:20261223T000000Z
+DTSTAMP:20261224T000000Z
 DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:AES Ohio: new Price to Compare
 DESCRIPTION:AES Ohio starts a new Price to Compare today (June 1\, 2027). O
- n 2026-12-23 it was 10.86¢/kWh. If you pay the standard price\, compare f
+ n 2026-12-24 it was 10.86¢/kWh. If you pay the standard price\, compare f
  ixed offers before and after it changes. Prices from PUCO Apples to Apples
  . Ratebird: https://ratebird.github.io/ratebird/ohio/aes-ohio-electricity-
  rates.html
