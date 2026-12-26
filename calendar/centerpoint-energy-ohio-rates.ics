@@ -15,10 +15,9 @@ SUMMARY:CenterPoint Energy Ohio: new Standard Choice Offer
 DESCRIPTION:CenterPoint Energy Ohio starts a new Standard Choice Offer toda
  y (January 1\, 2027). On 2026-12-25 it was $0.515/ccf. If you pay the stan
  dard price\, compare fixed offers before and after it changes. Prices from
-  PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio
- /centerpoint-energy-ohio-rates.html
-URL:https://ratebird.github.io/ratebird/ohio/centerpoint-energy-ohio-rates.
- html
+  PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/centerpoint
+ -energy-ohio-rates.html
+URL:https://getratebird.com/ohio/centerpoint-energy-ohio-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
