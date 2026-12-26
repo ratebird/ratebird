@@ -15,10 +15,9 @@ SUMMARY:Duke Energy Ohio (electric): new Price to Compare
 DESCRIPTION:Duke Energy Ohio (electric) starts a new Price to Compare today
   (January 1\, 2027). On 2026-12-25 it was 10.49¢/kWh. If you pay the stan
  dard price\, compare fixed offers before and after it changes. Prices from
-  PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio
- /duke-energy-ohio-electricity-rates.html
-URL:https://ratebird.github.io/ratebird/ohio/duke-energy-ohio-electricity-r
- ates.html
+  PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/duke-energy
+ -ohio-electricity-rates.html
+URL:https://getratebird.com/ohio/duke-energy-ohio-electricity-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY

@@ -15,10 +15,9 @@ SUMMARY:Columbia Gas of Ohio: new Standard Choice Offer
 DESCRIPTION:Columbia Gas of Ohio starts a new Standard Choice Offer today (
  December 30\, 2026). On 2026-12-25 it was $0.552/ccf. If you pay the stand
  ard price\, compare fixed offers before and after it changes. Prices from 
- PUCO Apples to Apples. Ratebird: https://ratebird.github.io/ratebird/ohio/
- columbia-gas-of-ohio-rates.html
-URL:https://ratebird.github.io/ratebird/ohio/columbia-gas-of-ohio-rates.htm
- l
+ PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/columbia-gas
+ -of-ohio-rates.html
+URL:https://getratebird.com/ohio/columbia-gas-of-ohio-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
