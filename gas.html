@@ -358,8 +358,8 @@ main.pre .boxes,main.pre #mem,main.pre .sharer,main.pre #nxBar,main.pre #howS,ma
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const m2=n=>'$'+n.toFixed(2);
-const m0=n=>'$'+Math.round(n).toLocaleString();
-let DEFC=1;const pc=d=>Math.round(Math.abs(d)/DEFC*100)+'%';
+const m0=n=>n>0&&n<0.5?'under $1':'$'+Math.round(n).toLocaleString();
+let DEFC=1;const pc=d=>{const v=Math.abs(d)/DEFC*100;return (v>0&&v<0.5?'<1':Math.round(v))+'%'};
 let CTX=null,D=null,cat='electric',UNIT='kWh',LIM=10;const CMP=new Set();let MINE=false;
 // Tap-button filters. 'Show only' buttons narrow the list; 'Hide' buttons start on. x = buttons that can't be on together.
 const FC=[{k:'fix',g:'s',a:'Fixed price',b:'Fixed price only',f:o=>fixed(o),x:['mtm']},{k:'y1',g:'s',a:'12+ months',b:'12+ months only',f:o=>(o.term||0)>=12,x:['mtm']},{k:'mtm',g:'s',a:'No contract',b:'No contract only',f:o=>(o.term||0)<=1,x:['fix','y1']},{k:'etf',g:'s',a:'No cancel fee',b:'No cancel fee only',f:o=>!o.etf},{k:'fee',g:'s',a:'No monthly fee',b:'No monthly fee only',f:o=>!o.fee},{k:'intro',g:'h',a:'Hide teaser prices',b:'Teaser prices hidden',f:o=>!o.intro,on:1},{k:'bund',g:'h',a:'Hide gas + electric only',b:'Gas + electric only hidden',f:o=>!o.bundle,on:1}];
@@ -506,20 +506,21 @@ function render(){
     const sh=top&&rows.filter(o=>fx6(o)&&o.term<12&&o.c<best.c).sort((a,b)=>a.c-b.c)[0];
     $('bestGo').innerHTML=(best.url?`<a class="go" data-sw="${esc(best.s)}" data-term="${best.term||0}" href="${esc(best.url)}" target="_blank" rel="noopener">Switch →</a>${lookFor(best)}`:'')
       +(sh?`<p class="lf small">Shorter option: ${esc(sh.s)}, ${r4u(sh.p,unit)} for ${sh.term} months (${pc(base-sh.c)} cheaper, est. ${sav(sh)}). It's in the list below.</p>`:'');
-  }else{$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No fixed offer beats ${vs} right now. We can watch it for you.`;$('bestGo').innerHTML='';}
+  }else{const nS=rows.filter(o=>o.c<base&&!o.bundle&&fixed(o)&&!o.intro&&(o.term||0)<6).length;$('bestBig').textContent=has?'Keep your rate':'Stay put';$('bestSub').textContent=`No fixed offer of 6 months or more beats ${vs} right now.${nS?` ${nS} shorter fixed offer${nS>1?'s':''} (under 6 months, then the price resets) ${nS>1?'do':'does'}; ${nS>1?'they are':'it is'} in the list below.`:''} We can watch it for you.`;$('bestGo').innerHTML='';}
   // Compare
   // Our picks only ever show offers that cost less than your rate (or the standard price).
   // Same offer winning several picks shares one column; empty slots are filled with runners-up from other suppliers so there are always up to 4.
   const seen=new Set(),cols=[];
+  const ok6=o=>!(fixed(o)&&(o.term||0)<6);// fixed prices that reset in under 6 months stay in the list but are never picks
   const PK=[['Best for most people',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee&&!o.etf,1],['Lowest rate',o=>!o.intro],['Lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro],['Lowest fixed 12+ mo',o=>fixed(o)&&o.term>=12&&!o.intro&&!o.fee],['No contract',o=>(o.term||0)<=1&&!o.etf&&!o.intro&&!o.fee]];
-  if(!MINE)for(const [lab,f,top] of PK){if(cols.length>=4)break;const o=lo(f);if(!o)continue;const ex=cols.find(c=>c.o.id===o.id);if(ex){if(!(ex.top&&lab==='Lowest fixed 12+ mo'))ex.labs.push(lab);continue}cols.push({o,labs:[lab],top});seen.add(o.id)}
+  if(!MINE)for(const [lab,f,top] of PK){if(cols.length>=4)break;const o=lo(x=>ok6(x)&&f(x));if(!o)continue;const ex=cols.find(c=>c.o.id===o.id);if(ex){if(!(ex.top&&lab==='Lowest fixed 12+ mo'))ex.labs.push(lab);continue}cols.push({o,labs:[lab],top});seen.add(o.id)}
   const used=new Set(cols.map(c=>c.o.s));
-  if(!MINE)for(const [lab,f] of [['Next lowest fixed offer',fx6],['Next lowest, no fees',o=>!o.etf&&!o.fee&&!o.intro]]){while(cols.length<4){const o=lo(x=>f(x)&&!seen.has(x.id)&&!used.has(x.s));if(!o)break;cols.push({o,labs:[lab]});seen.add(o.id);used.add(o.s)}}
+  if(!MINE)for(const [lab,f] of [['Next lowest fixed offer',fx6],['Next lowest, no fees',o=>ok6(o)&&!o.etf&&!o.fee&&!o.intro]]){while(cols.length<4){const o=lo(x=>f(x)&&!seen.has(x.id)&&!used.has(x.s));if(!o)break;cols.push({o,labs:[lab]});seen.add(o.id);used.add(o.s)}}
   {const t=cols[0]&&cols[0].top?cols.splice(0,1):[];cols.sort((a,b)=>a.o.c-b.o.c);cols.unshift(...t)}
   for(const id of CMP){if(!seen.has(id)&&rows[id])cols.push({o:rows[id],labs:['Your pick'],mine:true})}
   const picks=cols.filter(c=>!c.mine).length,nm=cols.length-picks,cn=$('cNote');
   $('cMine').setAttribute('aria-pressed',MINE);$('cClr').hidden=!CMP.size;
-  cn.textContent=MINE?(nm?'Showing only the offers you added.':'Add offers with the list above to build your own comparison.'):!picks?`No offer without a teaser price costs less than ${vs} right now, so we have no picks. You can still add any offer yourself.`:picks<4?`Only ${picks} offer${picks>1?'s':''} without a teaser price cost${picks>1?'':'s'} less than ${vs} right now, so we show ${picks} pick${picks>1?'s':''} instead of 4.`:'';cn.hidden=!cn.textContent;
+  cn.textContent=MINE?(nm?'Showing only the offers you added.':'Add offers with the list above to build your own comparison.'):!picks?`No offer without a teaser price or a short (under 6 months) fixed price costs less than ${vs} right now, so we have no picks. You can still add any offer yourself.`:picks<4?`Only ${picks} offer${picks>1?'s':''} without a teaser price or a short (under 6 months) fixed price cost${picks>1?'':'s'} less than ${vs} right now, so we show ${picks} pick${picks>1?'s':''} instead of 4.`:'';cn.hidden=!cn.textContent;
   const fmtT=o=>(fixed(o)?'Fixed':'Variable')+((o.term||0)>1?` ${o.term} mo`:', month to month')+(o.intro?', teaser':'');
   $('cAdd').innerHTML='<option value="">+ Add any offer to compare</option>'+[...rows].sort((a,b)=>a.c-b.c).map(o=>`<option value="${o.id}"${CMP.has(o.id)?' disabled':''}>${esc(o.s)} · ${r4(o.p)} · ${fmtT(o)}${o.fee?` · $${o.fee}/mo fee`:''}${CMP.has(o.id)?' (added)':''}</option>`).join('');
   $('ctab').closest('.cscroll').hidden=!cols.length;
