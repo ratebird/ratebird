@@ -360,11 +360,11 @@ def compose(sections, kinds, period="weekly"):
         first = sorted(notable, key=list(SUBJECTS).index)[0] if notable else None
         subject = h1 + (f": {SUBJECTS[first].lower()}" if first else "")
         hello = "We checked today's prices against what you told us. Here's where things stand."
-    # Buttondown's free template pads its white card 20px on each side; the negative side margins pull the
-    # header back out so it reaches both edges of the card (the naked template that avoids this is paid).
-    head = (f'<a href="{SITE}" style="display:block;margin:0 -20px;text-decoration:none"><img src="{HEADER_IMG}" width="600" '
-            f'alt="Ratebird: we watch your rates, you keep the savings" style="display:block;width:100%;max-width:none;'
-            f'height:auto;border:0;border-radius:0;background:{SLATE};color:#ffffff;{FONT};font-size:22px"></a>')
+    # Sent with Buttondown's "classic" template: the default "modern" one boxes the email in a white card padded
+    # 20px inside, which left gaps beside this header (Gmail strips negative margins; "naked" is paid).
+    head = (f'<a href="{SITE}" style="display:block;text-decoration:none"><img src="{HEADER_IMG}" width="600" '
+            f'alt="Ratebird: we watch your rates, you keep the savings" style="display:block;width:100%;max-width:600px;'
+            f'height:auto;border:0;border-radius:14px 14px 0 0;background:{SLATE};color:#ffffff;{FONT};font-size:22px"></a>')
     intro = (f'<h1 style="margin:20px 0 6px;{FONT};font-size:24px;line-height:1.2;color:{SLATE}">{e(h1)}</h1>'
              f'<p style="margin:0 0 18px;{FONT};font-size:15px;line-height:1.5;color:{MUT}">{e(hello)}</p>')
     to, ask, act = (("weekly", "Want updates more often?", "Switch to the weekly update") if period == "monthly" else
@@ -519,7 +519,7 @@ class BD:
     def send(self, sub_id, subject, body):
         # archival_mode disabled: personal alerts must never appear in the public web archive
         em = self.call("POST", "/emails", {"subject": subject, "body": body, "status": "transactional",
-                                            "archival_mode": "disabled"})
+                                            "archival_mode": "disabled", "template": "classic"})
         self.call("POST", f"/subscribers/{sub_id}/emails/{em['id']}")
 
     def hide_archived(self):
