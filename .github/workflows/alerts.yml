@@ -22,14 +22,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          # A manual run started on another branch tests that branch's code (test mode only, see below).
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'main' }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Send alert emails
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
-          ALERTS_MODE: ${{ inputs.mode || vars.ALERTS_MODE || 'live' }}
+          # Only main can send to real subscribers; a run from any other branch is forced to test mode.
+          ALERTS_MODE: ${{ github.ref != 'refs/heads/main' && 'test' || (inputs.mode || vars.ALERTS_MODE || 'live') }}
           ALERTS_TEST_IDS: ${{ vars.ALERTS_TEST_IDS || 'sub_2011n1fr7d861bzp833k64pwav' }}
           BUTTONDOWN_SUB_CAP: ${{ vars.BUTTONDOWN_SUB_CAP || '100' }}   # set to 1000 after upgrading
         run: python scripts/alerts.py

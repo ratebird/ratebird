@@ -360,6 +360,8 @@ def compose(sections, kinds, period="weekly"):
         first = sorted(notable, key=list(SUBJECTS).index)[0] if notable else None
         subject = h1 + (f": {SUBJECTS[first].lower()}" if first else "")
         hello = "We checked today's prices against what you told us. Here's where things stand."
+    # Sent with Buttondown's "classic" template: the default "modern" one boxes the email in a white card padded
+    # 20px inside, which left gaps beside this header (Gmail strips negative margins; "naked" is paid).
     head = (f'<a href="{SITE}" style="display:block;text-decoration:none"><img src="{HEADER_IMG}" width="600" '
             f'alt="Ratebird: we watch your rates, you keep the savings" style="display:block;width:100%;max-width:600px;'
             f'height:auto;border:0;border-radius:14px 14px 0 0;background:{SLATE};color:#ffffff;{FONT};font-size:22px"></a>')
@@ -472,7 +474,7 @@ def check_links(body):
     """Open every link in an email; return the ones that fail. Used by test mode."""
     import re
     bad = []
-    for url in sorted(set(html.unescape(u) for u in re.findall(r'href="([^"]+)"', body))):
+    for url in sorted(set(html.unescape(u) for u in re.findall(r'href="(https?://[^"]+)"', body))):  # http(s) links only
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (ratebird link check)"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
@@ -517,7 +519,7 @@ class BD:
     def send(self, sub_id, subject, body):
         # archival_mode disabled: personal alerts must never appear in the public web archive
         em = self.call("POST", "/emails", {"subject": subject, "body": body, "status": "transactional",
-                                            "archival_mode": "disabled"})
+                                            "archival_mode": "disabled", "template": "classic"})
         self.call("POST", f"/subscribers/{sub_id}/emails/{em['id']}")
 
     def hide_archived(self):
