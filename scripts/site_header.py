@@ -111,8 +111,9 @@ _FOOT_RE = re.compile(r'(?:<!-- site-footer -->\s*)?<footer\b.*?</footer>(?:\s*<
 
 def footer(up='', data=''):
     links = [('how-we-rank.html', 'How we rank'), ('terms.html#money', "Why it's free"),
-             ('privacy.html', 'Privacy'), ('terms.html', 'Terms'), ('terms.html#contact', 'Contact')]
+             ('privacy.html', 'Privacy'), ('terms.html', 'Terms')]
     nav = ''.join(f'<a href="{up}{h}">{t}</a>' for h, t in links)
+    nav += '<a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a>'
     data = data or "Electric and gas prices from PUCO's Apples to Apples charts. Internet providers from the FCC National Broadband Map."
     return (f'{FOOT_START}\n<footer class="sf"><div class="wrap">\n<nav class="fnav" aria-label="Footer">{nav}</nav>\n'
             f'<p>{data}</p>\n'
