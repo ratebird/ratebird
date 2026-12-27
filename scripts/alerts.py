@@ -360,10 +360,11 @@ def compose(sections, kinds, period="weekly"):
         first = sorted(notable, key=list(SUBJECTS).index)[0] if notable else None
         subject = h1 + (f": {SUBJECTS[first].lower()}" if first else "")
         hello = "We checked today's prices against what you told us. Here's where things stand."
-    # Flush to the card's edges: Buttondown's "naked" template adds no padding around it (see wrap()).
-    head = (f'<a href="{SITE}" style="display:block;text-decoration:none"><img src="{HEADER_IMG}" width="600" '
-            f'alt="Ratebird: we watch your rates, you keep the savings" style="display:block;width:100%;max-width:600px;'
-            f'height:auto;border:0;border-radius:13px 13px 0 0;background:{SLATE};color:#ffffff;{FONT};font-size:22px"></a>')
+    # Buttondown's free template pads its white card 20px on each side; the negative side margins pull the
+    # header back out so it reaches both edges of the card (the naked template that avoids this is paid).
+    head = (f'<a href="{SITE}" style="display:block;margin:0 -20px;text-decoration:none"><img src="{HEADER_IMG}" width="600" '
+            f'alt="Ratebird: we watch your rates, you keep the savings" style="display:block;width:100%;max-width:none;'
+            f'height:auto;border:0;border-radius:0;background:{SLATE};color:#ffffff;{FONT};font-size:22px"></a>')
     intro = (f'<h1 style="margin:20px 0 6px;{FONT};font-size:24px;line-height:1.2;color:{SLATE}">{e(h1)}</h1>'
              f'<p style="margin:0 0 18px;{FONT};font-size:15px;line-height:1.5;color:{MUT}">{e(hello)}</p>')
     to, ask, act = (("weekly", "Want updates more often?", "Switch to the weekly update") if period == "monthly" else
@@ -373,29 +374,9 @@ def compose(sections, kinds, period="weekly"):
     foot = switch + (f'<p style="margin:8px 0 0;{FONT};font-size:12px;line-height:1.5;color:{MUT}">{e(DISCLOSURE)} {e(FOOTER)}</p>'
             f'<p style="margin:8px 0 0;{FONT};font-size:12px;color:{MUT}"><a href="{SITE}" style="color:{BLUE}">ratebird</a> · '
             f'<a href="{SITE}privacy.html" style="color:{BLUE}">Privacy</a></p>')
-    return f"{subject} | Ratebird", wrap(f"{subject} | Ratebird", hello, head, intro + "".join(sections) + foot)
-
-
-def wrap(title, preheader, head, content):
-    """The whole email document. Sent with Buttondown's "naked" template, so nothing is added around it:
-    no masthead, no side padding (the header image reaches both edges of the card). Naked mode requires
-    the {{ unsubscribe_url }} tag, which Buttondown fills in per subscriber."""
-    unsub = (f'<p style="margin:14px 0 0;{FONT};font-size:12px;line-height:1.5;color:{MUT};text-align:center">'
-             f'You get this because you signed up for rate alerts at getratebird.com. '
-             f'<a href="{{{{ unsubscribe_url }}}}" style="color:{MUT};text-decoration:underline">Unsubscribe</a></p>')
-    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<meta name="x-apple-disable-message-reformatting">'
-            f'<title>{e(title)}</title></head>'
-            f'<body style="margin:0;padding:0;background:#eef1f4">'
-            f'<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">{e(preheader)}</div>'
-            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
-            'bgcolor="#eef1f4" style="background:#eef1f4"><tr><td align="center" style="padding:16px 8px 24px">'
-            '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" '
-            f'style="width:100%;max-width:600px;background:#ffffff;border:1px solid {LINE};border-radius:14px">'
-            f'<tr><td style="padding:0">{head}</td></tr>'
-            f'<tr><td style="padding:4px 20px 24px">{content}</td></tr></table>'
-            f'{unsub}</td></tr></table></body></html>')
+    body = (f'<div style="max-width:600px;margin:0 auto">{head}'
+            f'<div style="padding:0 4px">{intro}{"".join(sections)}{foot}</div></div>')
+    return f"{subject} | Ratebird", body
 
 
 # ---------------------------------------------------------------- per subscriber
@@ -493,7 +474,7 @@ def check_links(body):
     """Open every link in an email; return the ones that fail. Used by test mode."""
     import re
     bad = []
-    for url in sorted(set(html.unescape(u) for u in re.findall(r'href="(https?://[^"]+)"', body))):  # http(s) only: skips {{ unsubscribe_url }}
+    for url in sorted(set(html.unescape(u) for u in re.findall(r'href="(https?://[^"]+)"', body))):  # http(s) links only
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (ratebird link check)"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
@@ -538,7 +519,7 @@ class BD:
     def send(self, sub_id, subject, body):
         # archival_mode disabled: personal alerts must never appear in the public web archive
         em = self.call("POST", "/emails", {"subject": subject, "body": body, "status": "transactional",
-                                            "archival_mode": "disabled", "template": "naked"})
+                                            "archival_mode": "disabled"})
         self.call("POST", f"/subscribers/{sub_id}/emails/{em['id']}")
 
     def hide_archived(self):
