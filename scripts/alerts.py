@@ -493,7 +493,7 @@ def check_links(body):
     """Open every link in an email; return the ones that fail. Used by test mode."""
     import re
     bad = []
-    for url in sorted(set(html.unescape(u) for u in re.findall(r'href="([^"]+)"', body))):
+    for url in sorted(set(html.unescape(u) for u in re.findall(r'href="(https?://[^"]+)"', body))):  # http(s) only: skips {{ unsubscribe_url }}
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (ratebird link check)"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
