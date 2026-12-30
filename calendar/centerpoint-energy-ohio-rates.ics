@@ -7,16 +7,16 @@ X-WR-CALNAME:Ratebird: CenterPoint Energy Ohio price changes
 X-PUBLISHED-TTL:P1D
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 BEGIN:VEVENT
-UID:centerpoint-energy-ohio-rates-20270101@ratebird
+UID:centerpoint-energy-ohio-rates-20270201@ratebird
 DTSTAMP:20261230T000000Z
-DTSTART;VALUE=DATE:20270101
-DTEND;VALUE=DATE:20270102
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
 SUMMARY:CenterPoint Energy Ohio: new Standard Choice Offer
 DESCRIPTION:CenterPoint Energy Ohio starts a new Standard Choice Offer toda
- y (January 1\, 2027). On 2026-12-30 it was $0.515/ccf. If you pay the stan
- dard price\, compare fixed offers before and after it changes. Prices from
-  PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/centerpoint
- -energy-ohio-rates.html
+ y (February 1\, 2027). On 2026-12-30 it was $0.495/ccf. If you pay the sta
+ ndard price\, compare fixed offers before and after it changes. Prices fro
+ m PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/centerpoin
+ t-energy-ohio-rates.html
 URL:https://getratebird.com/ohio/centerpoint-energy-ohio-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM

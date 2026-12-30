@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ratebird//Price changes//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Ratebird: Columbia Gas of Ohio price changes
+X-PUBLISHED-TTL:P1D
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+BEGIN:VEVENT
+UID:columbia-gas-of-ohio-rates-20270129@ratebird
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:Columbia Gas of Ohio: new Standard Choice Offer
+DESCRIPTION:Columbia Gas of Ohio starts a new Standard Choice Offer today (
+ January 29\, 2027). On 2026-12-30 it was $0.533/ccf. If you pay the standa
+ rd price\, compare fixed offers before and after it changes. Prices from P
+ UCO Apples to Apples. Ratebird: https://getratebird.com/ohio/columbia-gas-
+ of-ohio-rates.html
+URL:https://getratebird.com/ohio/columbia-gas-of-ohio-rates.html
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Columbia Gas of Ohio: new Standard Choice Offer
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
