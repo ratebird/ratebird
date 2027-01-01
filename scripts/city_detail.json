@@ -1,0 +1,100 @@
+{
+ "Cleveland": {
+  "checked": "2027-01-01",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Enbridge Gas Ohio",
+    "phone": "1-877-542-2630",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: The Illuminating Company",
+    "phone": "1-888-544-4877",
+    "note": "",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: Cleveland Public Power",
+    "phone": "216-664-3156",
+    "note": "",
+    "url": "https://www.cpp.org/Power-Outages"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water emergency: Cleveland Water",
+    "phone": "216-664-3060",
+    "note": "24 hours.",
+    "url": "https://clevelandohio.gov/city-hall/departments/public-utilities/water"
+   },
+   {
+    "group": "Bills",
+    "who": "The Illuminating Company",
+    "phone": "1-800-589-3101",
+    "note": "Mon to Fri, 8 AM to 6 PM",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Bills",
+    "who": "Cleveland Public Power",
+    "phone": "216-664-4600",
+    "note": "",
+    "url": "https://www.cpp.org/Residential"
+   },
+   {
+    "group": "Bills",
+    "who": "Enbridge Gas Ohio",
+    "phone": "1-800-362-7557",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "City electric program (SOPEC)",
+    "phone": "1-888-733-8512",
+    "note": "Join, leave or ask about the program",
+    "url": "https://www.clevelandohio.gov/city-hall/office-mayor/sustainability/programs-resources/sopec"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 601 Lakeside Ave.",
+    "phone": "216-664-2000",
+    "note": "Mon to Fri, 9 AM to 4:30 PM",
+    "url": "https://www.clevelandohio.gov/contact"
+   },
+   {
+    "group": "City services",
+    "who": "Cleveland 311: potholes, streets, missed trash pickup",
+    "phone": "311",
+    "alt_phone": "216-664-2000",
+    "note": "24 hours. Use 216-664-2000 from outside the city.",
+    "url": "https://www.clevelandohio.gov/311/faq"
+   },
+   {
+    "group": "City services",
+    "who": "Streets, trash and parks (Public Works)",
+    "phone": "216-664-2485",
+    "note": "",
+    "url": "https://www.clevelandohio.gov/contact"
+   }
+  ],
+  "region": "northeast"
+ }
+}

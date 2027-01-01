@@ -54,7 +54,8 @@ def link_is_exempt(attrs):
     href = href.group(1) if href else ''
     # data-nx: "Check your other bills" links between Ratebird's own tabs stay in the
     # same tab, like the Electric|Gas|Internet tab bar (Ken 2026-12-21).
-    return (not href or href.startswith('#') or 'data-nx' in attrs
+    # tel: links dial the phone; a new tab would only leave a blank page behind.
+    return (not href or href.startswith(('#', 'tel:')) or 'data-nx' in attrs
             or re.search(r'class=\\?"(wml|wm)\b', attrs) is not None)
 
 
