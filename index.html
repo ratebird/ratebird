@@ -117,7 +117,7 @@ tbody tr:nth-child(even){background:light-dark(#fafafa,#191919)}
 .o-act{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .o-act .go{padding:10px 16px}
 .swipe{display:none}@media(max-width:700px){.swipe{display:inline}}
-.cmp{margin:6px 0 22px}.ptab{margin:26px 0 10px}.ptab .sm{display:block;font-size:13px;color:var(--mut);font-weight:400}.cfold{display:none}@media(max-width:600px){.cfold{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:600;font-size:16px;text-align:left;cursor:pointer}.cfold::after{content:'\25BE';font-size:14px}.cfold[aria-expanded=true]::after{content:'\25B4'}.cmp.fold>:not(.cfold){display:none}}
+.cmp{margin:6px 0 22px}.ptab{margin:26px 0 10px}main.pre .ptab{margin:6px 0 22px}.ptu{display:block;margin:6px 0 0;padding:6px 10px;border:1px solid var(--scar);border-radius:8px;background:none;color:var(--scar);font:inherit;font-size:14px;font-weight:600;cursor:pointer}tr[data-un]{cursor:pointer}.season{margin:0 0 12px;font-size:15px}.season a{font-weight:600}.ptab .sm{display:block;font-size:13px;color:var(--mut);font-weight:400}.cfold{display:none}@media(max-width:600px){.cfold{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:600;font-size:16px;text-align:left;cursor:pointer}.cfold::after{content:'\25BE';font-size:14px}.cfold[aria-expanded=true]::after{content:'\25B4'}.cmp.fold>:not(.cfold){display:none}}
 .cscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
 .ctab{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
 .ctab th,.ctab td{line-height:1.3;padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:150px}
@@ -236,6 +236,7 @@ main.pre .boxes,main.pre #mem,main.pre .sharer,main.pre #nxBar,main.pre #howS,ma
 <!-- /site-header -->
 
 <main class="pre"><div class="wrap">
+<!-- season --><p class="season"><a href="gas.html" data-nx>High heating bill? Check Ohio gas prices &rarr;</a></p><!-- /season -->
 <p class="fresh" id="fresh" hidden></p>
 <div class="controls">
   <div class="z"><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="e.g. 43215"></div>
@@ -561,7 +562,8 @@ function render(){
 let ZIPS=null;
 function sZip(z){try{if(z){localStorage.setItem('rbZip',z);memShow()}else return localStorage.getItem('rbZip')||''}catch(_){return''}}
 if(matchMedia('(max-width:700px)').matches){const fd=document.getElementById('fdet');if(fd)fd.open=false}
-let READY=false;function ready(){if(READY)return;READY=true;document.querySelector('main').classList.remove('pre')}
+let READY=false;function ready(){if(READY)return;READY=true;document.querySelector('main').classList.remove('pre');const pt=document.querySelector('.ptab'),ph=$('ptabHome');if(pt&&ph)ph.replaceWith(pt)}
+document.addEventListener('click',e=>{const tr=e.target.closest('tr[data-un]');if(!tr||e.target.closest('a')||!D)return;const i=utils().findIndex(x=>x.name===tr.dataset.un);if(i<0)return;ready();$('util').value=i;SEL[cat]=i;LIM=10;CMP.clear();render();zHint();document.querySelector('.boxes').scrollIntoView({behavior:'smooth',block:'start'})});
 function zipCheck(){
   const z=$('zip').value.replace(/\D/g,'').slice(0,5),box=$('zmsg');
   if(z.length<5){box.hidden=true;return}
