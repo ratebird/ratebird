@@ -388,7 +388,7 @@ ${cats.map(sec).join('')}
       const v = n => f.querySelector(`[name=${n}]`).value.trim();
       const r = v('r').replace(/[^0-9.]/g, ''), n = v('n').replace(/[^0-9.]/g, '');
       const ni = f.querySelector('[name=n]'), how = ni.value.trim() === ni.dataset.v ? ni.dataset.how : '';
-      env.apply({ cat: c, utility: v('u'), rate: r, usage: n, usageHow: how, contractEnd: v('e') });
+      env.apply({ cat: c, utility: v('u'), rate: r, usage: n, usageHow: how, contractEnd: v('e'), supplier: v('s') });
       env.dialog.close();
     };
   }
