@@ -65,7 +65,7 @@ select,input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:8px 1
 .box .go{margin-top:8px}
 .hint{font-size:13px;color:var(--mut);margin:8px 2px 0}
 .hint:empty{display:none}
-#cmpH{scroll-margin-top:72px}
+#cmpH,#cmpS{scroll-margin-top:72px}
 .calc{margin-top:8px;font-size:13px}.calc summary{cursor:pointer;color:#2B76BD;font-weight:700}
 .calc .cin{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}.calc .cin label{flex:1 1 120px;font-size:13px;font-weight:600;color:var(--mut);margin:0}.calc .cin input{width:100%;margin-top:2px}
 .calc p{margin:4px 0}.calc #cGo{margin-top:4px}
@@ -117,7 +117,7 @@ tbody tr:nth-child(even){background:light-dark(#fafafa,#191919)}
 .o-act{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .o-act .go{padding:10px 16px}
 .swipe{display:none}@media(max-width:700px){.swipe{display:inline}}
-.cmp{margin:6px 0 22px}
+.cmp{margin:6px 0 22px}.cfold{display:none}@media(max-width:600px){.cfold{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:600;font-size:16px;text-align:left;cursor:pointer}.cfold::after{content:'\25BE';font-size:14px}.cfold[aria-expanded=true]::after{content:'\25B4'}.cmp.fold>:not(.cfold){display:none}}
 .cscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
 .ctab{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
 .ctab th,.ctab td{line-height:1.3;padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:150px}
@@ -253,9 +253,10 @@ main.pre .boxes,main.pre #mem,main.pre .sharer,main.pre #nxBar,main.pre #howS,ma
 </div>
 <p class="hint" id="mem" hidden>We remember what you type on this device only, so it's here next time. <button type="button" class="lnk" id="forget">Forget it</button></p>
 <p class="sharer"><button type="button" class="shareb" id="shareB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share my results</button> <span class="small" id="shareMsg" aria-live="polite"></span></p>
-<section class="cmp" aria-labelledby="cmpH">
+<section class="cmp fold" id="cmpS" aria-labelledby="cmpH">
   <p class="catb" data-cb></p>
   <h2 id="cmpH">Compare side by side</h2>
+  <button type="button" class="cfold" id="cFold" aria-expanded="false" aria-controls="cmpS">Compare our picks side by side</button>
   <p class="small" style="margin:0 0 8px"><button type="button" class="lnk" id="cWhy" aria-expanded="false" aria-controls="cHow">How we pick</button><span class="swipe"> · Swipe sideways to see every column.</span></p>
   <div class="small chow" id="cHow" hidden><p>Our picks for your utility, lined up. Every pick costs less than your rate (or the standard price, if you left your rate blank), and none are teaser prices. Want something else? Add any offer from the list, or tap "+ Compare" on an offer below.</p><ul><li><b>Best for most people:</b> the lowest price that stays the same for at least a year, with no cancel fee and no monthly fee. It always comes first; the other picks are lined up cheapest first.</li><li><b>Lowest rate:</b> the lowest price per unit, monthly fee included.</li><li><b>Lowest, no fees:</b> the lowest price with no cancel fee and no monthly fee.</li><li><b>Lowest fixed 12+ mo:</b> the lowest price that stays the same for at least a year, with no monthly fee.</li><li><b>No contract:</b> the lowest month-to-month offer with no fees. You can leave any time, but the price can change monthly.</li><li>If one offer wins two picks, it gets one column, and the next lowest offers from other suppliers fill the rest.</li><li>We leave teaser prices out of our picks: their low price usually lasts only a month or a few bills, so it isn't a fair comparison. We also leave out offers you can only get by buying both gas and electric from the supplier. You can still add either yourself.</li><li>Picks depend on your utility (your ZIP picks it), the rate you type and your usage. Two ZIPs with the same utility get the same picks.</li></ul></div>
   <div class="cbar"><label for="cAdd" class="vh">Add an offer to compare</label><select id="cAdd"><option value="">+ Add any offer to compare</option></select><button type="button" id="cMine" aria-pressed="false">Show only my picks</button><button type="button" id="cClr" hidden>Clear my picks</button></div>
@@ -584,7 +585,7 @@ $('zip').addEventListener('input',zipCheck);
 function zHint(){const u=utils()[+$('util').value];$('hint').textContent=(!$('zip').value.trim()&&u)?`Showing ${u.name.replace(/ \(.*\)/,'')}. Enter your ZIP code and we'll pick your utility.`:''}
 $('zip').addEventListener('input',zHint);
 // Jump from the verdict to the side-by-side picks.
-document.addEventListener('click',e=>{if(e.target.closest('#seeO'))$('cmpH').scrollIntoView({behavior:'smooth'})});
+document.addEventListener('click',e=>{if(e.target.closest('#seeO'))$('cmpS').scrollIntoView({behavior:'smooth'})});
 // Work out a rate from one bill's supply charges and usage.
 const CALC0='Add up the charges in the supply or generation part of one bill (not delivery), and enter the usage from the same bill.';
 function calcR(){const S=parseFloat($('cS').value.replace(/[^0-9.]/g,'')),U=parseFloat($('cU').value.replace(/[^0-9.]/g,''));const ok=S>0&&U>0;$('cGo').hidden=!ok;$('cOut').textContent=ok?`That works out to ${r4(S/U)} per ${$('cUl').textContent}.`:CALC0;return ok?[S/U,U]:null}
@@ -631,7 +632,10 @@ $('util').addEventListener('input',()=>{ready();if(TIP){const k=TIP;TIP=null;sho
 $('rate').addEventListener('input',()=>{RATE[cat]=$('rate').value;WRT[cat]=false});$('use').addEventListener('input',()=>{USE[cat]=$('use').value});
 ['util','rate','use'].forEach(i=>$(i).addEventListener('input',()=>{LIM=10;if(i==='util')CMP.clear();render();stSave()}));
 $('fq').addEventListener('input',()=>{LIM=10;render()});
-document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;const id=+b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.offer[open] .addc')].map(x=>x.dataset.id);render();op.forEach(i=>{const d=document.querySelector(`.addc[data-id="${i}"]`);if(d)d.closest('details').open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});$('more').onclick=()=>{LIM+=10;render()};
+document.addEventListener('click',e=>{const b=e.target.closest('.addc,.xbtn');if(!b)return;if(b.classList.contains('addc'))cUnfold();const id=+b.dataset.id;if(b.classList.contains('xbtn')||CMP.has(id))CMP.delete(id);else CMP.add(id);const op=[...document.querySelectorAll('details.offer[open] .addc')].map(x=>x.dataset.id);render();op.forEach(i=>{const d=document.querySelector(`.addc[data-id="${i}"]`);if(d)d.closest('details').open=true});if(!b.classList.contains('xbtn')&&CMP.has(id))$('ctab').closest('.cscroll').scrollLeft=1e5});$('more').onclick=()=>{LIM+=10;render()};
+// Phones: the green box is the answer; the side-by-side table opens on request (Ken 2027-01-01).
+function cUnfold(){$('cmpS').classList.remove('fold');$('cFold').setAttribute('aria-expanded','true')}
+$('cFold').addEventListener('click',()=>{const f=$('cmpS').classList.toggle('fold');$('cFold').setAttribute('aria-expanded',String(!f))});
 $('cAdd').addEventListener('change',e=>{const v=e.target.value;if(v==='')return;CMP.add(+v);render();$('ctab').closest('.cscroll').scrollLeft=1e5});
 $('cMine').onclick=()=>{MINE=!MINE;render()};$('cClr').onclick=()=>{CMP.clear();MINE=false;render()};
 $('cWhy').onclick=()=>{const h=$('cHow'),o=h.hidden;h.hidden=!o;$('cWhy').setAttribute('aria-expanded',o)};
