@@ -1,16 +1,6 @@
 {
  "Cleveland": {
   "checked": "2027-01-01",
-  "photo": {
-   "file": "Cleveland City Hall in 2012.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Cleveland_City_Hall_in_2012.jpg",
-   "original": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Cleveland_City_Hall_in_2012.jpg",
-   "author": "Erik Drost",
-   "license": "CC BY 2.0",
-   "license_url": "https://creativecommons.org/licenses/by/2.0/",
-   "alt": "Cleveland City Hall on Lakeside Avenue, photographed in 2012",
-   "credit": "Photo: Cleveland City Hall, 2012, by Erik Drost, CC BY 2.0, resized"
-  },
   "contacts": [
    {
     "group": "Emergencies",
@@ -110,16 +100,6 @@
  "Columbus": {
   "checked": "2027-01-01",
   "region": "central",
-  "photo": {
-   "file": "Columbus City Hall 10.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Columbus_City_Hall_10.jpg",
-   "original": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Columbus_City_Hall_10.jpg",
-   "author": "pasa47",
-   "license": "CC BY 2.0",
-   "license_url": "https://creativecommons.org/licenses/by/2.0/",
-   "alt": "Columbus City Hall, photographed in 2015",
-   "credit": "Photo: Columbus City Hall, 2015, by pasa47, CC BY 2.0, resized"
-  },
   "city_power": {
    "name": "Columbus Division of Power",
    "customers": "about 17,000, mostly homes",
@@ -216,16 +196,6 @@
  "Cincinnati": {
   "checked": "2027-01-01",
   "region": "southwest",
-  "photo": {
-   "file": "Cincinnati City Hall, Cincinnati, OH (33477363538).jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Cincinnati_City_Hall,_Cincinnati,_OH_(33477363538).jpg",
-   "original": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Cincinnati_City_Hall%2C_Cincinnati%2C_OH_%2833477363538%29.jpg",
-   "author": "Warren LeMay",
-   "license": "CC0",
-   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "alt": "Cincinnati City Hall, photographed in 2019",
-   "credit": "Photo: Cincinnati City Hall, 2019, by Warren LeMay (CC0)"
-  },
   "contacts": [
    {
     "group": "Emergencies",
@@ -302,19 +272,6 @@
  "Toledo": {
   "checked": "2027-01-01",
   "region": "northwest",
-  "photo": {
-   "file": "Toledoskyline.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Toledoskyline.jpg",
-   "original": "https://upload.wikimedia.org/wikipedia/commons/5/52/Toledoskyline.jpg",
-   "author": "Jiminyhopkins",
-   "license": "CC0",
-   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "alt": "Downtown Toledo skyline across the Maumee River",
-   "credit": "Photo: Toledo skyline by Jiminyhopkins (CC0)",
-   "local": "toledo-skyline.webp",
-   "w": 800,
-   "h": 325
-  },
   "contacts": [
    {
     "group": "Emergencies",
@@ -376,16 +333,6 @@
  "Akron": {
   "checked": "2027-01-01",
   "region": "northeast",
-  "photo": {
-   "file": "Downtown Akron & EJ Thomas Hall.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Downtown_Akron_&_EJ_Thomas_Hall.jpg",
-   "original": "https://upload.wikimedia.org/wikipedia/commons/2/20/Downtown_Akron_%26_EJ_Thomas_Hall.jpg",
-   "author": "Dillguy9",
-   "license": "CC0",
-   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "alt": "Downtown Akron with E.J. Thomas Hall, photographed in 2024",
-   "credit": "Photo: Downtown Akron, 2024, by Dillguy9 (CC0)"
-  },
   "contacts": [
    {
     "group": "Emergencies",
@@ -463,16 +410,6 @@
  "Dayton": {
   "checked": "2027-01-01",
   "region": "southwest",
-  "photo": {
-   "file": "Dayton-ohio-city-hall.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Dayton-ohio-city-hall.jpg",
-   "original": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Dayton-ohio-city-hall.jpg",
-   "author": "Tysto",
-   "license": "Public domain",
-   "license_url": "https://commons.wikimedia.org/wiki/File:Dayton-ohio-city-hall.jpg",
-   "alt": "Dayton City Hall",
-   "credit": "Photo: Dayton City Hall by Tysto (public domain)"
-  },
   "contacts": [
    {
     "group": "Emergencies",
