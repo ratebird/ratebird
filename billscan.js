@@ -67,13 +67,25 @@
   }
 
   const RANGE = { electric: [0.025, 0.40], gas: [0.12, 2.5] };
+  // Usage in the site's unit: MCF x 10 = ccf; therms / 1.037 = ccf.
+  function toUse(v, unit) { if (/mcf/i.test(unit)) v *= 10; if (/therm/i.test(unit)) v /= 1.037; return Math.round(v); }
+
+  // A bill's own yearly total or monthly average beats one month's reading (a winter month is far above average).
+  function avgUsage(L, cat) {
+    const u = UNIT_RE[cat], t = L.join('\n'), [lo, hi] = cat === 'electric' ? [50, 6000] : [1, 600];
+    const yr = t.match(new RegExp(`(?:total\\s*)?(?:annual|yearly|12[- ]month)\\s*(?:use|usage|consumption)\\s*:?[^\\d\\n]{0,12}(\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?)\\s*(${u})\\b`, 'i'));
+    if (yr) { const v = toUse(parseFloat(yr[1].replace(/,/g, '')), yr[2]) / 12; if (v >= lo && v <= hi) return { v: Math.round(v), how: 'year' }; }
+    const av = t.match(new RegExp(`(?:avg|average)\\.?\\s*(?:monthly\\s*)?(?:use|usage|consumption)\\s*:?[^\\d\\n]{0,12}(\\d{1,5}(?:\\.\\d+)?)\\s*(${u})\\b`, 'i'));
+    if (av) { const v = toUse(parseFloat(av[1]), av[2]); if (v >= lo && v <= hi) return { v, how: 'average' }; }
+    return null;
+  }
   const UNIT_RE = { electric: 'kwh', gas: 'ccf|mcf|therms?' };
 
   function rateCandidates(L, cat) {
     const u = UNIT_RE[cat], out = [];
     const pats = [
       // 900 kWh @ $0.0950   /  900 kWh x .0950
-      new RegExp(`(\\d{1,6})\\s*(${u})\\s*(?:@|at|x|×|\\*)\\s*\\$?\\s*(\\d{0,2}\\.\\d{2,6})\\s*(¢|cents?)?`, 'i'),
+      new RegExp(`(\\d{1,6}(?:\\.\\d+)?)\\s*(${u})\\s*(?:@|at|x|×|\\*)\\s*\\$?\\s*(\\d{0,2}\\.\\d{2,6})\\s*(¢|cents?)?`, 'i'),
       // $0.0950 per kWh  /  0.0950/kWh  /  9.50 cents per kWh  /  9.5¢/kWh
       new RegExp(`\\$?\\s*(\\d{0,2}\\.\\d{1,6})\\s*(¢|cents?)?\\s*(?:per|/|a)\\s*(${u})\\b`, 'i'),
       // Price to Compare ... is 10.19 cents  (unit may be missing)
@@ -85,7 +97,7 @@
         const m = ln.match(re);
         if (!m) return;
         let num, cents, unit, usage = null;
-        if (k === 0) { usage = +m[1]; unit = m[2]; num = m[3]; cents = !!m[4]; }
+        if (k === 0) { usage = toUse(+m[1], m[2]); unit = m[2]; num = m[3]; cents = !!m[4]; }
         else if (k === 1) { num = m[1]; cents = !!m[2]; unit = m[3]; }
         else { num = m[1]; cents = true; unit = cat === 'electric' ? 'kwh' : 'ccf'; if (!new RegExp(u, 'i').test(near) && !/price\s*to\s*compare/i.test(near)) return; }
         if (!cents && k !== 0 && parseFloat(num) >= 1 && cat === 'electric') cents = true; // "9.50 per kWh" means cents
@@ -125,9 +137,7 @@
       const re = new RegExp(`(\\d{1,6}(?:\\.\\d+)?)\\s*(${u})\\b`, 'ig');
       let m;
       while ((m = re.exec(ln))) {
-        let v = parseFloat(m[1]);
-        if (/mcf/i.test(m[2])) v *= 10;
-        if (/therm/i.test(m[2])) v /= 1.037;
+        const v = toUse(parseFloat(m[1]), m[2]);
         const [lo, hi] = cat === 'electric' ? [50, 6000] : [1, 600];
         if (v < lo || v > hi) continue;
         let score = 0;
@@ -220,8 +230,10 @@
     else cands = cands.filter(c => !c.ptc);
     cands.sort((a, b) => b.score - a.score);
     let rate = cands.length && cands[0].score > 0 ? cands[0].v : null, how = rate ? 'read' : null;
-    let useN = use;
+    const avg = avgUsage(L, cat);
+    let useN = use, useHow = use ? 'month' : null;
     if (rate && cands[0].usage && (!useN || cands[0].score >= 3)) useN = cands[0].usage;
+    if (avg) { useN = avg.v; useHow = avg.how; }
     if (!rate && sup) {
       const d = supplyDollars(L);
       if (d && useN) { const v = d / useN; const [lo, hi] = RANGE[cat]; if (v >= lo && v <= hi) { rate = v; how = 'worked out'; } }
@@ -234,7 +246,7 @@
     if (standard) rate = null;
     return {
       cat, rate: rate == null ? null : +rate.toFixed(cat === 'electric' ? 4 : 4), rateHow: how,
-      usage: useN, supplier: sup, ptc, standard, contractEnd: !both ? contractEnd(t) : sup ? contractEnd(t, sup) : null,
+      usage: useN, usageHow: useHow, supplier: sup, ptc, standard, contractEnd: !both ? contractEnd(t) : sup ? contractEnd(t, sup) : null,
     };
   }
 
@@ -356,7 +368,7 @@
 <label>Supplier<input name="s" value="${esc(r.supplier || (r.standard ? 'None, I pay the standard price' : ''))}" placeholder="Supplier name on your bill"></label>
 <label>Your rate (per ${unit(c)})<input name="r" inputmode="decimal" value="${r.rate != null ? r.rate : ''}" placeholder="${r.standard ? 'Leave blank: standard price' : 'e.g. 0.0950'}"></label>
 ${r.rate == null && !r.standard ? miss : ''}${r.rateHow === 'worked out' ? '<span class="small">Worked out from your supply charges and usage.</span>' : ''}
-<label>Usage this bill (${unit(c)})<input name="n" inputmode="numeric" value="${r.usage != null ? r.usage : ''}"></label>${r.usage == null ? miss : ''}
+<label>${r.usageHow === 'year' ? 'Monthly usage, from your yearly total' : r.usageHow === 'average' ? 'Monthly usage, your bill\'s average' : 'Usage this bill'} (${unit(c)})<input name="n" inputmode="decimal" value="${r.usage != null ? r.usage : ''}" data-v="${r.usage != null ? r.usage : ''}" data-how="${r.usageHow || ''}"></label>${r.usage == null ? miss : ''}
 <label>Contract ends<input name="e" type="month" value="${r.contractEnd || ''}"></label>
 ${r.ptc ? `<p class="small">Standard price printed on your bill: $${r.ptc.toFixed(4)} per ${unit(c)}.</p>` : ''}
 </fieldset>`;
@@ -375,7 +387,8 @@ ${cats.map(sec).join('')}
       const f = b.querySelector('.scanf:not([hidden])'), c = f.dataset.cat;
       const v = n => f.querySelector(`[name=${n}]`).value.trim();
       const r = v('r').replace(/[^0-9.]/g, ''), n = v('n').replace(/[^0-9.]/g, '');
-      env.apply({ cat: c, utility: v('u'), rate: r, usage: n, contractEnd: v('e') });
+      const ni = f.querySelector('[name=n]'), how = ni.value.trim() === ni.dataset.v ? ni.dataset.how : '';
+      env.apply({ cat: c, utility: v('u'), rate: r, usage: n, usageHow: how, contractEnd: v('e') });
       env.dialog.close();
     };
   }
