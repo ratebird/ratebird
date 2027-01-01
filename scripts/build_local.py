@@ -118,6 +118,14 @@ def best(u, base=None):
     return s[0] if s else None
 
 
+def lowest(u, base=None):
+    """The real lowest fixed offer of 6+ months (safe() rules) that costs less than the standard price. Anything
+    labeled "Lowest fixed" must use this, not best(), which prefers 12+ month no-fee offers (coordinator 2027-01-01)."""
+    base = base if base is not None else u.get('def')
+    s = sorted((o for o in u['offers'] if safe(o) and (not base or o['p'] < base)), key=lambda o: o['p'])
+    return s[0] if s else None
+
+
 def alerts_url(u):
     return ('../' if u['cat'] == 'electric' else '../gas.html') + '#alerts'
 
@@ -364,7 +372,7 @@ def utility_page(u):
     std_txt = (f"{price(d, u)} through {(_n - _dt.timedelta(days=1)):%b %-d}; new price not posted yet" if d and _st == 'late' and _n
                else price(d, u) if d else 'not posted')
     desc = (f"{name} {kind} {std_name(u)}: {std_txt}. Compare it with every supplier offer on PUCO's Apples to Apples chart"
-            + (f", lowest fixed {price(b['p'], u)}" if b else '') + ". Updated daily.")
+            + (f", lowest fixed {price(lo['p'], u)}" if (lo := lowest(u)) else '') + ". Updated daily.")
     h1 = f"{E(name)} {kind} rates today"
     sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {DAY}."
     sn = std_name(u)
@@ -732,13 +740,13 @@ def price_table(cat, up=''):
     word = 'electric' if cat == 'electric' else 'natural gas'
     rows = ''
     for u in us:
-        d, b = u.get('def'), best(u)
+        d, b = u.get('def'), lowest(u)
         nxt, per, st = change_info(u)
         end = f'{(nxt - _dt.timedelta(days=1)):%b %-d, %Y}' if nxt else ''
         until = (f'<span class="sm">through {end}</span>' if st == 'posted' and nxt else
                  f'<span class="sm">ended {end}, new price not posted yet</span>' if st == 'late' and nxt else '')
         pl = '<span class="pl">Lowest fixed </span>' if cat == 'gas' else ''
-        low = (pl + price(b['p'], u) + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else (
+        low = (pl + price(b['p'], u) + (f'<span class="pl">, {b["term"]} months</span>' if cat == 'gas' else '') + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else (
             ('<span class="pl">Nothing fixed beats it today</span><span class="wl">None below standard</span>' if cat == 'gas' else 'None below standard') if d else '–')
         pick = f' data-un="{E(u["name"])}"' if cat == 'gas' else ''
         rows += (f'<tr{pick}><td><a href="{up}ohio/{u["slug"]}.html" rel="noopener" target="_blank"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
@@ -753,6 +761,28 @@ def price_table(cat, up=''):
 
 
 PT_START, PT_END = '<!-- price-table -->', '<!-- /price-table -->'
+
+
+def check_lowest_labels(pages):
+    """Fail the build if a "Lowest fixed" price on a built page is not the real lowest fixed 6+ month offer."""
+    bad = []
+    for name, html in pages.items():
+        for u in DATA['utilities']:
+            lo = lowest(u)
+            if not lo:
+                continue
+            real = price(lo['p'], u)
+            # table rows: utility link, standard price cell, then the lowest-fixed cell
+            for m in re.finditer(r'ohio/' + re.escape(u['slug']) + r'\.html"[^>]*><b>[^<]*</b></a></td><td class="n">.*?</td><td class="n">(?:<span class="pl">[^<]*</span>)?([^<]+)', html):
+                if m.group(1) not in (real, 'None below standard'):
+                    bad.append(f'{name}: {u["label"]} table shows {m.group(1)}, lowest is {real}')
+        m = re.search(r'lowest fixed ([0-9.]+¢/kWh|\$[0-9.]+/ccf)', html)
+        if name.startswith('ohio/') and m:
+            u = next((x for x in DATA['utilities'] if name == 'ohio/' + x['slug'] + '.html'), None)
+            if u and lowest(u) and m.group(1) != price(lowest(u)['p'], u):
+                bad.append(f'{name}: description says lowest fixed {m.group(1)}, lowest is {price(lowest(u)["p"], u)}')
+    if bad:
+        sys.exit('Lowest-fixed label check failed:\n' + '\n'.join(bad))
 
 
 def inject_price_tables():
@@ -1247,6 +1277,8 @@ def main():  # noqa: F811
     _main()
     extra()
     inject_price_tables()
+    check_lowest_labels({f: pathlib.Path(f).read_text() for f in ('index.html', 'gas.html')}
+                        | {'ohio/' + u['slug'] + '.html': (OUT / (u['slug'] + '.html')).read_text() for u in DATA['utilities']})
     print('wrote bill.html, how-we-rank.html')
 
 
