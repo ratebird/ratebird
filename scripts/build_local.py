@@ -66,13 +66,15 @@ def short(name):
 
 def ulabel(u):
     n = short(u['name'])
+    if u['name'].startswith('National Fuel'):
+        return u['name']  # new name since Oct 2026: keep 'formerly CenterPoint' visible
     if n == 'Duke Energy Ohio':
         n += ' (electric)' if u['cat'] == 'electric' else ' (gas)'
     return n
 
 
 for u in DATA['utilities']:
-    base = slug(u['name'])
+    base = 'centerpoint-energy-ohio' if u['name'].startswith('National Fuel') else slug(u['name'])  # keep the address Google knows
     u['slug'] = base + ('-electricity-rates' if u['cat'] == 'electric' else '-rates')
     u['label'] = ulabel(u)
 UBY = {u['name']: u for u in DATA['utilities']}
@@ -1035,7 +1037,7 @@ def changes_page(files):
 {CONTRACT_JS}
 <p class="cta"><a class="btn" href="../">Check my electric rate</a> <a class="btn" href="../gas.html">Check my gas rate</a></p>'''
     return page('ohio/price-changes.html', 'When Does My Electric or Gas Price Change? Ohio Price to Compare Dates | Ratebird',
-                "The date each Ohio utility's Price to Compare or Standard Choice Offer changes next, today's price, and a free calendar download with reminders. AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge, CenterPoint.",
+                "The date each Ohio utility's Price to Compare or Standard Choice Offer changes next, today's price, and a free calendar download with reminders. AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge, National Fuel (formerly CenterPoint).",
                 'When does my price change next?', f"The date each Ohio utility's standard electric or gas price changes, with a calendar reminder for each. Updated {DAY}.",
                 body, crumbs=[('Ohio rates', './'), ('Price changes', None)])
 
@@ -1091,7 +1093,7 @@ def bill_page():
 <h2>By utility</h2>
 <div class="boxes">{cards}</div>'''
     return page('bill.html', 'Where to Find Your Electric or Gas Rate on Your Ohio Bill | Ratebird',
-                'How to find your usage, your supply rate and the Price to Compare on an Ohio electric or natural gas bill, with notes for AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge and CenterPoint.',
+                'How to find your usage, your supply rate and the Price to Compare on an Ohio electric or natural gas bill, with notes for AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge and National Fuel (formerly CenterPoint).',
                 'Where to find your rate on your bill', 'Three numbers on your bill tell you if you are overpaying. Here is where to find them.', body)
 
 
@@ -1139,9 +1141,9 @@ import csv as _csv
 GAS_CSV = ROOT / 'ohio' / 'gas-price-history.csv'
 GAS_FIELDS = ['utility', 'period_start', 'period_end', 'price_per_ccf', 'source']
 GAS_KEY = {'Columbia Gas of Ohio': 'Columbia Gas of Ohio', 'Enbridge Gas Ohio (formerly Dominion)': 'Enbridge Gas Ohio',
-           'Duke Energy Ohio (gas)': 'Duke Energy Ohio', 'CenterPoint Energy Ohio': 'CenterPoint Energy Ohio'}
-GAS_SHORT = {'Columbia Gas of Ohio': 'Columbia', 'Enbridge Gas Ohio': 'Enbridge', 'Duke Energy Ohio': 'Duke', 'CenterPoint Energy Ohio': 'CenterPoint'}
-GAS_COLOR = {'Columbia Gas of Ohio': '#2B76BD', 'Enbridge Gas Ohio': '#D9822B', 'Duke Energy Ohio': '#7B4FA6', 'CenterPoint Energy Ohio': '#17907F'}
+           'Duke Energy Ohio (gas)': 'Duke Energy Ohio', 'National Fuel (formerly CenterPoint)': 'National Fuel (formerly CenterPoint)'}
+GAS_SHORT = {'Columbia Gas of Ohio': 'Columbia', 'Enbridge Gas Ohio': 'Enbridge', 'Duke Energy Ohio': 'Duke', 'National Fuel (formerly CenterPoint)': 'National Fuel'}
+GAS_COLOR = {'Columbia Gas of Ohio': '#2B76BD', 'Enbridge Gas Ohio': '#D9822B', 'Duke Energy Ohio': '#7B4FA6', 'National Fuel (formerly CenterPoint)': '#17907F'}
 DUKE_CHANGE = _dt.date(2026, 4, 1)  # Duke moved from gas cost recovery to a standard service offer
 GAS_SOURCES = [('Columbia Gas SCO historical charts', 'https://puco.ohio.gov/utilities/gas/resources/columbia-gas-sco-historical-charts'),
                ('Enbridge Gas Ohio SCO historical chart', 'https://puco.ohio.gov/utilities/gas/resources/enbridge-gas-ohio-sco-historical-chart'),
@@ -1360,10 +1362,10 @@ def gas_history_page():
 <p class="note">These are supply prices per ccf (100 cubic feet), not whole bills. Delivery charges and taxes are extra.</p>
 <h2>Standard gas prices since 2020</h2>
 <div class="gchart">{gas_chart_svg(ser)}</div>
-<p class="note small">Each step is one price period, as PUCO lists it. The dashed line marks Duke's April 1, 2026 change in how it sets its price. CenterPoint's line starts when we began saving its price, because we didn't find a state price history for it.</p>
+<p class="note small">Each step is one price period, as PUCO lists it. The dashed line marks Duke's April 1, 2026 change in how it sets its price. National Fuel's line (CenterPoint until October 2026) starts when we began saving its price, because we didn't find a state price history for it.</p>
 <h2>Prices by year</h2>
 <p>Average standard price per ccf, weighted by the days each price was in effect, with the lowest and highest price that year.</p>
-<p class="note small swipe">Swipe the table to see Duke and CenterPoint.</p>
+<p class="note small swipe">Swipe the table to see Duke and National Fuel.</p>
 {gas_year_table(ser, today)}
 <p class="note small">Duke's 2026 is split at April 1, when its pricing method changed. A dash means fewer than 28 days of prices that year.</p>
 <h2>Compare offers today</h2>
@@ -1374,7 +1376,7 @@ def gas_history_page():
 <p class="note">Free to use. Please credit Ratebird with a link to this page.</p>
 {GAS_PNG_JS}
 <h2>Sources</h2>
-<ul>{src}<li>Current prices and CenterPoint: PUCO's <a href="https://energychoice.ohio.gov/">Apples to Apples</a> chart, which we copy every morning. Updated {DAY}.</li></ul>'''
+<ul>{src}<li>Current prices and National Fuel: PUCO's <a href="https://energychoice.ohio.gov/">Apples to Apples</a> chart, which we copy every morning. Updated {DAY}.</li></ul>'''
     return page('ohio/gas-price-history.html', 'Ohio Natural Gas Prices Chart, 2020 to Today | Ratebird',
                 'See what Columbia Gas, Enbridge and Duke have charged for natural gas supply since 2020, from state records. Free chart and download.',
                 'Ohio natural gas prices by month, 2020 to today',

@@ -22,7 +22,7 @@
     ['Columbia Gas of Ohio', 'gas', /\bColumbia\s*Gas\b|columbiagasohio\.com/i],
     ['Enbridge Gas Ohio (formerly Dominion)', 'gas', /\bEnbridge\b|\bDominion\s*Energy\s*Ohio\b|\bEast\s*Ohio\s*Gas\b/i],
     ['Duke Energy Ohio (gas)', 'gas', /\bDuke\s*Energy\b/i],
-    ['CenterPoint Energy Ohio', 'gas', /\bCenter\s*Point\b|\bVectren\b/i],
+    ['National Fuel (formerly CenterPoint)', 'gas', /\bNational\s*Fuel\b|\bCenter\s*Point\b|\bVectren\b/i],
   ];
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const SUPPLY_WORDS = /generation|supply|supplier|commodity|energy\s*charge|gas\s*cost|price\s*per|your\s*(price|rate)|fixed\s*(price|rate)|variable\s*(price|rate)|contract/i;
@@ -388,7 +388,7 @@ ${cats.map(sec).join('')}
       const v = n => f.querySelector(`[name=${n}]`).value.trim();
       const r = v('r').replace(/[^0-9.]/g, ''), n = v('n').replace(/[^0-9.]/g, '');
       const ni = f.querySelector('[name=n]'), how = ni.value.trim() === ni.dataset.v ? ni.dataset.how : '';
-      env.apply({ cat: c, utility: v('u'), rate: r, usage: n, usageHow: how, contractEnd: v('e') });
+      env.apply({ cat: c, utility: v('u'), rate: r, usage: n, usageHow: how, contractEnd: v('e'), supplier: v('s') });
       env.dialog.close();
     };
   }

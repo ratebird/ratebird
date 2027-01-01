@@ -152,7 +152,7 @@
     if (!head || !body || sc.hidden) { box.hidden = true; return }
     box.hidden = false;
     const n = head.cells.length - 1, rows = [...body.rows];
-    box.querySelector('.ccards').innerHTML = Array.from({ length: n }, (_, j) => `<article class="ccard"><div class="cch">${head.cells[j + 1].innerHTML}</div><dl>${rows.map(r => `<dt>${r.cells[0].textContent}</dt><dd>${r.cells[j + 1] ? r.cells[j + 1].innerHTML : ''}</dd>`).join('')}</dl></article>`).join('');
+    box.querySelector('.ccards').innerHTML = Array.from({ length: n }, (_, j) => `<article class="ccard${head.cells[j + 1].classList.contains('you') ? ' you' : ''}"><div class="cch">${head.cells[j + 1].innerHTML}</div><dl>${rows.map(r => `<dt>${r.cells[0].textContent}</dt><dd>${r.cells[j + 1] ? r.cells[j + 1].innerHTML : ''}</dd>`).join('')}</dl></article>`).join('');
     const row = box.querySelector('.ccards'), was = +box.dataset.n || 0; box.dataset.n = n;
     row.scrollLeft = n > was && was ? row.scrollWidth : 0; upd(box);
   }
