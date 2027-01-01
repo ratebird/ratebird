@@ -60,7 +60,11 @@ def main():
     s = site_header.new_tabs(same_alert_wording(s))
     idx.write_text(s)
     net = ROOT / "internet.html"
-    n = site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True, alerts_hash="alerts-internet"))
+    # Internet-only h1 so search engines see what the page is about (Ken approved 2027-01-01). Home and gas keep theirs.
+    hdr = site_header.render(cur="internet", main_h1=True, alerts_hash="alerts-internet")
+    assert '<h1>Overpaying on your Ohio utility bills?</h1>' in hdr
+    hdr = hdr.replace('<h1>Overpaying on your Ohio utility bills?</h1>', '<h1>Compare Ohio internet providers by ZIP code</h1>')
+    n = site_header.inject(net.read_text(), hdr)
     n = site_header.inject_footer(n, site_header.footer(data='Providers by ZIP from the FCC National Broadband Map (<span id="asof">updated twice a year</span>). Prices are advertised starting prices, <span id="chk"></span>. Availability can differ by street address.'))
     net.write_text(site_header.new_tabs(n))
     for name in ("terms.html", "privacy.html", "alerts-frequency.html", "about.html"):
