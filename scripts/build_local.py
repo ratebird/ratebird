@@ -12,7 +12,7 @@ internet.json, scripts/oh_cities.json (city ZIPs from the Census
     python scripts/build_local.py
 """
 import datetime as _dt
-import html, json, pathlib, re, statistics, sys
+import collections, html, json, pathlib, re, statistics, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import site_header
@@ -46,6 +46,12 @@ def nice(d):
 
 
 DAY = nice(UPDATED)
+try:
+    from zoneinfo import ZoneInfo
+    _ohio_today = _dt.datetime.now(ZoneInfo('America/New_York')).date()
+except Exception:  # no tz data: fall back to the data date
+    _ohio_today = _dt.date.fromisoformat(UPDATED)
+TODAY = max(_dt.date.fromisoformat(UPDATED), _ohio_today)
 
 
 def slug(s):
@@ -234,6 +240,8 @@ def std_until(u):
         return f' It runs through {(nxt - _dt.timedelta(days=1)):%B %-d, %Y}.'
     if st == 'monthly':
         return ' It is reset every month.'
+    if st == 'late' and nxt:
+        return f' It ended {(nxt - _dt.timedelta(days=1)):%B %-d, %Y}, and the new price is not posted yet.'
     return ''
 
 
@@ -312,7 +320,7 @@ def utility_page(u):
     kind = 'electricity' if u['cat'] == 'electric' else 'natural gas'
     tool = '../' if u['cat'] == 'electric' else '../gas.html'
     q = f'?u={E(u["name"])}'
-    stdname = 'Price to Compare' if u['cat'] == 'electric' else 'standard price (Standard Choice Offer or gas cost rate)'
+    stdname = 'Price to Compare' if u['cat'] == 'electric' else f'{std_name(u)} (the gas "price to compare")'
     boxes = f'''<div class="boxes">
 <div class="box"><h2>Standard price</h2><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.</p></div>
 <div class="box best"><h2>{pick_label(b) if b else 'Our pick'}</h2>{f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About {savings(d - b["p"], b, u)} than the standard price, at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else (f'<div class="big">Stay put</div><p>{no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when that changes.</p>' if d else '<p>None today.</p>')}</div>
@@ -320,7 +328,16 @@ def utility_page(u):
 </div>
 <p class="cta"><a class="btn" href="{tool}{q}">Check with the rate on your bill</a></p>'''
     cs = cities_for(u)
-    clinks = ('<h2>Cities served</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in cs) + '</p>') if cs else ''
+    chips = lambda cc: '<p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in cc) + '</p>'
+    if u['cat'] == 'gas':
+        # Gas service is matched by county, so where two gas companies share a county we can't say which one is
+        # the main one (Columbia Gas was listed first for Cleveland and Akron, where Enbridge serves most homes).
+        sole = [c for c in cs if not shared_gas(c, u)]
+        both = [c for c in cs if shared_gas(c, u)]
+        clinks = (('<h2>Cities served</h2>' + chips(sole)) if sole else '') + (
+            ('<h2>' + ('Also serves parts of' if sole else 'Serves parts of') + '</h2><p class="note">Another gas company serves these cities too. Check the company name on your gas bill.</p>' + chips(both)) if both else '')
+    else:
+        clinks = ('<h2>Cities served</h2>' + chips(cs)) if cs else ''
     body = f'''{boxes}
 <h2>Lowest fixed {kind} offers today</h2>
 <p class="note">Fixed price for 6 months or more, no teaser price, no monthly fee, and open to anyone (no gas + electric bundle required), lowest price first. <a href="{tool}{q}">See every offer, including variable and teaser prices</a>.</p>
@@ -329,11 +346,20 @@ def utility_page(u):
 {clinks}
 <h2>How to switch</h2>
 <p>Switching changes only who supplies your {kind}. {E(u['label'])} still delivers it, reads your meter, sends your bill and handles outages, and delivery charges stay the same. Before you sign up, check the price, whether it's fixed, the term, any cancel or monthly fee, and what you pay after the term ends. <a href="../bill.html">Where to find your rate on your bill</a>.</p>'''
-    # Gas pages: "Natural Gas", and no "(gas)" tag after the name ("Duke Energy Ohio (gas) Gas Rates" read badly).
-    name = u['label'] if u['cat'] == 'electric' else re.sub(r'\s*\(gas\)$', '', u['label'])
-    title = f"{name} {'Electricity' if u['cat']=='electric' else 'Natural Gas'} Rates Today: Compare {n_all} Supplier Offers | Ratebird"
-    desc = (f"{u['label']} {kind} standard price is {price(d, u) if d else 'not posted'}. Compare {n_all} supplier offers from PUCO's Apples to Apples chart"
-            + (f", lowest fixed {price(b['p'], u)}" if b else '') + f". Updated {DAY}.")
+    # Search lead 2027-01-01: titles about 60 characters, no daily offer count; people search "price to compare",
+    # also for gas. No "(electric)"/"(gas)" tag after the name.
+    name = re.sub(r'\s*\((electric|gas)\)$', '', u['label'])
+    if u['cat'] == 'electric':
+        title = f"{name} Price to Compare & Electric Supplier Rates"
+    else:
+        title = f"{name}{'' if 'Gas' in name else ' Gas'} Price to Compare & Supplier Rates"
+    if len(title) <= 60:
+        title += ' | Ratebird'
+    _n, _p, _st = change_info(u)
+    std_txt = (f"{price(d, u)} through {(_n - _dt.timedelta(days=1)):%b %-d}; new price not posted yet" if d and _st == 'late' and _n
+               else price(d, u) if d else 'not posted')
+    desc = (f"{name} {kind} {std_name(u)}: {std_txt}. Compare it with every supplier offer on PUCO's Apples to Apples chart"
+            + (f", lowest fixed {price(b['p'], u)}" if b else '') + ". Updated daily.")
     h1 = f"{E(name)} {kind} rates today"
     sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {DAY}."
     sn = std_name(u)
@@ -665,7 +691,7 @@ def change_info(u, today=None):
     Electric Prices to Compare carry a period ("October 1, 2026 through December 31, 2026") in defText;
     gas prices carry one in defPeriod (refresh.py). The new price starts the day after it ends. With no
     period, gas falls back to "about the 1st of next month" since gas prices are set monthly. Returns (next date, period text, 'posted' | 'monthly' | 'late' | None)."""
-    today = today or _dt.date.fromisoformat(UPDATED)
+    today = today or TODAY
     t = re.sub(r'\s+', ' ', u.get('defText', ''))
     m = (re.match(r'([A-Z][a-z]+ \d{1,2}, ?\d{4}) through ([A-Z][a-z]+ \d{1,2}, ?\d{4})', u.get('defPeriod') or '')
          or re.search(r'period(?: of)? ([A-Z][a-z]+ \d{1,2}, ?\d{4}) (?:through|to|-) ([A-Z][a-z]+ \d{1,2}, ?\d{4})', t))
@@ -679,6 +705,52 @@ def change_info(u, today=None):
         nxt = (today.replace(day=1) + _dt.timedelta(days=32)).replace(day=1)
         return nxt, 'Set each month', 'monthly'
     return None, 'Not posted', None
+
+
+GAS_MAIN = {'Cleveland': 'Enbridge Gas Ohio (formerly Dominion)', 'Akron': 'Enbridge Gas Ohio (formerly Dominion)'}
+
+
+def shared_gas(c, u):
+    """True when another gas company also serves a good share of the city's ZIP codes."""
+    if GAS_MAIN.get(c['name']) == u['name']:
+        return False
+    zs = [z for z in c['zips'] if z in ZIPS]
+    others = collections.Counter(n for z in zs for n in ZIPS[z].get('g', []) if n != u['name'])
+    return bool(zs) and any(v / len(zs) >= .3 for v in others.values())
+
+
+def price_table(cat, up=''):
+    """Static price table for the top of index.html (electric) and gas.html (gas), written at build time so the
+    prices and utility links are in the page itself, not only after a ZIP is typed (search lead 2027-01-01)."""
+    us = [u for u in DATA['utilities'] if u['cat'] == cat]
+    word = 'electric' if cat == 'electric' else 'natural gas'
+    rows = ''
+    for u in us:
+        d, b = u.get('def'), best(u)
+        nxt, per, st = change_info(u)
+        end = f'{(nxt - _dt.timedelta(days=1)):%b %-d, %Y}' if nxt else ''
+        until = (f'<span class="sm">through {end}</span>' if st == 'posted' and nxt else
+                 f'<span class="sm">ended {end}, new price not posted yet</span>' if st == 'late' and nxt else '')
+        low = (price(b['p'], u) + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else ('None below standard' if d else '–')
+        rows += (f'<tr><td><a href="{up}ohio/{u["slug"]}.html" rel="noopener" target="_blank"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
+                 f'<td class="n">{price(d, u) if d else "Not posted"}{until}</td><td class="n">{low}</td><td class="n">{beat_count(u)} of {len(u["offers"])}</td></tr>')
+    std = 'Price to Compare' if cat == 'electric' else 'Standard price'
+    return (f'<section class="ptab" aria-labelledby="ptabH"><h2 id="ptabH">Ohio {word} prices today</h2>'
+            f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">{std}</th>'
+            f'<th class="n">Lowest fixed offer, 6+ months</th><th class="n">Offers that beat it</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<p class="note small">From PUCO\'s Apples to Apples chart, updated {DAY}. "Offers that beat it" counts monthly fees. '
+            f'The lowest fixed offer is shown only when it costs less than the standard price. Enter your ZIP above to compare with the rate on your bill.</p></section>')
+
+
+PT_START, PT_END = '<!-- price-table -->', '<!-- /price-table -->'
+
+
+def inject_price_tables():
+    for f, cat in (('index.html', 'electric'), ('gas.html', 'gas')):
+        path = pathlib.Path(f)
+        t = path.read_text()
+        a, z = t.index(PT_START) + len(PT_START), t.index(PT_END)
+        path.write_text(t[:a] + price_table(cat) + t[z:])
 
 
 def std_name(u):
@@ -905,6 +977,7 @@ _main = main
 def main():  # noqa: F811
     _main()
     extra()
+    inject_price_tables()
     print('wrote bill.html, how-we-rank.html')
 
 

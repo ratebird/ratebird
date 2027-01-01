@@ -17,6 +17,7 @@ import site_url
 BASE = site_url.base()  # pages pass through site_header.new_tabs(), which points them at this address first
 
 SWAPS = [
+    ('<h2 id="faqH">Common questions about Ohio electric and gas rates</h2>', '<h2 id="faqH">Common questions about Ohio natural gas rates</h2>'),
     ("<title>Ohio Electric &amp; Gas Rate Checker: Compare Every Supplier Offer | Ratebird</title>",
      # Search Console (Dec 2026): most gas searches say "apples to apples" / "price to compare".
      "<title>Ohio Natural Gas Prices: Apples to Apples Comparison | Ratebird</title>"),
