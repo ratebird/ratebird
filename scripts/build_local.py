@@ -460,7 +460,17 @@ def city_page(c):
                       + f'</p><p><a href="{u["slug"]}.html">All {E(u["label"])} offers</a> · <a href="{tool}?u={E(u["name"])}">Check my rate</a></p></div>')
             lines.append(u)
         multi = ' Which one serves you depends on your street, so check your ZIP.' if len(us) > 1 else ''
-        body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{E(c["name"])} homes are served by {", ".join(E(u["label"]) for u in us)}.{multi}</p><div class="boxes">{cards}</div>'
+        lead = f'{E(c["name"])} homes are served by {", ".join(E(u["label"]) for u in us)}.{multi}'
+        mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_electric') if cat == 'electric' else None
+        if mu:
+            names = [E(u['label']) for u in us] + [f'the city-owned {E(mu["name"])}']
+            lead = (f'{E(c["name"])} has {["one", "two", "three", "four"][len(names) - 1]} electric companies: {", ".join(names[:-1])} and {names[-1]}. '
+                    'Check the name at the top of your bill.')
+            cards += (f'<div class="box"><h3>{E(mu["name"])} (city-owned)</h3><p>If your bill comes from {E(mu["name"])}, you can\'t choose a supplier, '
+                      'so the offers and standard prices on this page don\'t apply to you. You also can\'t join the city\'s group electric program. '
+                      f'Your rates are set by the city. {E(c["name"])} residents can ask to switch to {E(mu["name"])}; the utility reviews each request.</p>'
+                      f'<p><a href="{E(mu["rates"])}">Rates</a> · <a href="{E(mu["switch"])}">Ask to switch</a></p></div>')
+        body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div>'
     isps = isp_city(zs)
     if isps:
         tr = ''
@@ -488,14 +498,25 @@ def city_page(c):
     body += '<p><a href="./">All Ohio cities and utilities</a></p>'
     n = E(c['name'])
     faq = []
-    if ue:
+    mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_electric')
+    if ue and mu:
+        faq.append((f"Who supplies electricity in {c['name']}, Ohio?",
+                    f"{' and '.join(E(u['label']) for u in ue)} and the city-owned {E(mu['name'])} deliver electricity in {n}. "
+                    f"{' and '.join(E(u['label']) for u in ue)} customers can buy the supply part from any certified supplier, or stay on the standard price; "
+                    'their utility still delivers the power, reads the meter and handles outages. '
+                    f"{E(mu['name'])} customers can't choose a supplier."))
+        faq.append((f"Can {mu['name']} customers choose a supplier?",
+                    "No. Ohio's energy choice program does not cover customers of city-owned power systems. "
+                    f'Source: <a href="https://energychoice.ohio.gov/Pages/FAQs.aspx">PUCO Energy Choice Ohio</a>.'))
+    elif ue:
         faq.append((f"Who supplies electricity in {c['name']}, Ohio?",
                     f"{' and '.join(E(u['label']) for u in ue)} {'deliver' if len(ue) > 1 else 'delivers'} electricity in {n}. Ohio lets you buy the supply part from any certified supplier, "
                     'or stay on the standard price. Your utility still delivers your power, reads your meter and handles outages.'))
+    if ue:
         faq.append((f"What is the electric Price to Compare in {c['name']}?",
                     ' '.join(f"{E(u['label'])}: {price(u['def'], u)}.{std_until(u)}" for u in ue if u.get('def')) or 'Not posted today.'))
         faq.append((f"Can I save on electricity in {c['name']}?",
-                    ' '.join(f"{beat_count(u)} of {len(u['offers'])} {E(u['label'])} offers beat the Price to Compare today. {save_line(u)}" for u in ue)))
+                    ' '.join((f"For {E(u['label'])} customers, {beat_count(u)} of {len(u['offers'])} offers beat the Price to Compare today. " if mu else f"{beat_count(u)} of {len(u['offers'])} {E(u['label'])} offers beat the Price to Compare today. ") + save_line(u) for u in ue)))
     if ug:
         faq.append((f"Who supplies natural gas in {c['name']}?",
                     f"{' and '.join(E(u['label']) for u in ug)} {'deliver' if len(ug) > 1 else 'delivers'} natural gas in {n}. "
@@ -570,10 +591,26 @@ def _gas_line(t):
     if not g:
         return ''
     if g.get('nopec'):
-        n = AGG['councils']['NOPEC']['gas'][0]
-        return (f"<p>Gas: {E(t['town'])} is also in NOPEC's gas program for {E(UBY[n['utility']]['label'])} customers, "
-                f"${n['price']:.4f}/ccf ({E(n['term'])}). That is {_vs_std(n['price'], n['utility'], True)}.</p>")
+        here = town_gas_utils(t['town']) or [g['utility']]
+        out = ''
+        for n in AGG['councils']['NOPEC']['gas']:
+            if n['utility'] not in here:
+                continue
+            src = f' Source: <a href="{E(n["url"])}">NOPEC gas prices</a>.' if n.get('url') else ''
+            out += (f"<p>Gas: {E(t['town'])} is also in NOPEC's gas program for {E(UBY[n['utility']]['label'])} customers, "
+                    f"${n['price']:.3f}/ccf ({E(n['term'])}). That is {_vs_std(n['price'], n['utility'], True)}.{src}</p>")
+        return out
     return (f"<p>Gas: {E(g['program'])}, ${g['price']:.3f}/ccf ({E(g['term'])}). That is {_vs_std(g['price'], g['utility'], True)}.</p>")
+
+
+def town_gas_utils(name):
+    """Gas utilities serving at least 10% of a city's ZIP codes (same rule as the city page)."""
+    c = next((c for c in CITIES if c['name'] == name), None)
+    zs = [z for z in (c or {}).get('zips', []) if z in ZIPS]
+    if not zs:
+        return []
+    cnt = collections.Counter(n for z in zs for n in ZIPS[z].get('g', []))
+    return [n for n, v in cnt.items() if v / len(zs) >= .1]
 
 
 def _src(t):
@@ -652,7 +689,7 @@ def aggregation_page():
             '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t ag" id="aggt"><thead><tr><th>Town</th><th>Program and utility</th><th>Price</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>'
             f'<h2>NOPEC prices</h2><p>{E(n["full"])}. {E(n["note"])}</p><ul>{"".join(_nopec_lines())}</ul>'
-            f'<p>NOPEC gas ({E(UBY[n["gas"][0]["utility"]]["label"])}): ${n["gas"][0]["price"]:.4f}/ccf, {E(n["gas"][0]["term"])}. That is {_vs_std(n["gas"][0]["price"], n["gas"][0]["utility"], True)}.</p>'
+            + ''.join(f'<p>NOPEC gas ({E(UBY[g["utility"]]["label"])}): ${g["price"]:.3f}/ccf, {E(g["term"])}. That is {_vs_std(g["price"], g["utility"], True)}. <a href="{E(g["url"])}">Source</a>.</p>' for g in n["gas"]) +
             '<p class="note small">Green Community Choice is offered only in Cleveland Heights, Lakewood, Olmsted Township, Richmond Heights and South Euclid.</p>'
             f'<p class="note small">Sources: <a href="{n["url"]}">NOPEC prices</a>, <a href="{AGG["councils"]["Dynegy"]["url"]}">Dynegy\'s Ohio town list</a> and the program pages linked on each city page. Checked {nice(AGG["checked"])}. '
             'Standard prices are today\'s from PUCO and change on their own schedule; see <a href="price-changes.html">when prices change</a>. '

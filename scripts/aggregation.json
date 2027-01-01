@@ -50,7 +50,18 @@
      "plan": "Standard program",
      "utility": "Columbia Gas of Ohio",
      "price": 0.659,
-     "term": "January to June 2027 meter reads"
+     "term": "January to June 2027 meter reads",
+     "url": "https://www.nopec.org/residents/pricingrates/gas-pricing/columbia-gas-of-ohio"
+    },
+    {
+     "plan": "Standard program",
+     "utility": "Enbridge Gas Ohio (formerly Dominion)",
+     "price": 0.549,
+     "type": "variable",
+     "term": "January to June 2027 meter reads",
+     "note": "$5.49/Mcf on NOPEC's page",
+     "url": "https://www.nopec.org/gas",
+     "checked": "2027-01-01"
     }
    ],
    "url_gas": "https://www.nopec.org/residents/pricingrates/gas-pricing/columbia-gas-of-ohio"
@@ -192,8 +203,8 @@
    "utility": "The Illuminating Company (FirstEnergy)",
    "status": "program",
    "conf": "high",
-   "source": "https://www.clevelandohio.gov/",
-   "checked": "2026-12-21",
+   "source": "https://www.clevelandohio.gov/city-hall/office-mayor/sustainability/programs-resources/sopec",
+   "checked": "2027-01-01",
    "cents": 10.457,
    "type": "fixed",
    "term": "August 2026 to July 2027",
@@ -201,6 +212,14 @@
     "program": "NOPEC",
     "utility": "Columbia Gas of Ohio",
     "nopec": true
+   },
+   "note": "That price is 100% renewable, from AEP Energy, with no fee to join or leave. SOPEC also offers 50% renewable at 10.342¢ and 0% renewable at 10.228¢. It is for Illuminating Company customers only.",
+   "muni_electric": {
+    "name": "Cleveland Public Power",
+    "rates": "https://www.cpp.org/Billing/Rate-Schedule",
+    "switch": "https://www.cpp.org/Residential/Switch-Providers",
+    "source": "https://clevelandohio.gov/city-hall/departments/public-utilities/cleveland-public-power",
+    "checked": "2027-01-01"
    }
   },
   {
