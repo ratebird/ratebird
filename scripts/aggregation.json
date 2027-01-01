@@ -331,7 +331,17 @@
    "cents": 11.53,
    "type": "default",
    "term": "December 2026 to December 2029",
-   "note": "An optional renewable choice is 11.73¢/kWh."
+   "note": "An optional renewable choice is 11.73¢/kWh.",
+   "gas": {
+    "program": "Miami Valley Communications Council (Archer Energy)",
+    "utility": "National Fuel (formerly CenterPoint)",
+    "price": 0.6625,
+    "term": "fixed through May 2027",
+    "note": "No fee to leave.",
+    "source": "https://www.ketteringoh.org/gas-aggregation/",
+    "source2": "https://www.centervilleohio.gov/515/Gas-Aggregation",
+    "checked": "2027-01-01"
+   }
   },
   {
    "town": "Fairfield",
@@ -446,7 +456,16 @@
    "conf": "low",
    "source": "https://www.sopec-oh.gov/rates/huber-heights",
    "checked": "2026-12-21",
-   "note": "SOPEC's page says more information is coming soon."
+   "note": "SOPEC's page says more information is coming soon.",
+   "gas": {
+    "program": "Miami Valley Communications Council (Archer Energy)",
+    "utility": "National Fuel (formerly CenterPoint)",
+    "price": 0.6625,
+    "term": "fixed through May 2027",
+    "note": "No fee to leave.",
+    "source": "https://www.centervilleohio.gov/515/Gas-Aggregation",
+    "checked": "2027-01-01"
+   }
   },
   {
    "town": "Dublin",
@@ -469,6 +488,18 @@
     "program": "NOPEC",
     "utility": "Columbia Gas of Ohio",
     "nopec": true
+   },
+   "muni_electric": {
+    "name": "City of Cuyahoga Falls Electric",
+    "first": true,
+    "text": "If your electric bill comes from the City of Cuyahoga Falls, you can't choose a supplier, so the offers, standard prices and savings on this page don't apply to your electricity.",
+    "links": [
+     [
+      "City electric department",
+      "https://www.cityofcf.com/departments/electric"
+     ]
+    ],
+    "checked": "2027-01-01"
    }
   },
   {
@@ -479,7 +510,31 @@
    "conf": "high",
    "source": "https://www.hamilton-oh.gov/utility-operations",
    "checked": "2026-12-21",
-   "gas_municipal": true
+   "gas_municipal": true,
+   "muni_electric": {
+    "name": "City of Hamilton Electric",
+    "first": true,
+    "text": "If your electric bill comes from the City of Hamilton, you can't choose a supplier, so the offers, standard prices and savings on this page don't apply to your electricity.",
+    "links": [
+     [
+      "City utilities",
+      "https://www.hamilton-oh.gov/utility-operations"
+     ]
+    ],
+    "checked": "2027-01-01"
+   },
+   "muni_gas": {
+    "name": "City of Hamilton Gas",
+    "first": true,
+    "text": "If your gas bill comes from the City of Hamilton, you can't choose a supplier, so the offers, standard prices and savings on this page don't apply to your gas.",
+    "links": [
+     [
+      "City utilities",
+      "https://www.hamilton-oh.gov/utility-operations"
+     ]
+    ],
+    "checked": "2027-01-01"
+   }
   }
  ]
 }
