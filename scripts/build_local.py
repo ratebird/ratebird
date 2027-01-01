@@ -459,17 +459,22 @@ def city_page(c):
                       + (f' {pick_label(b)}: <b>{price(b["p"], u)}</b> from {E(b["s"])}, {b["term"]} months.{sv}' if b else (f' {no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when that changes.' if d else ''))
                       + f'</p><p><a href="{u["slug"]}.html">All {E(u["label"])} offers</a> · <a href="{tool}?u={E(u["name"])}">Check my rate</a></p></div>')
             lines.append(u)
-        multi = ' Which one serves you depends on your street, so check your ZIP.' if len(us) > 1 else ''
+        split = len(us) > 1 and any(not all(u['name'] in ZIPS[z].get(k, []) for u in us) for z in zs)
+        multi = '' if len(us) < 2 else (' Which one serves you depends on your street, so check your ZIP.' if split else
+                                         f' Which one serves you depends on your street, and every {E(c["name"])} ZIP code has both, so check your {"electric" if cat == "electric" else "gas"} bill.')
         lead = f'{E(c["name"])} homes are served by {", ".join(E(u["label"]) for u in us)}.{multi}'
         mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_electric') if cat == 'electric' else None
         if mu:
             names = [E(u['label']) for u in us] + [f'the city-owned {E(mu["name"])}']
             lead = (f'{E(c["name"])} has {["one", "two", "three", "four"][len(names) - 1]} electric companies: {", ".join(names[:-1])} and {names[-1]}. '
                     'Check the name at the top of your bill.')
-            cards += (f'<div class="box"><h3>{E(mu["name"])} (city-owned)</h3><p>If your bill comes from {E(mu["name"])}, you can\'t choose a supplier, '
-                      'so the offers and standard prices on this page don\'t apply to you. You also can\'t join the city\'s group electric program. '
-                      f'Your rates are set by the city. {E(c["name"])} residents can ask to switch to {E(mu["name"])}; the utility reviews each request.</p>'
-                      f'<p><a href="{E(mu["rates"])}">Rates</a> · <a href="{E(mu["switch"])}">Ask to switch</a></p></div>')
+            txt = E(mu['text']) if mu.get('text') else (
+                f'If your bill comes from {E(mu["name"])}, you can\'t choose a supplier, '
+                'so the offers and standard prices on this page don\'t apply to you. You also can\'t join the city\'s group electric program. '
+                f'Your rates are set by the city. {E(c["name"])} residents can ask to switch to {E(mu["name"])}; the utility reviews each request.')
+            lk = mu.get('links') or [['Rates', mu['rates']], ['Ask to switch', mu['switch']]]
+            cards += (f'<div class="box"><h3>{E(mu["name"])} (city-owned)</h3><p>{txt}</p>'
+                      f'<p>{" · ".join(f"<a href=\"{E(u)}\">{E(t)}</a>" for t, u in lk)}</p></div>')
         body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div>'
     isps = isp_city(zs)
     if isps:
