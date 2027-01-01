@@ -529,18 +529,26 @@ def city_page(c):
                                          f' Which one serves you depends on your street, and every {E(c["name"])} ZIP code has both, so check your {"electric" if cat == "electric" else "gas"} bill.')
         ln = [E(u['label']) for u in us]
         lead = f'{E(c["name"])} homes are served by {", ".join(ln[:-1]) + " and " + ln[-1] if len(ln) > 1 else ln[0]}.{multi}'
-        mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_electric') if cat == 'electric' else None
-        if mu:
+        mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_' + cat)
+        if mu and mu.get('first'):
+            # City-run utility first: its customers can't shop, so the offers below are for the others only.
+            who = ', '.join(ln[:-1]) + ' or ' + ln[-1] if len(ln) > 1 else ln[0]
+            lead = (f'{E(c["name"])} runs its own {"electric" if cat == "electric" else "gas"} utility, and {who} also '
+                    f'{"serve" if len(ln) > 1 else "serves"} homes in the city. Check the name at the top of your bill. '
+                    f'The offers and savings below are only for homes billed by {who}.')
+        elif mu:
             names = [E(u['label']) for u in us] + [f'the city-owned {E(mu["name"])}']
             lead = (f'{E(c["name"])} has {["one", "two", "three", "four"][len(names) - 1]} electric companies: {", ".join(names[:-1])} and {names[-1]}. '
                     'Check the name at the top of your bill.')
+        if mu:
             txt = E(mu['text']) if mu.get('text') else (
                 f'If your bill comes from {E(mu["name"])}, you can\'t choose a supplier, '
                 'so the offers and standard prices on this page don\'t apply to you. You also can\'t join the city\'s group electric program. '
                 f'Your rates are set by the city. {E(c["name"])} residents can ask to switch to {E(mu["name"])}; the utility reviews each request.')
             lk = mu.get('links') or [['Rates', mu['rates']], ['Ask to switch', mu['switch']]]
-            cards += (f'<div class="box"><h3>{E(mu["name"])} (city-owned)</h3><p>{txt}</p>'
-                      f'<p>{" · ".join(f"<a href=\"{E(u)}\">{E(t)}</a>" for t, u in lk)}</p></div>')
+            box = (f'<div class="box"><h3>{E(mu["name"])} (city-owned)</h3><p>{txt}</p>'
+                   f'<p>{" · ".join(f"<a href=\"{E(u)}\">{E(t)}</a>" for t, u in lk)}</p></div>')
+            cards = box + cards if mu.get('first') else cards + box
         more = ('<a href="price-changes.html">When the standard price changes next</a>'
                 + (' · <a href="gas-price-history.html">Ohio gas prices since 2020</a>' if cat == 'gas' else ''))
         body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div><p class="note small">{more}</p>'
@@ -576,6 +584,7 @@ def city_page(c):
     n = E(c['name'])
     faq = []
     mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_electric')
+    mg = (AGG_TOWNS.get(c['name']) or {}).get('muni_gas')
     if ue and mu:
         faq.append((f"Who supplies electricity in {c['name']}, Ohio?",
                     f"{' and '.join(E(u['label']) for u in ue)} and the city-owned {E(mu['name'])} deliver electricity in {n}. "
@@ -596,7 +605,9 @@ def city_page(c):
                     ' '.join((f"For {E(u['label'])} customers, {beat_count(u)} of {len(u['offers'])} offers beat the Price to Compare today. " if mu else f"{beat_count(u)} of {len(u['offers'])} {E(u['label'])} offers beat the Price to Compare today. ") + save_line(u) for u in ue)))
     if ug:
         faq.append((f"Who supplies natural gas in {c['name']}?",
-                    f"{' and '.join(E(u['label']) for u in ug)} {'deliver' if len(ug) > 1 else 'delivers'} natural gas in {n}. "
+                    (f"The city-owned {E(mg['name'])} and {' and '.join(E(u['label']) for u in ug)} deliver natural gas in {n}. "
+                     f"{E(mg['name'])} customers can't choose a supplier. " if mg else
+                     f"{' and '.join(E(u['label']) for u in ug)} {'deliver' if len(ug) > 1 else 'delivers'} natural gas in {n}. ")
                     + ' '.join(f"{E(u['label'])} standard price: {price(u['def'], u)}.{std_until(u)}" for u in ug if u.get('def'))))
     if isps:
         wired = [x for x in isps if x[1] in ('Fiber', 'Cable') and x[3] >= .1]
@@ -677,7 +688,11 @@ def _gas_line(t):
             out += (f"<p>Gas: {E(t['town'])} is also in NOPEC's gas program for {E(UBY[n['utility']]['label'])} customers, "
                     f"${n['price']:.3f}/ccf ({E(n['term'])}). That is {_vs_std(n['price'], n['utility'], True)}.{src}</p>")
         return out
-    return (f"<p>Gas: {E(g['program'])}, ${g['price']:.3f}/ccf ({E(g['term'])}). That is {_vs_std(g['price'], g['utility'], True)}.</p>")
+    pr = f"{g['price']:.4f}".rstrip('0') if round(g['price'], 3) != g['price'] else f"{g['price']:.3f}"
+    u = UBY.get(g['utility'])
+    src = ''.join(f' <a href="{E(g[k])}">Source</a>.' for k in ('source', 'source2') if g.get(k))
+    return (f"<p>Gas: {E(g['program'])}, ${pr}/ccf ({E(g['term'])}){' for ' + E(u['label']) + ' customers' if u else ''}. "
+            f"That is {_vs_std(g['price'], g['utility'], True)}.{' ' + E(g['note']) if g.get('note') else ''}{src}</p>")
 
 
 def town_gas_utils(name):
