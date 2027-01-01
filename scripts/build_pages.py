@@ -62,7 +62,7 @@ def main():
     n = site_header.inject(net.read_text(), site_header.render(cur="internet", main_h1=True, alerts_hash="alerts-internet"))
     n = site_header.inject_footer(n, site_header.footer(data='Providers by ZIP from the FCC National Broadband Map (<span id="asof">updated twice a year</span>). Prices are advertised starting prices, <span id="chk"></span>. Availability can differ by street address.'))
     net.write_text(site_header.new_tabs(n))
-    for name in ("terms.html", "privacy.html", "alerts-frequency.html"):
+    for name in ("terms.html", "privacy.html", "alerts-frequency.html", "about.html"):
         f = ROOT / name
         t = f.read_text()
         # Same header and bill tabs as every other page (Ken's rule), not just the wordmark.

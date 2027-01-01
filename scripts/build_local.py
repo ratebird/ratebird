@@ -618,7 +618,7 @@ def main():
     sm = [BASE, 'gas.html', 'internet.html', 'bill.html', 'how-we-rank.html', 'ohio/'] + \
          ['ohio/' + n for n in sorted(pages) if n != 'index.html']
     urls = ''.join(f'  <url><loc>{u if u.startswith("http") else BASE + u}</loc><lastmod>{UPDATED}</lastmod></url>\n' for u in sm)
-    urls += f'  <url><loc>{BASE}privacy.html</loc></url>\n  <url><loc>{BASE}terms.html</loc></url>\n'
+    urls += f'  <url><loc>{BASE}about.html</loc></url>\n  <url><loc>{BASE}privacy.html</loc></url>\n  <url><loc>{BASE}terms.html</loc></url>\n'
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
     print(f'wrote {len(pages)} pages')
 

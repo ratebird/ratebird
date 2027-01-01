@@ -110,7 +110,7 @@ _FOOT_RE = re.compile(r'(?:<!-- site-footer -->\s*)?<footer\b.*?</footer>(?:\s*<
 
 
 def footer(up='', data=''):
-    links = [('how-we-rank.html', 'How we rank'), ('terms.html#money', "Why it's free"),
+    links = [('about.html', 'About'), ('how-we-rank.html', 'How we rank'), ('terms.html#money', "Why it's free"),
              ('privacy.html', 'Privacy'), ('terms.html', 'Terms')]
     nav = ''.join(f'<a href="{up}{h}">{t}</a>' for h, t in links)
     nav += '<a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a>'
