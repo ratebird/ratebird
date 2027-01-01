@@ -721,6 +721,8 @@ def town_status(t):
                 f"Homes in the area served by {E(UBY[t['utility']]['label'])} can shop as usual.{_src(t)}</p>")
     if st == 'none':
         return f'<p>We found no town program for {name} when we last checked ({nice(t["checked"])}).</p>'
+    if st == 'paused':
+        return f"<p><b>Paused.</b> {name}'s town electric program is paused.{note}{_src(t)}</p>"
     if st == 'unconfirmed':
         return (f"<p>{name} has had a town program ({E(t['program'])}), but we can't confirm its current price or term.{note} "
                 f"Check the supplier name and price on your bill.{_src(t)}</p>")
@@ -746,7 +748,7 @@ def town_block(name):
     if not t:
         return (h + f'<p>We have not checked {E(name)} yet. Many Ohio towns have a program, and residents are signed up '
                 'automatically unless they picked their own supplier.</p>' + how + more)
-    return h + town_status(t) + _gas_line(t) + ('' if t['status'] == 'municipal' else how) + more
+    return h + town_status(t) + _gas_line(t) + ('' if t['status'] in ('municipal', 'paused') else how) + more
 
 
 def aggregation_page():
@@ -758,6 +760,8 @@ def aggregation_page():
             pr = 'City-owned utility: no supplier choice'
         elif st == 'none':
             pr = 'No program found'
+        elif st == 'paused':
+            pr = 'Paused: back on the standard price'
         elif st == 'unconfirmed':
             pr = 'Not confirmed: check your bill'
         elif t.get('cents'):
