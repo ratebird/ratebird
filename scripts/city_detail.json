@@ -855,5 +855,357 @@
     "url": "https://lakewoodoh.gov/public-works/"
    }
   ]
+ },
+ "Beavercreek": {
+  "checked": "2027-01-01",
+  "region": "southwest",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? National Fuel (formerly CenterPoint)",
+    "phone": "1-800-838-0933",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.nationalfuel.com/corporate/location-and-phone-numbers/"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: AES Ohio",
+    "phone": "1-877-468-8243",
+    "note": "24 hours",
+    "url": "https://aes-ohio.com/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water or sewer emergency: Greene County",
+    "phone": "937-562-7450",
+    "note": "Answered after hours by county dispatch",
+    "url": "https://www.greenecountyohio.gov/317/Sanitary-Engineering"
+   },
+   {
+    "group": "Bills",
+    "who": "AES Ohio",
+    "phone": "1-800-433-8500",
+    "note": "Mon to Fri, 8 AM to 5 PM",
+    "url": "https://aes-ohio.com/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "National Fuel (formerly CenterPoint)",
+    "phone": "1-800-838-0933",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.nationalfuel.com/corporate/location-and-phone-numbers/"
+   },
+   {
+    "group": "Bills",
+    "who": "Water and sewer bill: Greene County",
+    "phone": "937-562-7457",
+    "note": "",
+    "url": "https://www.greenecountyohio.gov/317/Sanitary-Engineering"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 1368 Research Park Dr.",
+    "phone": "937-427-5500",
+    "note": "8 AM to 5 PM",
+    "url": "https://beavercreekohio.gov/816/New-Resident"
+   },
+   {
+    "group": "City services",
+    "who": "Public Services",
+    "phone": "937-427-5540",
+    "note": "After hours or emergency: 937-426-1225",
+    "url": "https://beavercreekohio.gov/Directory.aspx?did=27"
+   }
+  ]
+ },
+ "Euclid": {
+  "checked": "2027-01-01",
+  "region": "northeast",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Enbridge Gas Ohio",
+    "phone": "1-877-542-2630",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: The Illuminating Company",
+    "phone": "1-888-544-4877",
+    "note": "Or text OUT to 544487",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water main break: Cleveland Water",
+    "phone": "216-664-3060",
+    "note": "24 hours",
+    "url": "https://www.clevelandwater.com/customer-service/faqs"
+   },
+   {
+    "group": "Bills",
+    "who": "The Illuminating Company",
+    "phone": "1-800-589-3101",
+    "note": "Mon to Fri, 8 AM to 6 PM",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Bills",
+    "who": "Enbridge Gas Ohio",
+    "phone": "1-800-362-7557",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "Water and sewer bill: Cleveland Water",
+    "phone": "216-664-3130",
+    "note": "Mon to Fri, 7:30 AM to 5:30 PM",
+    "url": "https://www.clevelandwater.com/customer-service/faqs"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 585 E. 222nd St.",
+    "phone": "216-289-2700",
+    "note": "",
+    "url": "https://www.cityofeuclid.gov/department-directory"
+   },
+   {
+    "group": "City services",
+    "who": "Service Department: streets and sewers",
+    "phone": "216-289-2800",
+    "note": "Mon to Fri, 7:30 AM to 3:30 PM",
+    "url": "https://www.cityofeuclid.gov/streets-and-sewers"
+   }
+  ]
+ },
+ "Mentor": {
+  "checked": "2027-01-01",
+  "region": "northeast",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Enbridge Gas Ohio",
+    "phone": "1-877-542-2630",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: The Illuminating Company",
+    "phone": "1-888-544-4877",
+    "note": "Or text OUT to 544487",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Sewer backup: Lake County Utilities",
+    "phone": "440-350-3431",
+    "note": "24 hours",
+    "url": "https://cityofmentor.com/who-do-i-call-for-a-sewer-emergency/"
+   },
+   {
+    "group": "Bills",
+    "who": "The Illuminating Company",
+    "phone": "1-800-589-3101",
+    "note": "Mon to Fri, 8 AM to 6 PM",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Bills",
+    "who": "Enbridge Gas Ohio",
+    "phone": "1-800-362-7557",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "NOPEC group program",
+    "phone": "855-667-3201",
+    "note": "Join, leave or ask about the program",
+    "url": "https://www.nopec.org/gas"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 8500 Civic Center Blvd.",
+    "phone": "440-255-1100",
+    "note": "",
+    "url": "https://cityofmentor.com/?p=100"
+   },
+   {
+    "group": "City services",
+    "who": "Public Works: snow, trash, streets",
+    "phone": "440-974-5781",
+    "note": "",
+    "url": "https://cityofmentor.com/?p=100"
+   }
+  ]
+ },
+ "Strongsville": {
+  "checked": "2027-01-01",
+  "region": "northeast",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Enbridge Gas Ohio",
+    "phone": "1-877-542-2630",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: The Illuminating Company",
+    "phone": "1-888-544-4877",
+    "note": "Or text OUT to 544487",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water main break: Cleveland Water",
+    "phone": "216-664-3060",
+    "note": "24 hours",
+    "url": "https://strongsville.gov/departments/finance/utilities"
+   },
+   {
+    "group": "Bills",
+    "who": "The Illuminating Company",
+    "phone": "1-800-589-3101",
+    "note": "Mon to Fri, 8 AM to 6 PM",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Bills",
+    "who": "Enbridge Gas Ohio",
+    "phone": "1-800-362-7557",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "NOPEC group program",
+    "phone": "855-667-3201",
+    "note": "Join, leave or ask about the program",
+    "url": "https://www.nopec.org/gas"
+   },
+   {
+    "group": "Bills",
+    "who": "Water bill: Cleveland Water",
+    "phone": "216-664-3130",
+    "note": "",
+    "url": "https://strongsville.gov/departments/finance/utilities"
+   },
+   {
+    "group": "Bills",
+    "who": "Sewer: Northeast Ohio Regional Sewer District",
+    "phone": "216-881-8247",
+    "note": "",
+    "url": "https://strongsville.gov/departments/finance/utilities"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 16099 Foltz Pkwy.",
+    "phone": "440-580-3100",
+    "note": "Mon to Fri, 8 AM to 5 PM",
+    "url": "https://strongsville.gov/about/contacting-us"
+   },
+   {
+    "group": "City services",
+    "who": "Service Department",
+    "phone": "440-580-3170",
+    "note": "",
+    "url": "https://strongsville.gov/about/contacting-us"
+   }
+  ]
+ },
+ "Grove City": {
+  "checked": "2027-01-01",
+  "region": "central",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: AEP Ohio",
+    "phone": "1-800-672-2231",
+    "note": "",
+    "url": "https://www.aepohio.com/outages/faq"
+   },
+   {
+    "group": "Bills",
+    "who": "AEP Ohio",
+    "phone": "1-800-672-2231",
+    "note": "",
+    "url": "https://www.aepohio.com/outages/faq"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 4035 Broadway",
+    "phone": "614-277-3000",
+    "note": "Mon to Fri, 8 AM to 5 PM",
+    "url": "https://www.grovecityohio.gov/"
+   },
+   {
+    "group": "City services",
+    "who": "Public Service Department",
+    "phone": "614-277-1100",
+    "note": "Mon to Fri, 7 AM to 4 PM",
+    "url": "https://www.grovecityohio.gov/390/Service"
+   }
+  ]
  }
 }
