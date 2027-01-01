@@ -71,7 +71,7 @@ def fetch(cat, tid):
             "s": " ".join((r.get("SupplierCompanyName") or "").split()), "p": round(p, 4),
             "t": r.get("RateType", ""), "term": int(num(r.get("TermLength"))),
             "etf": num(r.get("EarlyTerminationFee")), "fee": num(r.get("MonthlyFee")),
-            "intro": r.get("IsIntroductoryOffer") == "Yes",
+            "intro": r.get("IsIntroductoryOffer") == "Yes" or teaser_note(r.get("OfferDetails")),
             "bundle": bundle_only(r.get("OfferDetails")),
             "note": re.sub(r"\s+", " ", r.get("OfferDetails") or "").strip()[:220],
             "ph": r.get("SupplierPhone", ""),
@@ -80,6 +80,20 @@ def fetch(cat, tid):
     return {"def": round(dprice * scale, 4), "unit": "kWh" if dunit == "kwh" else "ccf",
             "defText": m.group(1).strip(), "defPeriod": f"{pm.group(1)} through {pm.group(2)}" if pm else "",
             "offers": offers}
+
+
+TEASER_RE = re.compile(
+    r"\b(promo(?:tion(?:al)?)?|intro(?:ductory)?|teaser)\b(?!\s*code)"
+    r"|\bfirst\s+(?:(?:one|1|two|2|three|3)\s+)?(?:month|bill|billing cycle)s?\b"
+    r"|\bfor\s+(?:one|1|two|2|three|3)\s+(?:month|billing cycle)s?\b"
+    r"|\bthen\s+(?:defaults?|reverts?|switch\w*|convert\w*|(?:monthly\s+)?variable)", re.I)
+
+
+def teaser_note(note):
+    """True when the offer note describes a short promo price (e.g. "Promo offer of $1.59/mcf for one month",
+    "for two months then defaults to a variable rate") even if PUCO's IsIntroductoryOffer flag says No.
+    A "promo code" alone is not a teaser. Such offers never count as picks and are never annualized."""
+    return bool(TEASER_RE.search(note or ""))
 
 
 BUNDLE_RE = re.compile(r"\b(only|must|requires?|required)\b[^.]{0,80}\bbundl", re.I)
