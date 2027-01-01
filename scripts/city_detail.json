@@ -461,5 +461,399 @@
     "url": "https://www.daytonohio.gov/965/Call-or-Email-Us"
    }
   ]
+ },
+ "Parma": {
+  "checked": "2027-01-01",
+  "region": "northeast",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Enbridge Gas Ohio",
+    "phone": "1-877-542-2630",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: The Illuminating Company",
+    "phone": "1-888-544-4877",
+    "note": "Or text OUT to 544487",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water main break: Cleveland Water",
+    "phone": "216-664-3060",
+    "note": "24 hours",
+    "url": "https://cityofparma-oh.gov/279/Water-Sewer"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Sewer emergency after hours",
+    "phone": "1-800-683-2689",
+    "note": "Leave a message; a supervisor calls back",
+    "url": "https://cityofparma-oh.gov/279/Water-Sewer"
+   },
+   {
+    "group": "Bills",
+    "who": "The Illuminating Company",
+    "phone": "1-800-589-3101",
+    "note": "Mon to Fri, 8 AM to 6 PM",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Bills",
+    "who": "Enbridge Gas Ohio",
+    "phone": "1-800-362-7557",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "NOPEC group program",
+    "phone": "855-667-3201",
+    "note": "Join, leave or ask about the program",
+    "url": "https://www.nopec.org/gas"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 6611 Ridge Rd.",
+    "phone": "440-885-8000",
+    "note": "",
+    "url": "https://cityofparma-oh.gov/279/Water-Sewer"
+   },
+   {
+    "group": "City services",
+    "who": "Service Department",
+    "phone": "440-885-8195",
+    "note": "",
+    "url": "https://cityofparma-oh.gov/279/Water-Sewer"
+   }
+  ]
+ },
+ "Kettering": {
+  "checked": "2027-01-01",
+  "region": "southwest",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? National Fuel (formerly CenterPoint)",
+    "phone": "1-800-838-0933",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.nationalfuel.com/corporate/location-and-phone-numbers/"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: AES Ohio",
+    "phone": "1-877-468-8243",
+    "note": "24 hours",
+    "url": "https://aes-ohio.com/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water emergency: Montgomery County",
+    "phone": "937-781-2678",
+    "note": "24 hours. Homes in Greene County: 937-562-7450",
+    "url": "https://www.ketteringoh.org/question/find-information-water-service"
+   },
+   {
+    "group": "Bills",
+    "who": "AES Ohio",
+    "phone": "1-800-433-8500",
+    "note": "Mon to Fri, 8 AM to 5 PM",
+    "url": "https://aes-ohio.com/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "National Fuel (formerly CenterPoint)",
+    "phone": "1-800-838-0933",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.nationalfuel.com/corporate/location-and-phone-numbers/"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "City gas program (Archer Energy)",
+    "phone": "844-795-7491",
+    "note": "Mon to Fri, 9 AM to 5 PM",
+    "url": "https://www.ketteringoh.org/gas-aggregation/"
+   },
+   {
+    "group": "Bills",
+    "who": "Water bill: Montgomery County",
+    "phone": "937-781-2688",
+    "note": "",
+    "url": "https://www.ketteringoh.org/question/find-information-water-service"
+   },
+   {
+    "group": "City services",
+    "who": "City offices, 3600 Shroyer Rd.",
+    "phone": "937-296-2412",
+    "note": "City Manager's office",
+    "url": "https://www.ketteringoh.org/office-city-manager"
+   },
+   {
+    "group": "City services",
+    "who": "Public Service Department",
+    "phone": "937-296-2472",
+    "note": "Mon to Fri, 8 AM to 4 PM",
+    "url": "https://www.ketteringoh.org/departments/public-service-department"
+   }
+  ]
+ },
+ "Cuyahoga Falls": {
+  "checked": "2027-01-01",
+  "region": "northeast",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Enbridge Gas Ohio",
+    "phone": "1-877-542-2630",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: city electric",
+    "phone": "330-971-8050",
+    "note": "",
+    "url": "https://www.cityofcf.com/utility-contact-and-aid-information"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water line break, weekdays",
+    "phone": "330-971-8005",
+    "note": "Mon to Fri, 7:30 AM to 4 PM",
+    "url": "https://www.cityofcf.com/departments/water"
+   },
+   {
+    "group": "Bills",
+    "who": "City utility billing",
+    "phone": "330-971-8250",
+    "note": "",
+    "url": "https://www.cityofcf.com/utility-contact-and-aid-information"
+   },
+   {
+    "group": "Bills",
+    "who": "Enbridge Gas Ohio",
+    "phone": "1-800-362-7557",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "NOPEC group program",
+    "phone": "855-667-3201",
+    "note": "Join, leave or ask about the program",
+    "url": "https://www.nopec.org/gas"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 2310 Second St.",
+    "phone": "330-971-8000",
+    "note": "",
+    "url": "https://www.cityofcf.com/utility-contact-and-aid-information"
+   }
+  ]
+ },
+ "Dublin": {
+  "checked": "2027-01-01",
+  "region": "central",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: AEP Ohio",
+    "phone": "1-800-672-2231",
+    "note": "",
+    "url": "https://www.aepohio.com/outages/faq"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: Ohio Edison",
+    "phone": "1-888-544-4877",
+    "note": "Or text OUT to 544487",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water main break, weekdays: City of Dublin",
+    "phone": "614-410-4740",
+    "note": "Business hours",
+    "url": "https://dublinohiousa.gov/applications-permits/water-sanitary-sewer/"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water emergency, evenings and weekends: City of Columbus",
+    "phone": "614-645-7788",
+    "note": "",
+    "url": "https://dublinohiousa.gov/applications-permits/water-sanitary-sewer/"
+   },
+   {
+    "group": "Bills",
+    "who": "AEP Ohio",
+    "phone": "1-800-672-2231",
+    "note": "",
+    "url": "https://www.aepohio.com/outages/faq"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "Water bill (City of Columbus)",
+    "phone": "614-645-8276",
+    "note": "",
+    "url": "https://dublinohiousa.gov/applications-permits/water-sanitary-sewer/"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 5555 Perimeter Dr.",
+    "phone": "614-410-4400",
+    "note": "Mon to Fri, 8 AM to 5 PM",
+    "url": "https://dublinohiousa.gov/new-residents/"
+   }
+  ]
+ },
+ "Lakewood": {
+  "checked": "2027-01-01",
+  "region": "northeast",
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Enbridge Gas Ohio",
+    "phone": "1-877-542-2630",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: The Illuminating Company",
+    "phone": "1-888-544-4877",
+    "note": "Or text OUT to 544487",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water emergency, weekdays",
+    "phone": "216-529-6820",
+    "note": "Mon to Fri, 8 AM to 4 PM",
+    "url": "https://www.lakewoodoh.gov/water-wastewater-collection"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water emergency, after hours",
+    "phone": "216-521-6773",
+    "note": "",
+    "url": "https://www.lakewoodoh.gov/water-wastewater-collection"
+   },
+   {
+    "group": "Bills",
+    "who": "The Illuminating Company",
+    "phone": "1-800-589-3101",
+    "note": "Mon to Fri, 8 AM to 6 PM",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Bills",
+    "who": "Enbridge Gas Ohio",
+    "phone": "1-800-362-7557",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "NOPEC group program",
+    "phone": "855-667-3201",
+    "note": "Join, leave or ask about the program",
+    "url": "https://www.nopec.org/gas"
+   },
+   {
+    "group": "Bills",
+    "who": "City water bill",
+    "phone": "216-529-6820",
+    "note": "Mon to Fri, 9 AM to 4 PM",
+    "url": "https://www.lakewoodoh.gov/accordions/contact-information-business-hours"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 12650 Detroit Ave.",
+    "phone": "216-521-7580",
+    "note": "Mon to Fri, 8 AM to 4 PM",
+    "url": "https://lakewoodoh.gov/public-works/"
+   },
+   {
+    "group": "City services",
+    "who": "Public Works",
+    "phone": "216-529-6692",
+    "note": "Mon to Fri, 8 AM to 4 PM",
+    "url": "https://lakewoodoh.gov/public-works/"
+   }
+  ]
  }
 }
