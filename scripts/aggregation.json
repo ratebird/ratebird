@@ -50,7 +50,18 @@
      "plan": "Standard program",
      "utility": "Columbia Gas of Ohio",
      "price": 0.659,
-     "term": "January to June 2027 meter reads"
+     "term": "January to June 2027 meter reads",
+     "url": "https://www.nopec.org/residents/pricingrates/gas-pricing/columbia-gas-of-ohio"
+    },
+    {
+     "plan": "Standard program",
+     "utility": "Enbridge Gas Ohio (formerly Dominion)",
+     "price": 0.549,
+     "type": "variable",
+     "term": "January to June 2027 meter reads",
+     "note": "$5.49/Mcf on NOPEC's page",
+     "url": "https://www.nopec.org/gas",
+     "checked": "2027-01-01"
     }
    ],
    "url_gas": "https://www.nopec.org/residents/pricingrates/gas-pricing/columbia-gas-of-ohio"
@@ -192,8 +203,8 @@
    "utility": "The Illuminating Company (FirstEnergy)",
    "status": "program",
    "conf": "high",
-   "source": "https://www.clevelandohio.gov/",
-   "checked": "2026-12-21",
+   "source": "https://www.clevelandohio.gov/city-hall/office-mayor/sustainability/programs-resources/sopec",
+   "checked": "2027-01-01",
    "cents": 10.457,
    "type": "fixed",
    "term": "August 2026 to July 2027",
@@ -201,6 +212,14 @@
     "program": "NOPEC",
     "utility": "Columbia Gas of Ohio",
     "nopec": true
+   },
+   "note": "That price is 100% renewable, from AEP Energy, with no fee to join or leave. SOPEC also offers 50% renewable at 10.342¢ and 0% renewable at 10.228¢. It is for Illuminating Company customers only.",
+   "muni_electric": {
+    "name": "Cleveland Public Power",
+    "rates": "https://www.cpp.org/Billing/Rate-Schedule",
+    "switch": "https://www.cpp.org/Residential/Switch-Providers",
+    "source": "https://clevelandohio.gov/city-hall/departments/public-utilities/cleveland-public-power",
+    "checked": "2027-01-01"
    }
   },
   {
@@ -263,11 +282,12 @@
    "utility": "Toledo Edison (FirstEnergy)",
    "status": "program",
    "conf": "high",
-   "source": "https://toledo.oh.gov/",
-   "checked": "2026-12-21",
+   "source": "https://s3.us-east-2.amazonaws.com/ottawahills-new/documents/NOAC-Elec-Agg-Program-FAQs-6-5-26-Final.pdf",
+   "checked": "2027-01-01",
    "cents": 9.86,
    "type": "fixed",
-   "term": "through June 2028 meter reads"
+   "term": "through June 2028 meter reads",
+   "note": "No fee to leave."
   },
   {
    "town": "Youngstown",
@@ -286,16 +306,19 @@
    "program": "City of Cincinnati (Dynegy)",
    "utility": "Duke Energy Ohio",
    "status": "program",
-   "conf": "med",
+   "conf": "high",
    "source": "https://www.cincinnati-oh.gov/oes/buildings-and-energy/aggregation-program/",
-   "checked": "2026-12-21",
-   "note": "The city page lists two different prices (10.67¢ and 10.44¢), so check your bill for the one you pay.",
+   "checked": "2027-01-01",
+   "note": "No fee to leave.",
    "gas": {
     "program": "City of Cincinnati (IGS)",
     "utility": "Duke Energy Ohio (gas)",
     "price": 0.598,
     "term": "September 2026 to August 2027"
-   }
+   },
+   "cents": 10.67,
+   "type": "fixed",
+   "term": "November 2026 to May 2027"
   },
   {
    "town": "Kettering",
@@ -353,11 +376,24 @@
    "utility": "AEP Ohio",
    "status": "program",
    "conf": "high",
-   "source": "https://www.aepenergy.com/",
-   "checked": "2026-12-21",
+   "source": "https://www.aepenergy.com/wp-content/uploads/2026/04/Columbus-OO-Page-FAQs-June-2026.pdf",
+   "checked": "2027-01-01",
    "cents": 10.01,
    "type": "100% clean (renewable credits)",
-   "term": "June 2026 to June 2027 meter reads; resets each June"
+   "term": "June 2026 to June 2027 meter reads; resets each June",
+   "note": "No penalty to leave.",
+   "muni_electric": {
+    "name": "Columbus Division of Power",
+    "text": "If your bill comes from the City of Columbus Division of Power, you can't choose a supplier, so the offers and standard prices on this page don't apply to you. In many parts of the city, homes can choose between AEP Ohio and the Division of Power. Contact the Division of Power to see if your address qualifies.",
+    "links": [
+     [
+      "Division of Power questions",
+      "https://www.columbus.gov/Services/Columbus-Water-Power/About-Columbus-Water-Power/Division-of-Power/Power-FAQs"
+     ]
+    ],
+    "customers": "about 17,000, mostly homes",
+    "checked": "2027-01-01"
+   }
   },
   {
    "town": "Middletown",
