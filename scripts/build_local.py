@@ -1186,9 +1186,9 @@ def gas_history_page():
         if ago:
             t += f' A year ago: {_usd(ago[2])}'
             t += ', under its old pricing method.' if k == 'Duke Energy Ohio' and ago_day < DUKE_CHANGE else '.'
-            t += f' Highest since {lst[0][0]:%B %Y}: {_usd(hi[2])} in {hi[0]:%B %Y}.'
+            t += f' Highest since {lst[0][0]:%B %Y}: {_usd(hi[2])}, from {hi[0]:%b %-d} to {hi[1]:%b %-d, %Y}.'
         else:
-            t += f' We started saving this price on {lst[0][0]:%B %-d, %Y}; PUCO has no history page for it, so its line starts there.'
+            t += f" We started saving this price on {lst[0][0]:%B %-d, %Y}. We didn't find a state price history for it, so its line starts there."
         if k == 'Duke Energy Ohio':
             t += (f' Duke changed how it sets this price on {DUKE_CHANGE:%B %-d, %Y}, from "gas cost recovery" to a "standard service offer", '
                   'so prices before and after that date are not a like-for-like comparison.')
@@ -1198,7 +1198,7 @@ def gas_history_page():
     src = ''.join(f'<li><a href="{h}">{E(t)}</a> (Public Utilities Commission of Ohio)</li>' for t, h in GAS_SOURCES)
     faq = [('Why do gas prices change every month?',
             "Each utility's standard price follows the wholesale price of natural gas, and a new one is set about once a month. "
-            'That is why the lines on the chart move in steps. Prices are often higher in winter, when more people heat with gas.'),
+            'That is why the lines on the chart move in steps. Cold weather, storage and supply can all move it.'),
            ('Is the standard price the whole bill?',
             'No. These are supply prices per ccf only. Your bill also has delivery charges from your gas utility, which are the same whichever '
             'supplier you pick, plus taxes. So the supply price is only part of what you pay each month.'),
@@ -1209,9 +1209,10 @@ def gas_history_page():
 <p class="note">These are supply prices per ccf (100 cubic feet), not whole bills. Delivery charges and taxes are extra.</p>
 <h2>Standard gas prices since 2020</h2>
 <div class="gchart">{gas_chart_svg(ser)}</div>
-<p class="note small">Each step is one price period, as PUCO lists it. The dashed line marks Duke's April 1, 2026 change in how it sets its price. CenterPoint's line starts when we began saving its price, because PUCO has no history page for it.</p>
+<p class="note small">Each step is one price period, as PUCO lists it. The dashed line marks Duke's April 1, 2026 change in how it sets its price. CenterPoint's line starts when we began saving its price, because we didn't find a state price history for it.</p>
 <h2>Prices by year</h2>
 <p>Average standard price per ccf, weighted by the days each price was in effect, with the lowest and highest price that year.</p>
+<p class="note small swipe">Swipe the table to see Duke and CenterPoint.</p>
 {gas_year_table(ser, today)}
 <p class="note small">Duke's 2026 is split at April 1, when its pricing method changed. A dash means fewer than 28 days of prices that year.</p>
 <h2>Compare offers today</h2>
