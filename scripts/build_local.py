@@ -175,7 +175,7 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=(), faq=()):
 <meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}og-image.png">
+<meta property="og:image" content="{BASE}og-image-v2.png">
 <meta name="twitter:card" content="summary_large_image">
 {ld}<link rel="icon" type="image/png" href="{up}favicon-64.png">
 <link rel="apple-touch-icon" href="{up}apple-touch-icon-180.png">

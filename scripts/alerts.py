@@ -174,7 +174,7 @@ def per(cat, x):
 BLUE, SLATE, RED, INK, MUT, LINE, PANEL = "#2B76BD", "#2C3A47", "#E63946", "#1a1a1a", "#5e5e5e", "#e3e6ea", "#f4f6f8"
 FONT = "font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
 # The branded header image; the push test points this at the branch copy before it is on the site.
-HEADER_IMG = os.environ.get("EMAIL_HEADER_IMG") or SITE + "email-header.png"
+HEADER_IMG = os.environ.get("EMAIL_HEADER_IMG") or SITE + "email-header-v2.png"
 e = html.escape
 
 
