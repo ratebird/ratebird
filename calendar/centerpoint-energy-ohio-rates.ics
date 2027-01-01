@@ -8,15 +8,15 @@ X-PUBLISHED-TTL:P1D
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 BEGIN:VEVENT
 UID:centerpoint-energy-ohio-rates-20270201@ratebird
-DTSTAMP:20261231T000000Z
+DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270201
 DTEND;VALUE=DATE:20270202
 SUMMARY:National Fuel (formerly CenterPoint): new Standard Choice Offer
 DESCRIPTION:National Fuel (formerly CenterPoint) starts a new Standard Choi
- ce Offer today (February 1\, 2027). On December 31\, 2026 it was $0.495/cc
- f. If you pay the standard price\, compare fixed offers before and after i
- t changes. Prices from PUCO Apples to Apples. Ratebird: https://getratebir
- d.com/ohio/centerpoint-energy-ohio-rates.html
+ ce Offer today (February 1\, 2027). On January 1\, 2027 it was $0.495/ccf.
+  If you pay the standard price\, compare fixed offers before and after it 
+ changes. Prices from PUCO Apples to Apples. Ratebird: https://getratebird.
+ com/ohio/centerpoint-energy-ohio-rates.html
 URL:https://getratebird.com/ohio/centerpoint-energy-ohio-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
