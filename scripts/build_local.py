@@ -533,8 +533,10 @@ def city_page(c):
         if mu and mu.get('first'):
             # City-run utility first: its customers can't shop, so the offers below are for the others only.
             who = ', '.join(ln[:-1]) + ' or ' + ln[-1] if len(ln) > 1 else ln[0]
-            lead = (f'{E(c["name"])} runs its own {"electric" if cat == "electric" else "gas"} utility, and {who} also '
-                    f'{"serve" if len(ln) > 1 else "serves"} homes in the city. Check the name at the top of your bill. '
+            both = ', '.join(ln[:-1]) + ' and ' + ln[-1] if len(ln) > 1 else ln[0]
+            # Only ZIP data shows the utility here, and the ZIPs cross the city line, so say no more than that.
+            lead = (f'{E(c["name"])} runs its own {"electric" if cat == "electric" else "gas"} utility. {both} '
+                    f'{"serve" if len(ln) > 1 else "serves"} homes in some of the same ZIP codes. Check the name at the top of your bill. '
                     f'The offers and savings below are only for homes billed by {who}.')
         elif mu:
             names = [E(u['label']) for u in us] + [f'the city-owned {E(mu["name"])}']
@@ -587,7 +589,9 @@ def city_page(c):
     mg = (AGG_TOWNS.get(c['name']) or {}).get('muni_gas')
     if ue and mu:
         faq.append((f"Who supplies electricity in {c['name']}, Ohio?",
-                    f"{' and '.join(E(u['label']) for u in ue)} and the city-owned {E(mu['name'])} deliver electricity in {n}. "
+                    (f"The City of {n} runs its own electric utility. {' and '.join(E(u['label']) for u in ue)} "
+                     f"{'serve' if len(ue) > 1 else 'serves'} homes in some of the same ZIP codes. " if mu.get('first') else
+                     f"{' and '.join(E(u['label']) for u in ue)} and the city-owned {E(mu['name'])} deliver electricity in {n}. ") +
                     f"{' and '.join(E(u['label']) for u in ue)} customers can buy the supply part from any certified supplier, or stay on the standard price; "
                     'their utility still delivers the power, reads the meter and handles outages. '
                     f"{E(mu['name'])} customers can't choose a supplier."))
@@ -605,7 +609,9 @@ def city_page(c):
                     ' '.join((f"For {E(u['label'])} customers, {beat_count(u)} of {len(u['offers'])} offers beat the Price to Compare today. " if mu else f"{beat_count(u)} of {len(u['offers'])} {E(u['label'])} offers beat the Price to Compare today. ") + save_line(u) for u in ue)))
     if ug:
         faq.append((f"Who supplies natural gas in {c['name']}?",
-                    (f"The city-owned {E(mg['name'])} and {' and '.join(E(u['label']) for u in ug)} deliver natural gas in {n}. "
+                    ((f"The City of {n} runs its own gas utility. {' and '.join(E(u['label']) for u in ug)} "
+                      f"{'serve' if len(ug) > 1 else 'serves'} homes in some of the same ZIP codes. " if mg.get('first') else
+                      f"The city-owned {E(mg['name'])} and {' and '.join(E(u['label']) for u in ug)} deliver natural gas in {n}. ") +
                      f"{E(mg['name'])} customers can't choose a supplier. " if mg else
                      f"{' and '.join(E(u['label']) for u in ug)} {'deliver' if len(ug) > 1 else 'delivers'} natural gas in {n}. ")
                     + ' '.join(f"{E(u['label'])} standard price: {price(u['def'], u)}.{std_until(u)}" for u in ug if u.get('def'))))
