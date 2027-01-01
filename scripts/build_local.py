@@ -737,15 +737,18 @@ def price_table(cat, up=''):
         end = f'{(nxt - _dt.timedelta(days=1)):%b %-d, %Y}' if nxt else ''
         until = (f'<span class="sm">through {end}</span>' if st == 'posted' and nxt else
                  f'<span class="sm">ended {end}, new price not posted yet</span>' if st == 'late' and nxt else '')
-        low = (price(b['p'], u) + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else ('None below standard' if d else '–')
-        rows += (f'<tr><td><a href="{up}ohio/{u["slug"]}.html" rel="noopener" target="_blank"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
+        pl = '<span class="pl">Lowest fixed </span>' if cat == 'gas' else ''
+        low = (pl + price(b['p'], u) + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else (
+            ('<span class="pl">Nothing fixed beats it today</span><span class="wl">None below standard</span>' if cat == 'gas' else 'None below standard') if d else '–')
+        pick = f' data-un="{E(u["name"])}"' if cat == 'gas' else ''
+        rows += (f'<tr{pick}><td><a href="{up}ohio/{u["slug"]}.html" rel="noopener" target="_blank"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
                  f'<td class="n">{price(d, u) if d else "Not posted"}{until}</td><td class="n">{low}</td><td class="n">{beat_count(u)} of {len(u["offers"])}</td></tr>')
     std = 'Price to Compare' if cat == 'electric' else 'Standard price'
     return (f'<section class="ptab" aria-labelledby="ptabH"><h2 id="ptabH">Ohio {word} prices today</h2>'
             f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">{std}</th>'
             f'<th class="n">Lowest fixed offer, 6+ months</th><th class="n">Offers that beat it</th></tr></thead><tbody>{rows}</tbody></table></div>'
             f'<p class="note small">From PUCO\'s Apples to Apples chart, updated {DAY}. "Offers that beat it" counts monthly fees. '
-            f'The lowest fixed offer is shown only when it costs less than the standard price. Enter your ZIP above to compare with the rate on your bill.</p>'
+            f'The lowest fixed offer is shown only when it costs less than the standard price. {"Tap a utility to see its offers, or e" if cat == "gas" else "E"}nter your ZIP above to compare with the rate on your bill.</p>'
             + (f'<p class="note small"><a href="{up}ohio/gas-price-history.html" rel="noopener" target="_blank">See prices since 2020</a></p>' if cat == 'gas' else '') + '</section>')
 
 
@@ -756,8 +759,14 @@ def inject_price_tables():
     for f, cat in (('index.html', 'electric'), ('gas.html', 'gas')):
         path = pathlib.Path(f)
         t = path.read_text()
+        table = price_table(cat)
+        top = '<!-- price-table-top -->', '<!-- /price-table-top -->'
+        if top[0] in t:  # gas: table at the top until a utility is chosen, then moved to #ptabHome
+            a, z = t.index(top[0]) + len(top[0]), t.index(top[1])
+            t = t[:a] + table + t[z:]
+            table = '<div id="ptabHome" hidden></div>'
         a, z = t.index(PT_START) + len(PT_START), t.index(PT_END)
-        path.write_text(t[:a] + price_table(cat) + t[z:])
+        path.write_text(t[:a] + table + t[z:])
 
 
 def std_name(u):
