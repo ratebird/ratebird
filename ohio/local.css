@@ -67,3 +67,4 @@ a.tel{display:inline-block;font-weight:700;font-size:17px;white-space:nowrap;pad
 .cityfig figure{margin:0;flex:0 1 240px;max-width:260px}.cityfig .cphoto{flex:2 1 280px;max-width:440px}
 .citymap{width:100%;height:auto;display:block}.cphoto img{width:100%;height:auto;border-radius:10px;display:block}
 .cityfig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.cfside{flex:1 1 260px;align-self:center;max-width:520px}

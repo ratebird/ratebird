@@ -476,7 +476,7 @@ def city_contacts(c):
                   f'Ratebird is not part of the City of {n} or any utility.</p>')
 
 
-def city_figures(c):
+def city_figures(c, side=''):
     """Locator map (inline SVG, Census data) and, when we host one, a city hall photo."""
     mp = pathlib.Path(f'scripts/city_maps/{slug(c["name"])}.svg')
     if not mp.exists():
@@ -489,6 +489,8 @@ def city_figures(c):
     if ph and img.exists():
         out += (f'<figure class="cphoto"><img src="img/{img.name}" width="{ph.get("w", 800)}" height="{ph.get("h", 533)}" loading="lazy" decoding="async" alt="{E(ph["alt"])}">'
                 f'<figcaption><a href="{E(ph["page"])}">{E(ph["credit"])}</a> (<a href="{E(ph["license_url"])}">license</a>)</figcaption></figure>')
+    if side:
+        out += f'<div class="cfside">{side}</div>'
     return out + '</div>'
 
 
@@ -528,7 +530,10 @@ def city_page(c):
         more = ('<a href="price-changes.html">When the standard price changes next</a>'
                 + (' · <a href="gas-price-history.html">Ohio gas prices since 2020</a>' if cat == 'gas' else ''))
         body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div><p class="note small">{more}</p>'
-    body += city_contacts(c) + city_figures(c)
+    zl = ', '.join(zs)
+    zipn = f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
+    figs = city_figures(c, zipn)
+    body += city_contacts(c) + figs
     isps = isp_city(zs)
     if isps:
         tr = ''
@@ -543,8 +548,8 @@ def city_page(c):
                  + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st-year price" means it goes up after the first year.</p>'
                  f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Up to</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
                  f'<p class="cta"><a class="btn" href="../internet.html?zip={max(zs, key=lambda z: (ISP["zips"].get(z) or {}).get("homes", 0))}">See internet plans by ZIP</a></p>')
-    zl = ', '.join(zs)
-    body += f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
+    if not figs:
+        body += zipn
     body += town_block(c['name'])
     ue = [u for u in lines if u['cat'] == 'electric']
     ug = [u for u in lines if u['cat'] == 'gas']

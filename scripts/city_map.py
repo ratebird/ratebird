@@ -1,4 +1,4 @@
-"""Draw a small locator map (inline SVG) for one Ohio city: Ohio outline plus the city's real boundary.
+"""Draw a small locator map (inline SVG) for one Ohio city: Ohio outline, a dot at the city and its name.
 Data: US Census Bureau cartographic boundary files (public domain):
   https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_39_place_500k.zip
   https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_5m.zip
@@ -40,7 +40,6 @@ def main(folder, city):
     lx = min(max(cx, 14 + half), W - 20 - half); ly = cy + 24 if cy < H * .6 else cy - 12
     print(f'<svg class="citymap" viewBox="0 0 {W} {H}" role="img" aria-label="Map of Ohio showing where {city} is" xmlns="http://www.w3.org/2000/svg">'
           f'<path d="{path(st, .8)}" fill="#E8F0F8" stroke="#2B76BD" stroke-width="1.5"/>'
-          f'<path d="{path(ct, .2)}" fill="#E63946" fill-rule="evenodd"/>'
           f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="#E63946" stroke="#fff" stroke-width="1.5"/>'
           f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" font-family="inherit" font-size="15" font-weight="700" fill="#2C3A47" stroke="#E8F0F8" stroke-width="4" paint-order="stroke">{city}</text></svg>')
 
