@@ -46,6 +46,12 @@ def nice(d):
 
 
 DAY = nice(UPDATED)
+try:
+    from zoneinfo import ZoneInfo
+    _ohio_today = _dt.datetime.now(ZoneInfo('America/New_York')).date()
+except Exception:  # no tz data: fall back to the data date
+    _ohio_today = _dt.date.fromisoformat(UPDATED)
+TODAY = max(_dt.date.fromisoformat(UPDATED), _ohio_today)
 
 
 def slug(s):
@@ -234,6 +240,8 @@ def std_until(u):
         return f' It runs through {(nxt - _dt.timedelta(days=1)):%B %-d, %Y}.'
     if st == 'monthly':
         return ' It is reset every month.'
+    if st == 'late' and nxt:
+        return f' It ended {(nxt - _dt.timedelta(days=1)):%B %-d, %Y}, and the new price is not posted yet.'
     return ''
 
 
@@ -347,7 +355,10 @@ def utility_page(u):
         title = f"{name}{'' if 'Gas' in name else ' Gas'} Price to Compare & Supplier Rates"
     if len(title) <= 60:
         title += ' | Ratebird'
-    desc = (f"{name} {kind} {std_name(u)} today: {price(d, u) if d else 'not posted'}. Compare it with every supplier offer on PUCO's Apples to Apples chart"
+    _n, _p, _st = change_info(u)
+    std_txt = (f"{price(d, u)} through {(_n - _dt.timedelta(days=1)):%b %-d}; new price not posted yet" if d and _st == 'late' and _n
+               else price(d, u) if d else 'not posted')
+    desc = (f"{name} {kind} {std_name(u)}: {std_txt}. Compare it with every supplier offer on PUCO's Apples to Apples chart"
             + (f", lowest fixed {price(b['p'], u)}" if b else '') + ". Updated daily.")
     h1 = f"{E(name)} {kind} rates today"
     sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {DAY}."
@@ -680,7 +691,7 @@ def change_info(u, today=None):
     Electric Prices to Compare carry a period ("October 1, 2026 through December 31, 2026") in defText;
     gas prices carry one in defPeriod (refresh.py). The new price starts the day after it ends. With no
     period, gas falls back to "about the 1st of next month" since gas prices are set monthly. Returns (next date, period text, 'posted' | 'monthly' | 'late' | None)."""
-    today = today or _dt.date.fromisoformat(UPDATED)
+    today = today or TODAY
     t = re.sub(r'\s+', ' ', u.get('defText', ''))
     m = (re.match(r'([A-Z][a-z]+ \d{1,2}, ?\d{4}) through ([A-Z][a-z]+ \d{1,2}, ?\d{4})', u.get('defPeriod') or '')
          or re.search(r'period(?: of)? ([A-Z][a-z]+ \d{1,2}, ?\d{4}) (?:through|to|-) ([A-Z][a-z]+ \d{1,2}, ?\d{4})', t))
@@ -696,8 +707,13 @@ def change_info(u, today=None):
     return None, 'Not posted', None
 
 
+GAS_MAIN = {'Cleveland': 'Enbridge Gas Ohio (formerly Dominion)', 'Akron': 'Enbridge Gas Ohio (formerly Dominion)'}
+
+
 def shared_gas(c, u):
     """True when another gas company also serves a good share of the city's ZIP codes."""
+    if GAS_MAIN.get(c['name']) == u['name']:
+        return False
     zs = [z for z in c['zips'] if z in ZIPS]
     others = collections.Counter(n for z in zs for n in ZIPS[z].get('g', []) if n != u['name'])
     return bool(zs) and any(v / len(zs) >= .3 for v in others.values())
@@ -712,7 +728,9 @@ def price_table(cat, up=''):
     for u in us:
         d, b = u.get('def'), best(u)
         nxt, per, st = change_info(u)
-        until = f'<span class="sm">through {(nxt - _dt.timedelta(days=1)):%b %-d, %Y}</span>' if st == 'posted' and nxt else ''
+        end = f'{(nxt - _dt.timedelta(days=1)):%b %-d, %Y}' if nxt else ''
+        until = (f'<span class="sm">through {end}</span>' if st == 'posted' and nxt else
+                 f'<span class="sm">ended {end}, new price not posted yet</span>' if st == 'late' and nxt else '')
         low = (price(b['p'], u) + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else ('None below standard' if d else '–')
         rows += (f'<tr><td><a href="{up}ohio/{u["slug"]}.html" rel="noopener" target="_blank"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
                  f'<td class="n">{price(d, u) if d else "Not posted"}{until}</td><td class="n">{low}</td><td class="n">{beat_count(u)} of {len(u["offers"])}</td></tr>')
