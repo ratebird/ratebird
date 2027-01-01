@@ -69,3 +69,5 @@ a.tel{display:inline-block;font-weight:700;font-size:17px;white-space:nowrap;pad
 .cityfig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
 .cfside{flex:1 1 260px;align-self:center;max-width:520px}
 .callg summary{cursor:pointer;list-style:none}.callg summary::-webkit-details-marker{display:none}.callg summary h3{display:inline}@media(max-width:600px){.callg.fold summary h3::after{content:" \25BE";font-size:12px}.callg.fold[open] summary h3::after{content:" \25B4"}}.callg[open] summary{margin-bottom:6px}.leak{margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:#FDECEC;font-size:15px}@media(prefers-color-scheme:dark){.leak{background:#3a1e20}}
+code{overflow-wrap:anywhere}
+@media(max-width:600px){.bc a{display:inline-block;padding:4px 0}}
