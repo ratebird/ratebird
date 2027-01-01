@@ -137,7 +137,7 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=(), faq=()):
         items = [('Ratebird', up or './')] + list(crumbs)
         bc = '<nav class="bc" aria-label="Breadcrumb">' + ' › '.join(
             f'<a href="{h}">{E(t)}</a>' if h else f'<span>{E(t)}</span>' for t, h in items) + '</nav>'
-    url = BASE + ('' if path == 'index.html' else path)
+    url = page_url(path)
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -188,10 +188,15 @@ def faq_html(faq):
             + ''.join(f'<details><summary>{E(q)}</summary><p>{a}</p></details>' for q, a in faq) + '</section>')
 
 
+def page_url(path):
+    """Public URL of a built page: a folder's index.html is its folder URL, as the sitemap lists it."""
+    return BASE + (path[:-len('index.html')] if path.endswith('index.html') else path)
+
+
 def _jsonld(path, crumbs, faq):
     out = []
     if crumbs:
-        items = [('Ratebird', BASE)] + [(t, BASE + ('ohio/' + h if h and h != './' else 'ohio/') if h else BASE + path) for t, h in crumbs]
+        items = [('Ratebird', BASE)] + [(t, BASE + ('ohio/' + h if h and h != './' else 'ohio/') if h else page_url(path)) for t, h in crumbs]
         out.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': i + 1, 'name': t, 'item': u} for i, (t, u) in enumerate(items)]})
     if faq:
