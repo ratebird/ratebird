@@ -301,10 +301,12 @@ def utility_page(u):
 {clinks}
 <h2>How to switch</h2>
 <p>Switching changes only who supplies your {kind}. {E(u['label'])} still delivers it, reads your meter, sends your bill and handles outages, and delivery charges stay the same. Before you sign up, check the price, whether it's fixed, the term, any cancel or monthly fee, and what you pay after the term ends. <a href="../bill.html">Where to find your rate on your bill</a>.</p>'''
-    title = f"{u['label']} {'Electricity' if u['cat']=='electric' else 'Gas'} Rates Today: Compare {n_all} Supplier Offers | Ratebird"
+    # Gas pages: "Natural Gas", and no "(gas)" tag after the name ("Duke Energy Ohio (gas) Gas Rates" read badly).
+    name = u['label'] if u['cat'] == 'electric' else re.sub(r'\s*\(gas\)$', '', u['label'])
+    title = f"{name} {'Electricity' if u['cat']=='electric' else 'Natural Gas'} Rates Today: Compare {n_all} Supplier Offers | Ratebird"
     desc = (f"{u['label']} {kind} standard price is {price(d, u) if d else 'not posted'}. Compare {n_all} supplier offers from PUCO's Apples to Apples chart"
             + (f", lowest fixed {price(b['p'], u)}" if b else '') + f". Updated {UPDATED}.")
-    h1 = f"{E(u['label'])} {kind} rates today"
+    h1 = f"{E(name)} {kind} rates today"
     sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {UPDATED}."
     sn = std_name(u)
     faq = [

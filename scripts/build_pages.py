@@ -18,7 +18,8 @@ BASE = site_url.base()  # pages pass through site_header.new_tabs(), which point
 
 SWAPS = [
     ("<title>Ohio Electric &amp; Gas Rate Checker: Compare Every Supplier Offer | Ratebird</title>",
-     "<title>Ohio Natural Gas Rate Checker: Compare Every Supplier Offer | Ratebird</title>"),
+     # Search Console (Dec 2026): most gas searches say "apples to apples" / "price to compare".
+     "<title>Ohio Natural Gas Prices: Apples to Apples Comparison | Ratebird</title>"),
     ('<meta name="description" content="Free Ohio electricity and natural gas rate checker. Compare your rate with the utility\'s Price to Compare and every supplier offer on PUCO\'s Apples to Apples chart, updated daily. AEP Ohio, Ohio Edison, Duke, AES, Columbia Gas and more.">',
      '<meta name="description" content="Free Ohio natural gas rate checker. Compare your gas rate with your utility\'s standard price and every supplier offer on PUCO\'s Apples to Apples chart, updated daily. Columbia Gas, Enbridge Gas Ohio, Duke Energy and CenterPoint.">'),
     (f'<link rel="canonical" href="{BASE}">', f'<link rel="canonical" href="{BASE}gas.html">'),
@@ -26,6 +27,10 @@ SWAPS = [
     ('<meta property="og:title" content="Are you overpaying for electricity or gas in Ohio?">',
      '<meta property="og:title" content="Are you overpaying for natural gas in Ohio?">'),
     ('<body data-cat="electric">', '<body data-cat="gas">'),
+    # Gas-only heading. Names PUCO's chart as the source; Ratebird is not PUCO and not the official chart.
+    ('<h1>Overpaying on your Ohio utility bills?</h1>\n<p class="sub">Check electric, gas and internet free. No signup.</p>',
+     '<h1>Overpaying for natural gas in Ohio?</h1>\n<p class="sub">Every offer on PUCO\'s Apples to Apples chart, next to your '
+     'utility\'s standard price. Free, no signup.</p>'),
     ('<a href="./" aria-current="page">', '<a href="./">'),
     ('<a href="gas.html">', '<a href="gas.html" aria-current="page">'),
 ]
