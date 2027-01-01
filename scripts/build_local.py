@@ -637,7 +637,7 @@ def hub():
         d = u.get('def')
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
                  f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{price(b["p"], u) if b else ("None below standard" if d else "–")}</td><td class="n">{len(u["offers"])}</td></tr>')
-    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a></p>'
+    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a> <a class="btn" href="why-is-my-bill-so-high.html">Why is my bill so high?</a></p>'
             f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Best fixed offer below standard</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
     return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
@@ -804,10 +804,48 @@ def aggregation_page():
                 body, crumbs=[('Ohio rates', './'), ('Town programs', None)])
 
 
+
+# ---------- "Why is my bill so high?" guide (search lead spec C, 2027-01-01) ----------
+WRO_END = _dt.date(2027, 4, 16)  # PUCO Winter Reconnect Order, 2026-27 season
+
+
+def high_bill_page():
+    occ_w = 'https://occ.ohio.gov/factsheet/watts-driving-your-electric-bill'
+    occ_g = 'https://www.occ.ohio.gov/factsheet/natural-gas-bill-made-easy'
+    col = 'https://columbiagasohio.com/help/help-center/understanding-your-bill'
+    eia = 'https://www.eia.gov/electricity/sales_revenue_price/pdf/table_5A.pdf'
+    wro = 'https://content.govdelivery.com/accounts/OHPUC/bulletins/42d4610'
+    use = [('Electric furnace', '1,500 to 3,000 or more'), ('Heat pump with electric heat strips', '800 to 1,500'),
+           ('Electric water heater', '400 to 500'), ('Space heater', '180 to 300')]
+    tr = ''.join(f'<tr><td>{a}</td><td class="n">{b}</td></tr>' for a, b in use)
+    body = f'''<p>A higher bill usually comes from one of three things: you used more, you pay a higher price for the supply, or the bill used an estimated meter reading. Check them in this order.</p>
+<h2>1. Did you use more?</h2>
+<p>Compare this bill's usage (kWh for electricity, ccf or Mcf for gas) with the same month last year. Most bills show a 12-month usage chart. Columbia Gas lists the usual reasons a bill goes up: colder weather, more days in the billing period, a past-due balance carried over, more people at home, and appliances that aren't working well. <a href="{col}">Source: Columbia Gas</a>.</p>
+<p>Ohio's consumer advocate estimates how much electricity some of the biggest users in a home take each month:</p>
+<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Appliance</th><th class="n">kWh a month</th></tr></thead><tbody>{tr}</tbody></table></div>
+<p class="note small">Source: <a href="{occ_w}">Ohio Consumers' Counsel, "Watts driving your electric bill"</a>. Estimates; your home can differ.</p>
+<h2>2. What price are you paying for the supply?</h2>
+<p>The supply price is the only part of the bill you can shop for. <a href="../bill.html">Find your supply rate on your bill</a>, then compare it with every offer for your utility: <a href="../">electric</a> or <a href="../gas.html">gas</a>. If you never picked a supplier, you pay your utility's standard price, which changes on its own schedule: see <a href="price-changes.html">when prices change</a>. If your town buys power for residents, <a href="aggregation.html">see the town programs</a>.</p>
+<h2>3. Was the meter read, or estimated?</h2>
+<p>Utilities sometimes estimate a reading, then correct it at the next actual reading, so a low bill can be followed by a high one. Ohio gas utilities must read your meter at least once every 12 months. <a href="{occ_g}">Source: Ohio Consumers' Counsel</a>.</p>
+<h2>Delivery charges</h2>
+<p>Delivery charges pay the utility to bring power or gas to your home. They are the same whichever supplier you choose, so they can't be shopped. They change on their own schedule.</p>
+<h2>What is the average electric bill in Ohio?</h2>
+<p>In 2024, the average Ohio home used 846 kWh of electricity a month and paid $135.16 a month, about 15.99¢ per kWh counting supply and delivery together. <a href="{eia}">Source: U.S. Energy Information Administration, 2024</a>.</p>'''
+    if TODAY <= WRO_END:
+        body += f'''
+<h2>Help paying a winter bill</h2>
+<p>Under PUCO's Winter Reconnect Order, from October 12, 2026 to April 16, 2027, a home that is disconnected or has a shutoff notice can pay no more than $175, plus a reconnection charge of up to $36, to keep or restore service. It can be used once per season, and there is no income limit. Call PUCO at <a href="tel:+18006867826">800-686-7826</a>. <a href="{wro}">Source: PUCO</a>.</p>'''
+    return page('ohio/why-is-my-bill-so-high.html', 'Why Is My Electric or Gas Bill So High in Ohio? 3 Things to Check | Ratebird',
+                'A high Ohio electric or gas bill usually comes from more usage, a higher supply price or an estimated meter reading. How to check each, plus the average Ohio electric bill.',
+                'Why is my electric or gas bill so high?', 'Three things to check on an Ohio bill, in order.',
+                body, crumbs=[('Ohio rates', './'), ('Why is my bill so high?', None)])
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files()), 'aggregation.html': aggregation_page(),
-             'gas-price-history.html': gas_history_page()}
+             'gas-price-history.html': gas_history_page(), 'why-is-my-bill-so-high.html': high_bill_page()}
     for u in DATA['utilities']:
         pages[u['slug'] + '.html'] = utility_page(u)
     for c in CITIES:
@@ -1115,6 +1153,7 @@ def bill_page():
 <div class="bills">{mock_bill('electric')}{mock_bill('gas')}</div>
 <h2>Only see dollars, not a rate?</h2>
 <p>Divide the supply charge by your usage. For example, $85.50 of supply charges for 900 kWh is $85.50 ÷ 900 = <b>$0.095 per kWh</b>. Use only the supply or generation charges, not delivery charges or taxes.</p>
+<p>Bill higher than usual? <a href="ohio/why-is-my-bill-so-high.html">See why your electric or gas bill may be high</a>.</p>
 <h2>By utility</h2>
 <div class="boxes">{cards}</div>'''
     return page('bill.html', 'Where to Find Your Electric or Gas Rate on Your Ohio Bill | Ratebird',
