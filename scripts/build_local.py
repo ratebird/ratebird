@@ -469,8 +469,8 @@ def city_contacts(c):
         gas = [x for x in rows if (x.get('note') or '').startswith(leak)]
         out += f'<details class="callg{"" if i == 0 else " fold"}" open><summary><h3>{E(g)}</h3></summary>'
         if gas:
-            out += ('<p class="leak"><b>Smell gas?</b> Leave first, then call 911 and your gas company from a safe place. '
-                    'The gas lines below are open 24 hours.</p>')
+            h24 = (' The gas lines below are open 24 hours.' if len(gas) > 1 else ' The gas line below is open 24 hours.') if all('24 hours' in x['note'] for x in gas) else ''
+            out += f'<p class="leak"><b>Smell gas?</b> Leave first, then call 911 and your gas company from a safe place.{h24}</p>'
         out += '<ul>'
         for x in rows:
             note = '' if x in gas else (x.get('note') or '')
@@ -492,7 +492,7 @@ def city_figures(c, side=''):
     out = ('<div class="cityfig"><figure class="cmap">' + mp.read_text().strip()
            + f'<figcaption>{n}, in {E(((DETAIL.get(c['name']) or {}).get("region", "") + " Ohio").strip())}. Map data: U.S. Census Bureau.</figcaption></figure>')
     ph = (DETAIL.get(c['name']) or {}).get('photo')
-    img = pathlib.Path(f'ohio/img/{slug(c["name"])}-city-hall.webp')
+    img = pathlib.Path('ohio/img/' + ((ph or {}).get('local') or f'{slug(c["name"])}-city-hall.webp'))
     if ph and img.exists():
         out += (f'<figure class="cphoto"><img src="img/{img.name}" width="{ph.get("w", 800)}" height="{ph.get("h", 533)}" loading="lazy" decoding="async" alt="{E(ph["alt"])}">'
                 f'<figcaption><a href="{E(ph["page"])}">{E(ph["credit"])}</a> (<a href="{E(ph["license_url"])}">license</a>)</figcaption></figure>')

@@ -106,5 +106,423 @@
    }
   ],
   "region": "northeast"
+ },
+ "Columbus": {
+  "checked": "2027-01-01",
+  "region": "central",
+  "photo": {
+   "file": "Columbus City Hall 10.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Columbus_City_Hall_10.jpg",
+   "original": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Columbus_City_Hall_10.jpg",
+   "author": "pasa47",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "alt": "Columbus City Hall, photographed in 2015",
+   "credit": "Photo: Columbus City Hall, 2015, by pasa47, CC BY 2.0, resized"
+  },
+  "city_power": {
+   "name": "Columbus Division of Power",
+   "customers": "about 17,000, mostly homes",
+   "text": "If your bill comes from the City of Columbus Division of Power, you can't choose a supplier, so the offers and standard prices on this page don't apply to you. In many parts of the city, homes can choose between AEP Ohio and the Division of Power. Contact the Division of Power to see if your address qualifies.",
+   "source": "https://www.columbus.gov/Services/Columbus-Water-Power/About-Columbus-Water-Power/Division-of-Power/Power-FAQs",
+   "choice_source": "https://energychoice.ohio.gov/Pages/FAQs.aspx"
+  },
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: AEP Ohio",
+    "phone": "1-800-672-2231",
+    "note": "",
+    "url": "https://www.aepohio.com/outages/faq"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: City Division of Power",
+    "phone": "614-645-7627",
+    "note": "",
+    "url": "https://columbus.gov/services/public-utilities/about-public-utilities/contact-utilities"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water emergency",
+    "phone": "614-645-7788",
+    "note": "",
+    "url": "https://columbus.gov/services/public-utilities/about-public-utilities/contact-utilities"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Sewer emergency or basement backup",
+    "phone": "614-645-7102",
+    "note": "",
+    "url": "https://columbus.gov/services/public-utilities/about-public-utilities/contact-utilities"
+   },
+   {
+    "group": "Bills",
+    "who": "AEP Ohio",
+    "phone": "1-800-672-2231",
+    "note": "",
+    "url": "https://www.aepohio.com/outages/faq"
+   },
+   {
+    "group": "Bills",
+    "who": "City power, water and sewer",
+    "phone": "614-645-8276",
+    "note": "Mon to Fri, 8 AM to 5 PM",
+    "url": "https://columbus.gov/services/public-utilities/about-public-utilities/contact-utilities"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "City electric program (AEP Energy)",
+    "phone": "1-888-307-0264",
+    "note": "Ask about or join the program",
+    "url": "https://www.aepenergy.com/wp-content/uploads/2026/04/Columbus-OO-Page-FAQs-June-2026.pdf"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 90 W. Broad St.",
+    "phone": "614-645-3111",
+    "note": "",
+    "url": "https://www.columbus.gov/311-Customer-Service-Center"
+   },
+   {
+    "group": "City services",
+    "who": "Columbus 311: potholes, streets, trash",
+    "phone": "614-645-3111",
+    "note": "Mon to Fri, 7 AM to 7 PM; online any time",
+    "url": "https://www.columbus.gov/311-Customer-Service-Center"
+   }
+  ],
+  "program": {
+   "cents": 10.01,
+   "term": "June 2026 to June 2027 meter reads",
+   "note": "No penalty to leave. Rechecked; unchanged.",
+   "source": "https://www.aepenergy.com/wp-content/uploads/2026/04/Columbus-OO-Page-FAQs-June-2026.pdf"
+  }
+ },
+ "Cincinnati": {
+  "checked": "2027-01-01",
+  "region": "southwest",
+  "photo": {
+   "file": "Cincinnati City Hall, Cincinnati, OH (33477363538).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cincinnati_City_Hall,_Cincinnati,_OH_(33477363538).jpg",
+   "original": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Cincinnati_City_Hall%2C_Cincinnati%2C_OH_%2833477363538%29.jpg",
+   "author": "Warren LeMay",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "alt": "Cincinnati City Hall, photographed in 2019",
+   "credit": "Photo: Cincinnati City Hall, 2019, by Warren LeMay (CC0)"
+  },
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Duke Energy",
+    "phone": "1-800-634-4300",
+    "note": "Leave first, then call 911 and this line from a safe place.",
+    "url": "https://www.duke-energy.com/outages"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: Duke Energy",
+    "phone": "1-800-543-5599",
+    "note": "Or text OUT to 57801",
+    "url": "https://www.duke-energy.com/outages"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water main break: Greater Cincinnati Water Works",
+    "phone": "513-591-7700",
+    "note": "Any time, including weekends and holidays",
+    "url": "https://www.cincinnati-oh.gov/water/leaks-and-breaks/report-a-water-main-break"
+   },
+   {
+    "group": "Bills",
+    "who": "Duke Energy (electric and gas)",
+    "phone": "1-800-544-6900",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.duke-energy.com/customer-service"
+   },
+   {
+    "group": "Bills",
+    "who": "City electric program (Dynegy)",
+    "phone": "1-855-326-0520",
+    "note": "",
+    "url": "https://www.cincinnati-oh.gov/oes/buildings-and-energy/aggregation-program"
+   },
+   {
+    "group": "Bills",
+    "who": "City gas program (IGS)",
+    "phone": "1-877-353-0162",
+    "note": "",
+    "url": "https://www.cincinnati-oh.gov/oes/buildings-and-energy/aggregation-program"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 801 Plum St.",
+    "phone": "513-765-1212",
+    "note": "Mon to Fri, 8 AM to 5 PM",
+    "url": "https://www.cincinnati-oh.gov/cityofcincinnati/contact-us"
+   },
+   {
+    "group": "City services",
+    "who": "311Cincy: potholes, litter, city services",
+    "phone": "311",
+    "note": "24 hours. Use 513-765-1212 from outside the city.",
+    "url": "https://www.cincinnati-oh.gov/311/faq/how-do-i-contact-311cincy-for-help",
+    "alt_phone": "513-765-1212"
+   },
+   {
+    "group": "City services",
+    "who": "Public Services",
+    "phone": "513-591-6000",
+    "note": "",
+    "url": "https://www.cincinnati-oh.gov/cityofcincinnati/contact-us"
+   }
+  ],
+  "program": {
+   "cents": 10.67,
+   "term": "November 2026 to May 2027",
+   "note": "The city page labels 10.67¢ as the rate in effect now. 10.44¢ appears only, undated, in its savings example. Replace our 'two prices' note with 10.67¢. No fee to leave. Gas $0.598/ccf (IGS, Sept 2026 to Aug 2027) unchanged.",
+   "source": "https://www.cincinnati-oh.gov/oes/buildings-and-energy/aggregation-program"
+  }
+ },
+ "Toledo": {
+  "checked": "2027-01-01",
+  "region": "northwest",
+  "photo": {
+   "file": "Toledoskyline.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Toledoskyline.jpg",
+   "original": "https://upload.wikimedia.org/wikipedia/commons/5/52/Toledoskyline.jpg",
+   "author": "Jiminyhopkins",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "alt": "Downtown Toledo skyline across the Maumee River",
+   "credit": "Photo: Toledo skyline by Jiminyhopkins (CC0)",
+   "local": "toledo-skyline.webp",
+   "w": 800,
+   "h": 325
+  },
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: Toledo Edison",
+    "phone": "1-888-544-4877",
+    "note": "Or text OUT to 544487",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water or sewer emergency: Engage Toledo",
+    "phone": "419-936-2020",
+    "note": "24 hours",
+    "url": "https://toledo.oh.gov/engage-toledo"
+   },
+   {
+    "group": "Bills",
+    "who": "Toledo Edison",
+    "phone": "1-800-447-3333",
+    "note": "Mon to Fri, 8 AM to 6 PM",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "Water bill",
+    "phone": "419-245-1800",
+    "note": "",
+    "url": "https://toledo.oh.gov/residents/water/water-service-disruptions"
+   },
+   {
+    "group": "City services",
+    "who": "Engage Toledo: streets, trash, city services",
+    "phone": "419-936-2020",
+    "note": "24 hours",
+    "url": "https://toledo.oh.gov/engage-toledo"
+   }
+  ],
+  "program": {
+   "cents": 9.86,
+   "term": "through June 2028 meter reads",
+   "note": "Confirmed in the coalition's June 2026 FAQ; no termination fee. Don't link toledo.oh.gov's NOAC page for the price: it still shows the old 9.75¢ rate that ended May 2026.",
+   "source": "https://s3.us-east-2.amazonaws.com/ottawahills-new/documents/NOAC-Elec-Agg-Program-FAQs-6-5-26-Final.pdf"
+  }
+ },
+ "Akron": {
+  "checked": "2027-01-01",
+  "region": "northeast",
+  "photo": {
+   "file": "Downtown Akron & EJ Thomas Hall.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Downtown_Akron_&_EJ_Thomas_Hall.jpg",
+   "original": "https://upload.wikimedia.org/wikipedia/commons/2/20/Downtown_Akron_%26_EJ_Thomas_Hall.jpg",
+   "author": "Dillguy9",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "alt": "Downtown Akron with E.J. Thomas Hall, photographed in 2024",
+   "credit": "Photo: Downtown Akron, 2024, by Dillguy9 (CC0)"
+  },
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Enbridge Gas Ohio",
+    "phone": "1-877-542-2630",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://columbiagasohio.com/811"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: Ohio Edison",
+    "phone": "1-888-544-4877",
+    "note": "Or text OUT to 544487",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Water emergency: Akron Water",
+    "phone": "330-375-2420",
+    "note": "24 hours",
+    "url": "https://www.akronohio.gov/departments/service/water_supply_bureau/contact_us.php"
+   },
+   {
+    "group": "Bills",
+    "who": "Ohio Edison",
+    "phone": "1-800-633-4766",
+    "note": "Mon to Fri, 8 AM to 6 PM",
+    "url": "https://firstenergycorp.com/help/contact-center.html"
+   },
+   {
+    "group": "Bills",
+    "who": "Enbridge Gas Ohio",
+    "phone": "1-800-362-7557",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.enbridgegas.com/ohio/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
+    "who": "City water bill",
+    "phone": "330-375-2554",
+    "note": "Mon to Fri, 8 AM to 4 PM",
+    "url": "https://www.akronohio.gov/departments/service/water_supply_bureau/contact_us.php"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 166 S. High St.",
+    "phone": "330-375-2311",
+    "note": "",
+    "url": "https://www.akronohio.gov/"
+   },
+   {
+    "group": "City services",
+    "who": "Akron 311: potholes, snow, trash, street lights",
+    "phone": "311",
+    "note": "Mon to Fri, 7 AM to 6 PM. Use 330-375-2311 from a cell phone or outside Akron.",
+    "url": "https://www.akronohio.gov/cms/311/index.html",
+    "alt_phone": "330-375-2311"
+   }
+  ]
+ },
+ "Dayton": {
+  "checked": "2027-01-01",
+  "region": "southwest",
+  "photo": {
+   "file": "Dayton-ohio-city-hall.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Dayton-ohio-city-hall.jpg",
+   "original": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Dayton-ohio-city-hall.jpg",
+   "author": "Tysto",
+   "license": "Public domain",
+   "license_url": "https://commons.wikimedia.org/wiki/File:Dayton-ohio-city-hall.jpg",
+   "alt": "Dayton City Hall",
+   "credit": "Photo: Dayton City Hall by Tysto (public domain)"
+  },
+  "contacts": [
+   {
+    "group": "Emergencies",
+    "who": "Smell gas? National Fuel (formerly CenterPoint)",
+    "phone": "1-800-838-0933",
+    "note": "Leave first, then call 911 and this line from a safe place. 24 hours.",
+    "url": "https://www.nationalfuel.com/corporate/location-and-phone-numbers/"
+   },
+   {
+    "group": "Emergencies",
+    "who": "Power out: AES Ohio",
+    "phone": "1-877-468-8243",
+    "note": "24 hours",
+    "url": "https://aes-ohio.com/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "AES Ohio",
+    "phone": "1-800-433-8500",
+    "note": "Mon to Fri, 8 AM to 5 PM",
+    "url": "https://aes-ohio.com/contact-us"
+   },
+   {
+    "group": "Bills",
+    "who": "National Fuel (formerly CenterPoint)",
+    "phone": "1-800-838-0933",
+    "note": "Mon to Fri, 7 AM to 7 PM",
+    "url": "https://www.nationalfuel.com/corporate/location-and-phone-numbers/"
+   },
+   {
+    "group": "Bills",
+    "who": "City water",
+    "phone": "937-333-3725",
+    "note": "",
+    "url": "https://www.daytonohio.gov/965/Call-or-Email-Us"
+   },
+   {
+    "group": "City services",
+    "who": "City Hall, 101 W. Third St.",
+    "phone": "937-333-3333",
+    "note": "",
+    "url": "https://www.daytonohio.gov/965/Call-or-Email-Us"
+   },
+   {
+    "group": "City services",
+    "who": "Public Works: streets and trash",
+    "phone": "937-333-4800",
+    "note": "",
+    "url": "https://www.daytonohio.gov/965/Call-or-Email-Us"
+   }
+  ]
  }
 }
