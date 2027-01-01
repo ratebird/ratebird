@@ -722,7 +722,7 @@ def town_status(t):
     if st == 'none':
         return f'<p>We found no town program for {name} when we last checked ({nice(t["checked"])}).</p>'
     if st == 'paused':
-        return f"<p><b>Paused.</b> {name}'s town program ({E(t['program'])}) is paused.{note}{_src(t)}</p>"
+        return f"<p><b>Paused.</b> {name}'s town electric program is paused.{note}{_src(t)}</p>"
     if st == 'unconfirmed':
         return (f"<p>{name} has had a town program ({E(t['program'])}), but we can't confirm its current price or term.{note} "
                 f"Check the supplier name and price on your bill.{_src(t)}</p>")
