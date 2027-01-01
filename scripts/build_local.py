@@ -438,6 +438,60 @@ def price_from(name, tech):
     return None
 
 
+# ---------- City local detail (Search lead spec 2027-01-01; data in scripts/city_detail.json) ----------
+DETAIL = load('scripts/city_detail.json')
+CONTACT_DAYS = 120  # hide contacts not confirmed within this many days
+
+
+def _tel(p):
+    d = re.sub(r'\D', '', p)
+    return d if len(d) <= 3 else '+1' + d[-10:]
+
+
+def city_contacts(c):
+    """'Who to call' box. Hidden when the contacts have not been confirmed recently."""
+    d = DETAIL.get(c['name'])
+    if not d or not d.get('contacts'):
+        return ''
+    ck = _dt.date.fromisoformat(d['checked'])
+    if (TODAY - ck).days > CONTACT_DAYS:
+        return ''
+    n = E(c['name'])
+    out = f'<h2 id="contacts">Who to call in {n}</h2><div class="calls">'
+    groups = []
+    for x in d['contacts']:
+        if x['group'] not in groups:
+            groups.append(x['group'])
+    for g in groups:
+        out += f'<div class="callg"><h3>{E(g)}</h3><ul>'
+        for x in d['contacts']:
+            if x['group'] != g:
+                continue
+            alt = f' or <a class="tel" href="tel:{_tel(x["alt_phone"])}">{E(x["alt_phone"])}</a>' if x.get('alt_phone') else ''
+            note = f'<span class="cn">{E(x["note"])}</span>' if x.get('note') else ''
+            out += (f'<li><span class="cw">{E(x["who"])}</span> <a class="tel" href="tel:{_tel(x["phone"])}">{E(x["phone"])}</a>{alt}'
+                    f'{note}<a class="cs" href="{E(x["url"])}">Official site</a></li>')
+        out += '</ul></div>'
+    return out + (f'</div><p class="note small">Checked {nice(d["checked"])} against each official site. '
+                  f'Ratebird is not part of the City of {n} or any utility.</p>')
+
+
+def city_figures(c):
+    """Locator map (inline SVG, Census data) and, when we host one, a city hall photo."""
+    mp = pathlib.Path(f'scripts/city_maps/{slug(c["name"])}.svg')
+    if not mp.exists():
+        return ''
+    n = E(c['name'])
+    out = ('<div class="cityfig"><figure class="cmap">' + mp.read_text().strip()
+           + f'<figcaption>{n}, in {E((DETAIL.get(c['name']) or {}).get("region", "Ohio"))}. Map data: U.S. Census Bureau.</figcaption></figure>')
+    ph = (DETAIL.get(c['name']) or {}).get('photo')
+    img = pathlib.Path(f'ohio/img/{slug(c["name"])}-city-hall.webp')
+    if ph and img.exists():
+        out += (f'<figure class="cphoto"><img src="img/{img.name}" width="{ph.get("w", 800)}" height="{ph.get("h", 533)}" loading="lazy" decoding="async" alt="{E(ph["alt"])}">'
+                f'<figcaption><a href="{E(ph["page"])}">{E(ph["credit"])}</a> (<a href="{E(ph["license_url"])}">license</a>)</figcaption></figure>')
+    return out + '</div>'
+
+
 def city_page(c):
     zs = [z for z in c['zips'] if z in ZIPS]
     body = ''
@@ -460,7 +514,8 @@ def city_page(c):
                       + f'</p><p><a href="{u["slug"]}.html">All {E(u["label"])} offers</a> · <a href="{tool}?u={E(u["name"])}">Check my rate</a></p></div>')
             lines.append(u)
         multi = ' Which one serves you depends on your street, so check your ZIP.' if len(us) > 1 else ''
-        lead = f'{E(c["name"])} homes are served by {", ".join(E(u["label"]) for u in us)}.{multi}'
+        ln = [E(u['label']) for u in us]
+        lead = f'{E(c["name"])} homes are served by {", ".join(ln[:-1]) + " and " + ln[-1] if len(ln) > 1 else ln[0]}.{multi}'
         mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_electric') if cat == 'electric' else None
         if mu:
             names = [E(u['label']) for u in us] + [f'the city-owned {E(mu["name"])}']
@@ -470,7 +525,10 @@ def city_page(c):
                       'so the offers and standard prices on this page don\'t apply to you. You also can\'t join the city\'s group electric program. '
                       f'Your rates are set by the city. {E(c["name"])} residents can ask to switch to {E(mu["name"])}; the utility reviews each request.</p>'
                       f'<p><a href="{E(mu["rates"])}">Rates</a> · <a href="{E(mu["switch"])}">Ask to switch</a></p></div>')
-        body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div>'
+        more = ('<a href="price-changes.html">When the standard price changes next</a>'
+                + (' · <a href="gas-price-history.html">Ohio gas prices since 2020</a>' if cat == 'gas' else ''))
+        body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div><p class="note small">{more}</p>'
+    body += city_contacts(c) + city_figures(c)
     isps = isp_city(zs)
     if isps:
         tr = ''
