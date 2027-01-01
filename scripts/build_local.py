@@ -737,10 +737,11 @@ def price_table(cat, up=''):
         end = f'{(nxt - _dt.timedelta(days=1)):%b %-d, %Y}' if nxt else ''
         until = (f'<span class="sm">through {end}</span>' if st == 'posted' and nxt else
                  f'<span class="sm">ended {end}, new price not posted yet</span>' if st == 'late' and nxt else '')
-        low = (price(b['p'], u) + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else ('None below standard' if d else '–')
+        pl = '<span class="pl">Lowest fixed </span>' if cat == 'gas' else ''
+        low = (pl + price(b['p'], u) + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else (
+            ('<span class="pl">Nothing fixed beats it today</span><span class="wl">None below standard</span>' if cat == 'gas' else 'None below standard') if d else '–')
         pick = f' data-un="{E(u["name"])}"' if cat == 'gas' else ''
-        btn = '<button type="button" class="ptu">See offers</button>' if cat == 'gas' else ''
-        rows += (f'<tr{pick}><td><a href="{up}ohio/{u["slug"]}.html" rel="noopener" target="_blank"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a>{btn}</td>'
+        rows += (f'<tr{pick}><td><a href="{up}ohio/{u["slug"]}.html" rel="noopener" target="_blank"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
                  f'<td class="n">{price(d, u) if d else "Not posted"}{until}</td><td class="n">{low}</td><td class="n">{beat_count(u)} of {len(u["offers"])}</td></tr>')
     std = 'Price to Compare' if cat == 'electric' else 'Standard price'
     return (f'<section class="ptab" aria-labelledby="ptabH"><h2 id="ptabH">Ohio {word} prices today</h2>'

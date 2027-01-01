@@ -83,9 +83,9 @@ def main():
     # Winter layout (Ken 2027-01-01): before a ZIP or utility is chosen, the gas price table fills the empty answer
     # spot; once one is chosen, ready() moves it back to #ptabHome below the offers. One table, always in the HTML.
     s = re.sub(r'<!-- season -->.*?<!-- /season -->\n?', '', s, flags=re.S)
-    s = s.replace('Enter your ZIP code to see the best offer for your area.', 'Enter your ZIP code, or tap your gas utility below.')
-    s = s.replace('<p class="premsg" id="premsg">Enter your ZIP code, or tap your gas utility below.</p>',
-                  '<p class="premsg" id="premsg">Enter your ZIP code, or tap your gas utility below.</p>\n<!-- price-table-top --><!-- /price-table-top -->', 1)
+    s = s.replace('Enter your ZIP code to see the best offer for your area.', 'Or tap your gas company:')
+    s = s.replace('<p class="premsg" id="premsg">Or tap your gas company:</p>',
+                  '<p class="premsg" id="premsg">Or tap your gas company:</p>\n<!-- price-table-top --><!-- /price-table-top -->', 1)
     (ROOT / "gas.html").write_text(s)
     print("wrote gas.html")
 
