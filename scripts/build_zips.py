@@ -23,7 +23,7 @@ ELEC = {"AEP Ohio": "AEP Ohio", "Ohio Edison": "Ohio Edison (FirstEnergy)",
         "Toledo Edison": "Toledo Edison (FirstEnergy)",
         "Duke Energy Ohio": "Duke Energy Ohio", "AES Ohio": "AES Ohio"}
 G = {"C": "Columbia Gas of Ohio", "E": "Enbridge Gas Ohio (formerly Dominion)",
-     "D": "Duke Energy Ohio (gas)", "N": "CenterPoint Energy Ohio"}  # PUCO map's NFG = former CenterPoint Ohio
+     "D": "Duke Energy Ohio (gas)", "N": "National Fuel (formerly CenterPoint)"}  # PUCO map's NFG = former CenterPoint Ohio
 # County -> large gas utilities on PUCO's map, the main one first where known (Cleveland and Akron are Enbridge) ("" = only small companies, co-ops or municipal systems)
 COUNTY_GAS = dict(x.split(":") for x in """Adams:D Allen:CE Ashland:CE Ashtabula:E Athens:CE Auglaize:EN Belmont:CE Brown:D
 Butler:D Carroll:CE Champaign:CN Clark:CN Clermont:D Clinton:DN Columbiana:CE Coshocton:CE Crawford: Cuyahoga:EC Darke:N

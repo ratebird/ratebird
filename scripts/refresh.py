@@ -19,7 +19,7 @@ UTILS = [
     ("NaturalGas", 8, "Columbia Gas of Ohio", "Columbus, Toledo, Mansfield & more"),
     ("NaturalGas", 1, "Enbridge Gas Ohio (formerly Dominion)", "Cleveland, Akron, Canton, Youngstown"),
     ("NaturalGas", 10, "Duke Energy Ohio (gas)", "Cincinnati area"),
-    ("NaturalGas", 11, "CenterPoint Energy Ohio", "Dayton area"),
+    ("NaturalGas", 11, "National Fuel (formerly CenterPoint)", "Dayton area"),
 ]
 DEFAULT_RE = re.compile(
     r"((?:Price to Compar ?e|Standard Choice Offer|SCO|SSO|Standard Service Offer)[^$]{0,260}?"
