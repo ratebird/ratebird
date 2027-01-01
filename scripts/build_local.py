@@ -757,6 +757,60 @@ def town_block(name):
     return h + town_status(t) + _gas_line(t) + ('' if t['status'] in ('municipal', 'paused') else how) + more
 
 
+NOPEC_OPTOUT = 'https://nopec.org/frequently-asked-questions/general-opt-out-faqs'
+NOPEC_FAQ = [
+    ('How do I opt out of NOPEC?',
+     'Call NOPEC at <a href="tel:+18556673201">855-667-3201</a>, or return the opt-out form in your enrollment letter. '
+     'NOPEC says there are no termination fees or penalties for leaving. After you leave, you can pick another supplier '
+     "or go back to your utility's standard price. "
+     f'Source: <a href="{NOPEC_OPTOUT}">NOPEC opt-out questions</a>.'),
+]
+
+
+def _std_cell(u):
+    if not u.get('def'):
+        return 'Not posted'
+    nxt, per, st = change_info(u)
+    end = f'{(nxt - _dt.timedelta(days=1)):%b %-d, %Y}' if nxt else ''
+    return price(u['def'], u) + (f'<span class="sm">through {end}</span>' if st == 'posted' and nxt else
+                                 f'<span class="sm">ended {end}, new price not posted yet</span>' if st == 'late' and nxt else '')
+
+
+def nopec_vs_utility():
+    """NOPEC next to each utility's standard price and lowest fixed offer, from prices we already hold (search lead,
+    2027-01-01). A plain comparison: no price is called good or bad."""
+    n = AGG['councils']['NOPEC']
+    plans = {p['plan']: p['prices'] for p in n['electric'] if not p.get('towns_only')}
+    std_p, fix_p = plans.get('Standard program', {}), plans.get('12-month fixed', {})
+    rows = ''
+    for un in std_p:
+        u = UBY.get(un)
+        if not u:
+            continue
+        lo = lowest(u)
+        cells = [price(std_p[un] / 100, u), price(fix_p[un] / 100, u) if un in fix_p else '–',
+                 _std_cell(u),
+                 f"{price(lo['p'], u)}<span class=\"sm\">{E(lo['s'])}, {lo['term']} months</span>" if lo else 'None below the standard price']
+        rows += f'<tr><td><b><a href="{u["slug"]}.html">{E(u["label"])}</a></b></td>' + ''.join(f'<td class="n">{c}</td>' for c in cells) + '</tr>'
+    grows = ''
+    for g in n['gas']:
+        u = UBY.get(g['utility'])
+        if not u:
+            continue
+        lo = lowest(u)
+        cells = [f"${g['price']:.3f}/ccf", _std_cell(u),
+                 f"{price(lo['p'], u)}<span class=\"sm\">{E(lo['s'])}, {lo['term']} months</span>" if lo else 'None below the standard price']
+        grows += f'<tr><td><b><a href="{u["slug"]}.html">{E(u["label"])}</a></b></td>' + ''.join(f'<td class="n">{c}</td>' for c in cells) + '</tr>'
+    tbl = '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr>'
+    return ('<h2 id="nopec-vs">NOPEC vs The Illuminating Company, Ohio Edison and AEP Ohio: prices today</h2>'
+            '<p>NOPEC\'s electric prices next to each utility\'s standard price and the lowest fixed supplier offer of 6 months or more on PUCO\'s chart today. '
+            'NOPEC\'s standard program is variable, so it can change during its term.</p>'
+            f'{tbl}<th>Utility</th><th class="n">NOPEC standard</th><th class="n">NOPEC 12-month fixed</th><th class="n">Utility standard price</th><th class="n">Lowest fixed offer, 6+ months</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            '<h2>NOPEC gas vs Columbia Gas and Enbridge Gas Ohio: prices today</h2>'
+            f'{tbl}<th>Utility</th><th class="n">NOPEC gas</th><th class="n">Utility standard price</th><th class="n">Lowest fixed offer, 6+ months</th></tr></thead><tbody>{grows}</tbody></table></div>'
+            '<p class="note small">Standard prices are today\'s from PUCO and change on their own schedule. Check the term and any fee before you switch.</p>')
+
+
 def aggregation_page():
     rows = ''
     for t in sorted(AGG['towns'], key=lambda x: x['town']):
@@ -791,6 +845,7 @@ def aggregation_page():
             '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t ag" id="aggt"><thead><tr><th>Town</th><th>Program and utility</th><th>Price</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>'
             f'<h2>NOPEC prices</h2><p>{E(n["full"])}. {E(n["note"])}</p><ul>{"".join(_nopec_lines())}</ul>'
+            + nopec_vs_utility()
             + ''.join(f'<p>NOPEC gas ({E(UBY[g["utility"]]["label"])}): ${g["price"]:.3f}/ccf, {E(g["term"])}. That is {_vs_std(g["price"], g["utility"], True)}. <a href="{E(g["url"])}">Source</a>.</p>' for g in n["gas"]) +
             '<p class="note small">Green Community Choice is offered only in Cleveland Heights, Lakewood, Olmsted Township, Richmond Heights and South Euclid.</p>'
             f'<p class="note small">Sources: <a href="{n["url"]}">NOPEC prices</a>, <a href="{AGG["councils"]["Dynegy"]["url"]}">Dynegy\'s Ohio town list</a> and the program pages linked on each city page. Checked {nice(AGG["checked"])}. '
@@ -801,7 +856,7 @@ def aggregation_page():
     return page('ohio/aggregation.html', 'Ohio Town Electric Aggregation Programs: NOPEC, SOPEC and City Prices | Ratebird',
                 'Is your Ohio town in an electric aggregation program? NOPEC, SOPEC and city program prices compared with today\'s standard price.',
                 'Is your town buying your electricity?', f'Ohio town aggregation programs we have checked, compared with today\'s standard prices. Checked {nice(AGG["checked"])}.',
-                body, crumbs=[('Ohio rates', './'), ('Town programs', None)])
+                body, crumbs=[('Ohio rates', './'), ('Town programs', None)], faq=NOPEC_FAQ)
 
 
 def main():
