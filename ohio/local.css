@@ -61,10 +61,11 @@ button.btn{border:0;font:inherit;font-weight:700;cursor:pointer;line-height:inhe
 .calls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
 .callg{border:1px solid var(--line);border-radius:14px;padding:14px 16px}.callg ul{list-style:none;margin:0;padding:0}
 .callg li{padding:10px 0;border-top:1px solid var(--line)}.callg li:first-child{border-top:0;padding-top:2px}
-.cw{display:block;font-weight:700}.cn{display:block;font-size:14px;color:var(--mut)}.cs{display:block;width:fit-content;font-size:14px;margin-top:2px}
+.cw{display:block;font-weight:700;width:fit-content}.cn{display:block;font-size:14px;color:var(--mut)}.cs{display:block;width:fit-content;font-size:14px;margin-top:2px}
 a.tel{display:inline-block;font-weight:700;font-size:17px;white-space:nowrap;padding:2px 0}
 .cityfig{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin:18px 0}
 .cityfig figure{margin:0;flex:0 1 240px;max-width:260px}.cityfig .cphoto{flex:2 1 280px;max-width:440px}
 .citymap{width:100%;height:auto;display:block}.cphoto img{width:100%;height:auto;border-radius:10px;display:block}
 .cityfig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
 .cfside{flex:1 1 260px;align-self:center;max-width:520px}
+.callg summary{cursor:pointer;list-style:none}.callg summary::-webkit-details-marker{display:none}.callg summary h3{display:inline}.callg.fold summary h3::after{content:" \25BE";font-size:12px}.callg[open] summary{margin-bottom:6px}.leak{margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:#FDECEC;font-size:15px}@media(prefers-color-scheme:dark){.leak{background:#3a1e20}}

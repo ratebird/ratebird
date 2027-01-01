@@ -1,7 +1,6 @@
 {
  "Cleveland": {
   "checked": "2027-01-01",
-  "region": "northeast Ohio",
   "photo": {
    "file": "Cleveland City Hall in 2012.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Cleveland_City_Hall_in_2012.jpg",
@@ -71,6 +70,13 @@
    },
    {
     "group": "Bills",
+    "who": "Columbia Gas of Ohio",
+    "phone": "1-800-344-4077",
+    "note": "",
+    "url": "https://columbiagasohio.com/payment-billing-options"
+   },
+   {
+    "group": "Bills",
     "who": "City electric program (SOPEC)",
     "phone": "1-888-733-8512",
     "note": "Join, leave or ask about the program",
@@ -98,6 +104,7 @@
     "note": "",
     "url": "https://www.clevelandohio.gov/contact"
    }
-  ]
+  ],
+  "region": "northeast"
  }
 }

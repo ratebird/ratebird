@@ -449,7 +449,8 @@ def _tel(p):
 
 
 def city_contacts(c):
-    """'Who to call' box. Hidden when the contacts have not been confirmed recently."""
+    """'Who to call' box. Hidden when the contacts have not been confirmed recently.
+    Each name links to its official page. On phones only Emergencies starts open."""
     d = DETAIL.get(c['name'])
     if not d or not d.get('contacts'):
         return ''
@@ -457,22 +458,28 @@ def city_contacts(c):
     if (TODAY - ck).days > CONTACT_DAYS:
         return ''
     n = E(c['name'])
+    leak = 'Leave first, then call 911'
     out = f'<h2 id="contacts">Who to call in {n}</h2><div class="calls">'
     groups = []
     for x in d['contacts']:
         if x['group'] not in groups:
             groups.append(x['group'])
-    for g in groups:
-        out += f'<div class="callg"><h3>{E(g)}</h3><ul>'
-        for x in d['contacts']:
-            if x['group'] != g:
-                continue
+    for i, g in enumerate(groups):
+        rows = [x for x in d['contacts'] if x['group'] == g]
+        gas = [x for x in rows if (x.get('note') or '').startswith(leak)]
+        out += f'<details class="callg{"" if i == 0 else " fold"}" open><summary><h3>{E(g)}</h3></summary>'
+        if gas:
+            out += ('<p class="leak"><b>Smell gas?</b> Leave first, then call 911 and your gas company from a safe place. '
+                    'The gas lines below are open 24 hours.</p>')
+        out += '<ul>'
+        for x in rows:
+            note = '' if x in gas else (x.get('note') or '')
             alt = f' or <a class="tel" href="tel:{_tel(x["alt_phone"])}">{E(x["alt_phone"])}</a>' if x.get('alt_phone') else ''
-            note = f'<span class="cn">{E(x["note"])}</span>' if x.get('note') else ''
-            out += (f'<li><span class="cw">{E(x["who"])}</span> <a class="tel" href="tel:{_tel(x["phone"])}">{E(x["phone"])}</a>{alt}'
-                    f'{note}<a class="cs" href="{E(x["url"])}">Official site</a></li>')
-        out += '</ul></div>'
-    return out + (f'</div><p class="note small">Checked {nice(d["checked"])} against each official site. '
+            out += (f'<li><a class="cw" href="{E(x["url"])}">{E(x["who"])}</a> <a class="tel" href="tel:{_tel(x["phone"])}">{E(x["phone"])}</a>{alt}'
+                    + (f'<span class="cn">{E(note)}</span>' if note else '') + '</li>')
+        out += '</ul></details>'
+    return out + ('</div><script>if(matchMedia("(max-width:600px)").matches)document.querySelectorAll("details.callg.fold").forEach(d=>d.open=false)</script>'
+                  f'<p class="note small">Tap a name for its official site. Checked {nice(d["checked"])} against each official site. '
                   f'Ratebird is not part of the City of {n} or any utility.</p>')
 
 
@@ -483,7 +490,7 @@ def city_figures(c, side=''):
         return ''
     n = E(c['name'])
     out = ('<div class="cityfig"><figure class="cmap">' + mp.read_text().strip()
-           + f'<figcaption>{n}, in {E((DETAIL.get(c['name']) or {}).get("region", "Ohio"))}. Map data: U.S. Census Bureau.</figcaption></figure>')
+           + f'<figcaption>{n}, in {E(((DETAIL.get(c['name']) or {}).get("region", "") + " Ohio").strip())}. Map data: U.S. Census Bureau.</figcaption></figure>')
     ph = (DETAIL.get(c['name']) or {}).get('photo')
     img = pathlib.Path(f'ohio/img/{slug(c["name"])}-city-hall.webp')
     if ph and img.exists():
@@ -515,7 +522,9 @@ def city_page(c):
                       + (f' {pick_label(b)}: <b>{price(b["p"], u)}</b> from {E(b["s"])}, {b["term"]} months.{sv}' if b else (f' {no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when that changes.' if d else ''))
                       + f'</p><p><a href="{u["slug"]}.html">All {E(u["label"])} offers</a> · <a href="{tool}?u={E(u["name"])}">Check my rate</a></p></div>')
             lines.append(u)
-        multi = ' Which one serves you depends on your street, so check your ZIP.' if len(us) > 1 else ''
+        split = len(us) > 1 and any(not all(u['name'] in ZIPS[z].get(k, []) for u in us) for z in zs)
+        multi = '' if len(us) < 2 else (' Which one serves you depends on your street, so check your ZIP.' if split else
+                                         f' Which one serves you depends on your street, and every {E(c["name"])} ZIP code has both, so check your {"electric" if cat == "electric" else "gas"} bill.')
         ln = [E(u['label']) for u in us]
         lead = f'{E(c["name"])} homes are served by {", ".join(ln[:-1]) + " and " + ln[-1] if len(ln) > 1 else ln[0]}.{multi}'
         mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_electric') if cat == 'electric' else None
@@ -523,17 +532,19 @@ def city_page(c):
             names = [E(u['label']) for u in us] + [f'the city-owned {E(mu["name"])}']
             lead = (f'{E(c["name"])} has {["one", "two", "three", "four"][len(names) - 1]} electric companies: {", ".join(names[:-1])} and {names[-1]}. '
                     'Check the name at the top of your bill.')
-            cards += (f'<div class="box"><h3>{E(mu["name"])} (city-owned)</h3><p>If your bill comes from {E(mu["name"])}, you can\'t choose a supplier, '
-                      'so the offers and standard prices on this page don\'t apply to you. You also can\'t join the city\'s group electric program. '
-                      f'Your rates are set by the city. {E(c["name"])} residents can ask to switch to {E(mu["name"])}; the utility reviews each request.</p>'
-                      f'<p><a href="{E(mu["rates"])}">Rates</a> · <a href="{E(mu["switch"])}">Ask to switch</a></p></div>')
+            txt = E(mu['text']) if mu.get('text') else (
+                f'If your bill comes from {E(mu["name"])}, you can\'t choose a supplier, '
+                'so the offers and standard prices on this page don\'t apply to you. You also can\'t join the city\'s group electric program. '
+                f'Your rates are set by the city. {E(c["name"])} residents can ask to switch to {E(mu["name"])}; the utility reviews each request.')
+            lk = mu.get('links') or [['Rates', mu['rates']], ['Ask to switch', mu['switch']]]
+            cards += (f'<div class="box"><h3>{E(mu["name"])} (city-owned)</h3><p>{txt}</p>'
+                      f'<p>{" · ".join(f"<a href=\"{E(u)}\">{E(t)}</a>" for t, u in lk)}</p></div>')
         more = ('<a href="price-changes.html">When the standard price changes next</a>'
                 + (' · <a href="gas-price-history.html">Ohio gas prices since 2020</a>' if cat == 'gas' else ''))
         body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div><p class="note small">{more}</p>'
     zl = ', '.join(zs)
     zipn = f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
     figs = city_figures(c, zipn)
-    body += city_contacts(c) + figs
     isps = isp_city(zs)
     if isps:
         tr = ''
@@ -551,6 +562,7 @@ def city_page(c):
     if not figs:
         body += zipn
     body += town_block(c['name'])
+    body += city_contacts(c) + figs
     ue = [u for u in lines if u['cat'] == 'electric']
     ug = [u for u in lines if u['cat'] == 'gas']
     if ue:
