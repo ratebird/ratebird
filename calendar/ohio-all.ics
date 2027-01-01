@@ -13,10 +13,10 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:AEP Ohio: new Price to Compare
 DESCRIPTION:AEP Ohio starts a new Price to Compare today (January 1\, 2027)
- . On 2026-12-31 it was 10.19¢/kWh. If you pay the standard price\, compar
- e fixed offers before and after it changes. Prices from PUCO Apples to App
- les. Ratebird: https://getratebird.com/ohio/aep-ohio-electricity-rates.htm
- l
+ . On December 31\, 2026 it was 10.19¢/kWh. If you pay the standard price\
+ , compare fixed offers before and after it changes. Prices from PUCO Apple
+ s to Apples. Ratebird: https://getratebird.com/ohio/aep-ohio-electricity-r
+ ates.html
 URL:https://getratebird.com/ohio/aep-ohio-electricity-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -32,10 +32,10 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Ohio Edison: new Price to Compare
 DESCRIPTION:Ohio Edison starts a new Price to Compare today (January 1\, 20
- 27). On 2026-12-31 it was 11.07¢/kWh. If you pay the standard price\, com
- pare fixed offers before and after it changes. Prices from PUCO Apples to 
- Apples. Ratebird: https://getratebird.com/ohio/ohio-edison-electricity-rat
- es.html
+ 27). On December 31\, 2026 it was 11.07¢/kWh. If you pay the standard pri
+ ce\, compare fixed offers before and after it changes. Prices from PUCO Ap
+ ples to Apples. Ratebird: https://getratebird.com/ohio/ohio-edison-electri
+ city-rates.html
 URL:https://getratebird.com/ohio/ohio-edison-electricity-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -51,10 +51,10 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:The Illuminating Company: new Price to Compare
 DESCRIPTION:The Illuminating Company starts a new Price to Compare today (J
- anuary 1\, 2027). On 2026-12-31 it was 11.24¢/kWh. If you pay the standar
- d price\, compare fixed offers before and after it changes. Prices from PU
- CO Apples to Apples. Ratebird: https://getratebird.com/ohio/illuminating-c
- ompany-electricity-rates.html
+ anuary 1\, 2027). On December 31\, 2026 it was 11.24¢/kWh. If you pay the
+  standard price\, compare fixed offers before and after it changes. Prices
+  from PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/illumi
+ nating-company-electricity-rates.html
 URL:https://getratebird.com/ohio/illuminating-company-electricity-rates.htm
  l
 TRANSP:TRANSPARENT
@@ -71,10 +71,10 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Toledo Edison: new Price to Compare
 DESCRIPTION:Toledo Edison starts a new Price to Compare today (January 1\, 
- 2027). On 2026-12-31 it was 11.26¢/kWh. If you pay the standard price\, c
- ompare fixed offers before and after it changes. Prices from PUCO Apples t
- o Apples. Ratebird: https://getratebird.com/ohio/toledo-edison-electricity
- -rates.html
+ 2027). On December 31\, 2026 it was 11.26¢/kWh. If you pay the standard p
+ rice\, compare fixed offers before and after it changes. Prices from PUCO 
+ Apples to Apples. Ratebird: https://getratebird.com/ohio/toledo-edison-ele
+ ctricity-rates.html
 URL:https://getratebird.com/ohio/toledo-edison-electricity-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -90,10 +90,10 @@ DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Duke Energy Ohio (electric): new Price to Compare
 DESCRIPTION:Duke Energy Ohio (electric) starts a new Price to Compare today
-  (January 1\, 2027). On 2026-12-31 it was 10.49¢/kWh. If you pay the stan
- dard price\, compare fixed offers before and after it changes. Prices from
-  PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/duke-energy
- -ohio-electricity-rates.html
+  (January 1\, 2027). On December 31\, 2026 it was 10.49¢/kWh. If you pay 
+ the standard price\, compare fixed offers before and after it changes. Pri
+ ces from PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/duk
+ e-energy-ohio-electricity-rates.html
 URL:https://getratebird.com/ohio/duke-energy-ohio-electricity-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -109,10 +109,10 @@ DTSTART;VALUE=DATE:20270104
 DTEND;VALUE=DATE:20270105
 SUMMARY:Duke Energy Ohio (gas): new Standard Service Offer
 DESCRIPTION:Duke Energy Ohio (gas) starts a new Standard Service Offer toda
- y (January 4\, 2027). On 2026-12-31 it was $1.061/ccf. If you pay the stan
- dard price\, compare fixed offers before and after it changes. Prices from
-  PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/duke-energy
- -ohio-gas-rates.html
+ y (January 4\, 2027). On December 31\, 2026 it was $1.061/ccf. If you pay 
+ the standard price\, compare fixed offers before and after it changes. Pri
+ ces from PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/duk
+ e-energy-ohio-gas-rates.html
 URL:https://getratebird.com/ohio/duke-energy-ohio-gas-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -128,10 +128,10 @@ DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:Enbridge Gas Ohio: new Standard Choice Offer
 DESCRIPTION:Enbridge Gas Ohio starts a new Standard Choice Offer today (Jan
- uary 13\, 2027). On 2026-12-31 it was $0.397/ccf. If you pay the standard 
- price\, compare fixed offers before and after it changes. Prices from PUCO
-  Apples to Apples. Ratebird: https://getratebird.com/ohio/enbridge-gas-ohi
- o-rates.html
+ uary 13\, 2027). On December 31\, 2026 it was $0.397/ccf. If you pay the s
+ tandard price\, compare fixed offers before and after it changes. Prices f
+ rom PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/enbridge
+ -gas-ohio-rates.html
 URL:https://getratebird.com/ohio/enbridge-gas-ohio-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -147,10 +147,10 @@ DTSTART;VALUE=DATE:20270129
 DTEND;VALUE=DATE:20270130
 SUMMARY:Columbia Gas of Ohio: new Standard Choice Offer
 DESCRIPTION:Columbia Gas of Ohio starts a new Standard Choice Offer today (
- January 29\, 2027). On 2026-12-31 it was $0.533/ccf. If you pay the standa
- rd price\, compare fixed offers before and after it changes. Prices from P
- UCO Apples to Apples. Ratebird: https://getratebird.com/ohio/columbia-gas-
- of-ohio-rates.html
+ January 29\, 2027). On December 31\, 2026 it was $0.533/ccf. If you pay th
+ e standard price\, compare fixed offers before and after it changes. Price
+ s from PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/colum
+ bia-gas-of-ohio-rates.html
 URL:https://getratebird.com/ohio/columbia-gas-of-ohio-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -166,10 +166,10 @@ DTSTART;VALUE=DATE:20270201
 DTEND;VALUE=DATE:20270202
 SUMMARY:CenterPoint Energy Ohio: new Standard Choice Offer
 DESCRIPTION:CenterPoint Energy Ohio starts a new Standard Choice Offer toda
- y (February 1\, 2027). On 2026-12-31 it was $0.495/ccf. If you pay the sta
- ndard price\, compare fixed offers before and after it changes. Prices fro
- m PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/centerpoin
- t-energy-ohio-rates.html
+ y (February 1\, 2027). On December 31\, 2026 it was $0.495/ccf. If you pay
+  the standard price\, compare fixed offers before and after it changes. Pr
+ ices from PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/ce
+ nterpoint-energy-ohio-rates.html
 URL:https://getratebird.com/ohio/centerpoint-energy-ohio-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -185,9 +185,10 @@ DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:AES Ohio: new Price to Compare
 DESCRIPTION:AES Ohio starts a new Price to Compare today (June 1\, 2027). O
- n 2026-12-31 it was 10.86¢/kWh. If you pay the standard price\, compare f
- ixed offers before and after it changes. Prices from PUCO Apples to Apples
- . Ratebird: https://getratebird.com/ohio/aes-ohio-electricity-rates.html
+ n December 31\, 2026 it was 10.86¢/kWh. If you pay the standard price\, c
+ ompare fixed offers before and after it changes. Prices from PUCO Apples t
+ o Apples. Ratebird: https://getratebird.com/ohio/aes-ohio-electricity-rate
+ s.html
 URL:https://getratebird.com/ohio/aes-ohio-electricity-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM
