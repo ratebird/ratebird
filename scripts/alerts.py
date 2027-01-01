@@ -68,8 +68,12 @@ def short(name):
     return name.split(" (")[0]
 
 
+OLD_NAMES = {"centerpoint energy ohio": "National Fuel (formerly CenterPoint)"}  # CenterPoint Ohio became National Fuel on 2026-10-01
+
+
 def find_utility(d, cat, name, zip_, zips):
     us = [u for u in d["utilities"] if u["cat"] == cat]
+    name = OLD_NAMES.get((name or "").lower(), name)
     if name:
         for u in us:
             if short(u["name"]).lower() == name.lower() or u["name"].lower() == name.lower():

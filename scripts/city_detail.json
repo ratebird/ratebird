@@ -1,16 +1,6 @@
 {
  "Cleveland": {
   "checked": "2027-01-01",
-  "photo": {
-   "file": "Cleveland City Hall in 2012.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Cleveland_City_Hall_in_2012.jpg",
-   "original": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Cleveland_City_Hall_in_2012.jpg",
-   "author": "Erik Drost",
-   "license": "CC BY 2.0",
-   "license_url": "https://creativecommons.org/licenses/by/2.0/",
-   "alt": "Cleveland City Hall on Lakeside Avenue, photographed in 2012",
-   "credit": "Photo: Cleveland City Hall, 2012, by Erik Drost, CC BY 2.0, resized"
-  },
   "contacts": [
    {
     "group": "Emergencies",
