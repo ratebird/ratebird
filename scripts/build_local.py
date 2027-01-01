@@ -261,6 +261,11 @@ def save_line(u):
 
 # ---------- chart (rate history) ----------
 def chart(u):
+    more = '<p class="note"><a href="gas-price-history.html">See prices since 2020</a></p>' if u['cat'] == 'gas' else ''
+    return _chart(u).replace('</div>', more + '</div>', 1) if more else _chart(u)
+
+
+def _chart(u):
     rows = [r for r in HIST.get(u['name'], []) if r[1] or r[2]]
     if len(rows) < 2:
         start = rows[0][0] if rows else UPDATED
@@ -509,7 +514,7 @@ def hub():
         d = u.get('def')
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
                  f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{price(b["p"], u) if b else ("None below standard" if d else "–")}</td><td class="n">{len(u["offers"])}</td></tr>')
-    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a></p>'
+    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a></p>'
             f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Best fixed offer below standard</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
     return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
@@ -654,7 +659,8 @@ def aggregation_page():
 
 def main():
     OUT.mkdir(exist_ok=True)
-    pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files()), 'aggregation.html': aggregation_page()}
+    pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files()), 'aggregation.html': aggregation_page(),
+             'gas-price-history.html': gas_history_page()}
     for u in DATA['utilities']:
         pages[u['slug'] + '.html'] = utility_page(u)
     for c in CITIES:
@@ -741,7 +747,8 @@ def price_table(cat, up=''):
             f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">{std}</th>'
             f'<th class="n">Lowest fixed offer, 6+ months</th><th class="n">Offers that beat it</th></tr></thead><tbody>{rows}</tbody></table></div>'
             f'<p class="note small">From PUCO\'s Apples to Apples chart, updated {DAY}. "Offers that beat it" counts monthly fees. '
-            f'The lowest fixed offer is shown only when it costs less than the standard price. {"Tap a utility to see its offers, or e" if cat == "gas" else "E"}nter your ZIP above to compare with the rate on your bill.</p></section>')
+            f'The lowest fixed offer is shown only when it costs less than the standard price. {"Tap a utility to see its offers, or e" if cat == "gas" else "E"}nter your ZIP above to compare with the rate on your bill.</p>'
+            + (f'<p class="note small"><a href="{up}ohio/gas-price-history.html" rel="noopener" target="_blank">See prices since 2020</a></p>' if cat == 'gas' else '') + '</section>')
 
 
 PT_START, PT_END = '<!-- price-table -->', '<!-- /price-table -->'
@@ -869,6 +876,7 @@ def changes_page(files):
 <div class="tscroll" tabindex="0" role="region" aria-label="Electric: Price to Compare"><table class="t pc"><thead><tr><th>Utility and price now</th><th>Next change</th><th>Calendar</th></tr></thead><tbody>{rows_by['electric']}</tbody></table></div>
 <h2>Natural gas: standard price</h2>
 <div class="tscroll" tabindex="0" role="region" aria-label="Natural gas: standard price"><table class="t pc"><thead><tr><th>Utility and price now</th><th>Next change</th><th>Calendar</th></tr></thead><tbody>{rows_by['gas']}</tbody></table></div>
+<p class="note"><a href="gas-price-history.html">See gas prices since 2020</a></p>
 <p class="note">Dates come from the period each utility prints with its standard price on PUCO's Apples to Apples chart. Gas standard prices are set monthly, so the exact day can differ by a few days. Updated {DAY}.</p>
 <h2>Why the date matters</h2>
 <ul>
@@ -977,6 +985,258 @@ def rank_page():
 def extra():
     (ROOT / 'bill.html').write_text(site_header.new_tabs(bill_page()))
     (ROOT / 'how-we-rank.html').write_text(site_header.new_tabs(rank_page()))
+
+
+
+# ---------- Ohio gas price history page (search lead spec, 2027-01-01) ----------
+# ohio/gas-price-history.csv: Columbia, Enbridge and Duke since 2020 from PUCO's historical SCO/SSO charts (checked by the
+# search lead), CenterPoint from our own daily copy. Each build adds a row when a utility's PUCO period is new.
+import csv as _csv
+
+GAS_CSV = ROOT / 'ohio' / 'gas-price-history.csv'
+GAS_FIELDS = ['utility', 'period_start', 'period_end', 'price_per_ccf', 'source']
+GAS_KEY = {'Columbia Gas of Ohio': 'Columbia Gas of Ohio', 'Enbridge Gas Ohio (formerly Dominion)': 'Enbridge Gas Ohio',
+           'Duke Energy Ohio (gas)': 'Duke Energy Ohio', 'CenterPoint Energy Ohio': 'CenterPoint Energy Ohio'}
+GAS_SHORT = {'Columbia Gas of Ohio': 'Columbia', 'Enbridge Gas Ohio': 'Enbridge', 'Duke Energy Ohio': 'Duke', 'CenterPoint Energy Ohio': 'CenterPoint'}
+GAS_COLOR = {'Columbia Gas of Ohio': '#2B76BD', 'Enbridge Gas Ohio': '#D9822B', 'Duke Energy Ohio': '#7B4FA6', 'CenterPoint Energy Ohio': '#17907F'}
+DUKE_CHANGE = _dt.date(2026, 4, 1)  # Duke moved from gas cost recovery to a standard service offer
+GAS_SOURCES = [('Columbia Gas SCO historical charts', 'https://puco.ohio.gov/utilities/gas/resources/columbia-gas-sco-historical-charts'),
+               ('Enbridge Gas Ohio SCO historical chart', 'https://puco.ohio.gov/utilities/gas/resources/enbridge-gas-ohio-sco-historical-chart'),
+               ('Duke Energy natural gas SSO historical chart', 'https://puco.ohio.gov/utilities/gas/resources/duke-energy-natural-gas-sso-historical-chart')]
+
+
+def gas_rows():
+    with open(GAS_CSV, newline='') as f:
+        return list(_csv.DictReader(f))
+
+
+def update_gas_csv():
+    """Add (or correct) the current period of each gas utility from today's PUCO data. Writes only on a change."""
+    rows = gas_rows()
+    before = [dict(r) for r in rows]
+    for u in DATA['utilities']:
+        key, d = GAS_KEY.get(u['name']), u.get('def')
+        m = re.match(r'([A-Z][a-z]+ \d{1,2}, ?\d{4}) through ([A-Z][a-z]+ \d{1,2}, ?\d{4})', u.get('defPeriod') or '')
+        if not key or not d or not m:
+            continue
+        a, b = _date(m.group(1)), _date(m.group(2))
+        if not a:
+            continue
+        mine = [r for r in rows if r['utility'] == key]
+        last = mine[-1] if mine else None
+        if last and last['period_start'] == a.isoformat():
+            if abs(float(last['price_per_ccf']) - d) > 1e-9 or (b and last['period_end'] != b.isoformat()):
+                last.update(price_per_ccf=f'{d:g}', period_end=b.isoformat() if b else '', source='PUCO Apples to Apples chart')
+        elif not last or a > _dt.date.fromisoformat(last['period_start']):
+            if last and not last['period_end']:
+                last['period_end'] = (a - _dt.timedelta(days=1)).isoformat()
+            rows.append({'utility': key, 'period_start': a.isoformat(), 'period_end': b.isoformat() if b else '',
+                         'price_per_ccf': f'{d:g}', 'source': 'PUCO Apples to Apples chart'})
+    if rows != before:
+        order = list(GAS_SHORT)
+        rows.sort(key=lambda r: (order.index(r['utility']) if r['utility'] in order else 99, r['period_start']))
+        with open(GAS_CSV, 'w', newline='') as f:
+            w = _csv.DictWriter(f, GAS_FIELDS, lineterminator='\n')
+            w.writeheader()
+            w.writerows(rows)
+    return rows
+
+
+def gas_series(rows):
+    """{utility: [(start, end, price)]}; a blank end runs to the day before the next start (or the month's end)."""
+    out = collections.defaultdict(list)
+    for r in rows:
+        out[r['utility']].append(r)
+    ser = {}
+    for k, rs in out.items():
+        rs.sort(key=lambda r: r['period_start'])
+        lst = []
+        for i, r in enumerate(rs):
+            a = _dt.date.fromisoformat(r['period_start'])
+            if r['period_end']:
+                b = _dt.date.fromisoformat(r['period_end'])
+            elif i + 1 < len(rs):
+                b = _dt.date.fromisoformat(rs[i + 1]['period_start']) - _dt.timedelta(days=1)
+            else:
+                b = (a.replace(day=28) + _dt.timedelta(days=4)).replace(day=1) - _dt.timedelta(days=1)
+            lst.append((a, b, float(r['price_per_ccf'])))
+        ser[k] = lst
+    return {k: ser[k] for k in GAS_SHORT if k in ser}
+
+
+def _at(lst, day):
+    for a, b, p in lst:
+        if a <= day <= b:
+            return a, b, p
+    return None
+
+
+def _usd(p):
+    return f'${p:.3f}'
+
+
+def gas_chart_svg(ser):
+    W, H, L, R, T, B = 480, 360, 52, 100, 20, 34
+    x0 = min(s[0][0] for s in ser.values())
+    x1 = max(max(b for _, b, _ in s) for s in ser.values())
+    top = max(p for s in ser.values() for *_, p in s)
+    ymax = (int(top * 5) + 1) / 5  # next $0.20 step
+    span = (x1 - x0).days or 1
+    X = lambda d: L + (W - L - R) * (d - x0).days / span
+    Y = lambda v: T + (H - T - B) * (1 - v / ymax)
+    fnt = 'font-family="Inter,Arial,sans-serif"'
+    g = [f'<rect width="{W}" height="{H}" fill="#fff"/>']
+    v = 0.0
+    while v <= ymax + 1e-9:
+        g.append(f'<line x1="{L}" x2="{W - R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="#e3e3e3"/>'
+                 f'<text x="{L - 6}" y="{Y(v) + 4:.1f}" text-anchor="end" font-size="16" fill="#555" {fnt}>${v:.2f}</text>')
+        v += 0.2
+    for yr in range(x0.year, x1.year + 1):
+        d = _dt.date(yr, 1, 1)
+        if x0 < d < x1:
+            g.append(f'<line x1="{X(d):.1f}" x2="{X(d):.1f}" y1="{T}" y2="{H - B}" stroke="#e3e3e3"/>')
+        mid = _dt.date(yr, 7, 1)
+        if x0 <= mid <= x1:
+            g.append(f'<text x="{X(mid):.1f}" y="{H - B + 22}" text-anchor="middle" font-size="16" fill="#555" {fnt}>{yr}</text>')
+    dx = X(DUKE_CHANGE)
+    g.append(f'<line x1="{dx:.1f}" x2="{dx:.1f}" y1="{T}" y2="{H - B}" stroke="#7B4FA6" stroke-dasharray="4 4"/>'
+             f'<text x="{dx - 5:.1f}" y="{T + 14}" text-anchor="end" font-size="15" fill="#5b3a80" {fnt}>Apr 2026: Duke</text>'
+             f'<text x="{dx - 5:.1f}" y="{T + 32}" text-anchor="end" font-size="15" fill="#5b3a80" {fnt}>changes method</text>')
+    labels = []
+    for k, lst in ser.items():
+        pts, prev = [], None
+        for a, b, p in lst:
+            if prev and (a - prev).days > 3:  # a gap in the record: break the line
+                g.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{GAS_COLOR[k]}" stroke-width="2.5" stroke-linejoin="round"/>')
+                pts = []
+            pts += [f'{X(a):.1f},{Y(p):.1f}', f'{X(b + _dt.timedelta(days=1)):.1f},{Y(p):.1f}']
+            prev = b
+        g.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{GAS_COLOR[k]}" stroke-width="2.5" stroke-linejoin="round"/>')
+        labels.append([Y(lst[-1][2]), k, lst[-1][2]])
+    labels.sort()
+    for i in range(1, len(labels)):  # keep end labels from overlapping
+        labels[i][0] = max(labels[i][0], labels[i - 1][0] + 36)
+    for y, k, p in labels:
+        g.append(f'<text x="{W - R + 6}" y="{y:.1f}" font-size="16" font-weight="700" fill="{GAS_COLOR[k]}" {fnt}>{GAS_SHORT[k]}</text>'
+                 f'<text x="{W - R + 6}" y="{y + 17:.1f}" font-size="15" fill="#444" {fnt}>{_usd(p)}</text>')
+    return (f'<svg id="gasChart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" '
+            f'aria-label="Step chart of Ohio natural gas standard prices per ccf, {x0:%B %Y} to {x1:%B %Y}, for '
+            + ', '.join(GAS_SHORT[k] for k in ser) + '">' + ''.join(g) + '</svg>')
+
+
+def _year_stats(lst, a, b):
+    """Day-weighted average, low and high of the periods between a and b (inclusive), and the days covered."""
+    days = tot = 0
+    lo = hi = None
+    for s, e, p in lst:
+        s2, e2 = max(s, a), min(e, b)
+        if s2 > e2:
+            continue
+        n = (e2 - s2).days + 1
+        days += n
+        tot += n * p
+        lo = p if lo is None else min(lo, p)
+        hi = p if hi is None else max(hi, p)
+    return (tot / days, lo, hi, days) if days else None
+
+
+def gas_year_table(ser, today):
+    head = ''.join(f'<th class="n">{GAS_SHORT[k]}</th>' for k in ser)
+    body = ''
+    for yr in range(min(s[0][0].year for s in ser.values()), today.year + 1):
+        a, b = _dt.date(yr, 1, 1), min(_dt.date(yr, 12, 31), today)
+        cells, any_ = '', False
+        for k, lst in ser.items():
+            if k == 'Duke Energy Ohio' and a < DUKE_CHANGE <= b:
+                parts = [('Jan–Mar', _year_stats(lst, a, DUKE_CHANGE - _dt.timedelta(days=1))), (f'Apr–{b:%b}', _year_stats(lst, DUKE_CHANGE, b))]
+                txt = ''.join(f'<span class="blk">{lab}: <b>{_usd(s[0])}</b></span><span class="sm">{_usd(s[1])} to {_usd(s[2])}</span>'
+                              for lab, s in parts if s and s[3] >= 28)
+                cells += f'<td class="n">{txt or "–"}</td>'
+                any_ = any_ or bool(txt)
+                continue
+            s = _year_stats(lst, a, b)
+            if s and s[3] >= 28:
+                any_ = True
+                cells += f'<td class="n"><b>{_usd(s[0])}</b><span class="sm">{_usd(s[1])} to {_usd(s[2])}</span></td>'
+            else:
+                cells += '<td class="n">–</td>'
+        if any_:
+            body += f'<tr><th scope="row">{yr}{" so far" if b < _dt.date(yr, 12, 31) else ""}</th>{cells}</tr>'
+    return (f'<div class="tscroll" tabindex="0" role="region" aria-label="Yearly gas prices"><table class="t gy"><thead><tr><th>Year</th>{head}</tr></thead>'
+            f'<tbody>{body}</tbody></table></div>')
+
+
+GAS_PNG_JS = '''<script>
+document.getElementById('gasPng').addEventListener('click',function(){
+var s=document.getElementById('gasChart'),x=new XMLSerializer().serializeToString(s),i=new Image(),v=s.viewBox.baseVal;
+i.onload=function(){var c=document.createElement('canvas');c.width=v.width*2;c.height=v.height*2;var g=c.getContext('2d');g.scale(2,2);g.drawImage(i,0,0,v.width,v.height);
+c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ohio-gas-prices-ratebird.png';document.body.appendChild(a);a.click();a.remove();});};
+i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
+if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'download/gas-chart-png',title:'Gas chart PNG',event:true});});
+</script>'''
+
+
+def gas_history_page():
+    rows = update_gas_csv()
+    ser = gas_series(rows)
+    today = TODAY
+    gas_us = {GAS_KEY[u['name']]: u for u in DATA['utilities'] if u['name'] in GAS_KEY}
+    lines = ''
+    for k, lst in ser.items():
+        u = gas_us.get(k)
+        now = _at(lst, today) or lst[-1]
+        ago_day = today.replace(year=today.year - 1)
+        ago = _at(lst, ago_day)
+        hi = max(lst, key=lambda r: r[2])
+        nm = E(re.sub(r' \((electric|gas)\)$', '', u['label']) if u else k)
+        link = f'<a href="{u["slug"]}.html">{nm}</a>' if u else nm
+        t = f'<li><b>{link}:</b> {_usd(now[2])} per ccf now ({now[0]:%b %-d, %Y} to {now[1]:%b %-d, %Y}).'
+        if ago:
+            t += f' A year ago: {_usd(ago[2])}'
+            t += ', under its old pricing method.' if k == 'Duke Energy Ohio' and ago_day < DUKE_CHANGE else '.'
+            t += f' Highest since {lst[0][0]:%B %Y}: {_usd(hi[2])}, from {hi[0]:%b %-d} to {hi[1]:%b %-d, %Y}.'
+        else:
+            t += f" We started saving this price on {lst[0][0]:%B %-d, %Y}. We didn't find a state price history for it, so its line starts there."
+        if k == 'Duke Energy Ohio':
+            t += (f' Duke changed how it sets this price on {DUKE_CHANGE:%B %-d, %Y}, from "gas cost recovery" to a "standard service offer", '
+                  'so prices before and after that date are not a like-for-like comparison.')
+        lines += t + '</li>'
+    comp = ''.join(f'<li><a href="{gas_us[k]["slug"]}.html">Compare {E(GAS_SHORT[k] if k != "Columbia Gas of Ohio" else "Columbia Gas")} offers today</a></li>'
+                   for k in ser if k in gas_us)
+    src = ''.join(f'<li><a href="{h}">{E(t)}</a> (Public Utilities Commission of Ohio)</li>' for t, h in GAS_SOURCES)
+    faq = [('Why do gas prices change every month?',
+            "Each utility's standard price follows the wholesale price of natural gas, and a new one is set about once a month. "
+            'That is why the lines on the chart move in steps. Cold weather, storage and supply can all move it.'),
+           ('Is the standard price the whole bill?',
+            'No. These are supply prices per ccf only. Your bill also has delivery charges from your gas utility, which are the same whichever '
+            'supplier you pick, plus taxes. So the supply price is only part of what you pay each month.'),
+           ('Will prices go up?',
+            "We don't predict prices. Past prices don't tell you what the next month's will be. A fixed offer locks in a supply price for its "
+            'term, and you can <a href="../gas.html">compare fixed offers against today\'s standard price</a>.')]
+    body = f'''<ul class="gsum">{lines}</ul>
+<p class="note">These are supply prices per ccf (100 cubic feet), not whole bills. Delivery charges and taxes are extra.</p>
+<h2>Standard gas prices since 2020</h2>
+<div class="gchart">{gas_chart_svg(ser)}</div>
+<p class="note small">Each step is one price period, as PUCO lists it. The dashed line marks Duke's April 1, 2026 change in how it sets its price. CenterPoint's line starts when we began saving its price, because we didn't find a state price history for it.</p>
+<h2>Prices by year</h2>
+<p>Average standard price per ccf, weighted by the days each price was in effect, with the lowest and highest price that year.</p>
+<p class="note small swipe">Swipe the table to see Duke and CenterPoint.</p>
+{gas_year_table(ser, today)}
+<p class="note small">Duke's 2026 is split at April 1, when its pricing method changed. A dash means fewer than 28 days of prices that year.</p>
+<h2>Compare offers today</h2>
+<p>This page shows past standard prices. To see which supplier offers beat today's price, use the gas comparison.</p>
+<ul>{comp}<li><a href="../gas.html">Compare all Ohio natural gas offers</a></li></ul>
+<h2>Download the data</h2>
+<p class="cta"><a class="btn" href="gas-price-history.csv" download>Download the prices (CSV)</a> <button type="button" class="btn" id="gasPng">Download the chart (PNG)</button></p>
+<p class="note">Free to use. Please credit Ratebird with a link to this page.</p>
+{GAS_PNG_JS}
+<h2>Sources</h2>
+<ul>{src}<li>Current prices and CenterPoint: PUCO's <a href="https://energychoice.ohio.gov/">Apples to Apples</a> chart, which we copy every morning. Updated {DAY}.</li></ul>'''
+    return page('ohio/gas-price-history.html', 'Ohio Natural Gas Prices Chart, 2020 to Today | Ratebird',
+                'See what Columbia Gas, Enbridge and Duke have charged for natural gas supply since 2020, from state records. Free chart and download.',
+                'Ohio natural gas prices by month, 2020 to today',
+                f"The standard supply price each Ohio gas utility has charged since January 2020, from the state's own records. Updated {DAY}.",
+                body, crumbs=[('Ohio rates', './'), ('Gas price history', None)], faq=faq)
 
 
 _main = main
