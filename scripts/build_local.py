@@ -440,6 +440,69 @@ def price_from(name, tech):
     return None
 
 
+# ---------- City local detail (Search lead spec 2027-01-01; data in scripts/city_detail.json) ----------
+DETAIL = load('scripts/city_detail.json')
+CONTACT_DAYS = 120  # hide contacts not confirmed within this many days
+
+
+def _tel(p):
+    d = re.sub(r'\D', '', p)
+    return d if len(d) <= 3 else '+1' + d[-10:]
+
+
+def city_contacts(c):
+    """'Who to call' box. Hidden when the contacts have not been confirmed recently.
+    Each name links to its official page. On phones only Emergencies starts open."""
+    d = DETAIL.get(c['name'])
+    if not d or not d.get('contacts'):
+        return ''
+    ck = _dt.date.fromisoformat(d['checked'])
+    if (TODAY - ck).days > CONTACT_DAYS:
+        return ''
+    n = E(c['name'])
+    leak = 'Leave first, then call 911'
+    out = f'<h2 id="contacts">Who to call in {n}</h2><div class="calls">'
+    groups = []
+    for x in d['contacts']:
+        if x['group'] not in groups:
+            groups.append(x['group'])
+    for i, g in enumerate(groups):
+        rows = [x for x in d['contacts'] if x['group'] == g]
+        gas = [x for x in rows if (x.get('note') or '').startswith(leak)]
+        out += f'<details class="callg{"" if i == 0 else " fold"}" open><summary><h3>{E(g)}</h3></summary>'
+        if gas:
+            out += ('<p class="leak"><b>Smell gas?</b> Leave first, then call 911 and your gas company from a safe place. '
+                    'The gas lines below are open 24 hours.</p>')
+        out += '<ul>'
+        for x in rows:
+            note = '' if x in gas else (x.get('note') or '')
+            alt = f' or <a class="tel" href="tel:{_tel(x["alt_phone"])}">{E(x["alt_phone"])}</a>' if x.get('alt_phone') else ''
+            out += (f'<li><a class="cw" href="{E(x["url"])}">{E(x["who"])}</a> <a class="tel" href="tel:{_tel(x["phone"])}">{E(x["phone"])}</a>{alt}'
+                    + (f'<span class="cn">{E(note)}</span>' if note else '') + '</li>')
+        out += '</ul></details>'
+    return out + ('</div><script>if(matchMedia("(max-width:600px)").matches)document.querySelectorAll("details.callg.fold").forEach(d=>d.open=false)</script>'
+                  f'<p class="note small">Tap a name for its official site. Checked {nice(d["checked"])} against each official site. '
+                  f'Ratebird is not part of the City of {n} or any utility.</p>')
+
+
+def city_figures(c, side=''):
+    """Locator map (inline SVG, Census data) and, when we host one, a city hall photo."""
+    mp = pathlib.Path(f'scripts/city_maps/{slug(c["name"])}.svg')
+    if not mp.exists():
+        return ''
+    n = E(c['name'])
+    out = ('<div class="cityfig"><figure class="cmap">' + mp.read_text().strip()
+           + f'<figcaption>{n}, in {E(((DETAIL.get(c['name']) or {}).get("region", "") + " Ohio").strip())}. Map data: U.S. Census Bureau.</figcaption></figure>')
+    ph = (DETAIL.get(c['name']) or {}).get('photo')
+    img = pathlib.Path(f'ohio/img/{slug(c["name"])}-city-hall.webp')
+    if ph and img.exists():
+        out += (f'<figure class="cphoto"><img src="img/{img.name}" width="{ph.get("w", 800)}" height="{ph.get("h", 533)}" loading="lazy" decoding="async" alt="{E(ph["alt"])}">'
+                f'<figcaption><a href="{E(ph["page"])}">{E(ph["credit"])}</a> (<a href="{E(ph["license_url"])}">license</a>)</figcaption></figure>')
+    if side:
+        out += f'<div class="cfside">{side}</div>'
+    return out + '</div>'
+
+
 def city_page(c):
     zs = [z for z in c['zips'] if z in ZIPS]
     body = ''
@@ -464,11 +527,11 @@ def city_page(c):
         split = len(us) > 1 and any(not all(u['name'] in ZIPS[z].get(k, []) for u in us) for z in zs)
         multi = '' if len(us) < 2 else (' Which one serves you depends on your street, so check your ZIP.' if split else
                                          f' Which one serves you depends on your street, and every {E(c["name"])} ZIP code has both, so check your {"electric" if cat == "electric" else "gas"} bill.')
-        lead = f'{E(c["name"])} homes are served by {", ".join(E(u["label"]) for u in us)}.{multi}'
+        ln = [E(u['label']) for u in us]
+        lead = f'{E(c["name"])} homes are served by {", ".join(ln[:-1]) + " and " + ln[-1] if len(ln) > 1 else ln[0]}.{multi}'
         mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_' + cat)
         if mu and mu.get('first'):
             # City-run utility first: its customers can't shop, so the offers below are for the others only.
-            ln = [E(u['label']) for u in us]
             who = ', '.join(ln[:-1]) + ' or ' + ln[-1] if len(ln) > 1 else ln[0]
             lead = (f'{E(c["name"])} runs its own {"electric" if cat == "electric" else "gas"} utility, and {who} also '
                     f'{"serve" if len(ln) > 1 else "serves"} homes in the city. Check the name at the top of your bill. '
@@ -486,7 +549,12 @@ def city_page(c):
             box = (f'<div class="box"><h3>{E(mu["name"])} (city-owned)</h3><p>{txt}</p>'
                    f'<p>{" · ".join(f"<a href=\"{E(u)}\">{E(t)}</a>" for t, u in lk)}</p></div>')
             cards = box + cards if mu.get('first') else cards + box
-        body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div>'
+        more = ('<a href="price-changes.html">When the standard price changes next</a>'
+                + (' · <a href="gas-price-history.html">Ohio gas prices since 2020</a>' if cat == 'gas' else ''))
+        body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div><p class="note small">{more}</p>'
+    zl = ', '.join(zs)
+    zipn = f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
+    figs = city_figures(c, zipn)
     isps = isp_city(zs)
     if isps:
         tr = ''
@@ -501,9 +569,10 @@ def city_page(c):
                  + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st-year price" means it goes up after the first year.</p>'
                  f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Up to</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
                  f'<p class="cta"><a class="btn" href="../internet.html?zip={max(zs, key=lambda z: (ISP["zips"].get(z) or {}).get("homes", 0))}">See internet plans by ZIP</a></p>')
-    zl = ', '.join(zs)
-    body += f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
+    if not figs:
+        body += zipn
     body += town_block(c['name'])
+    body += city_contacts(c) + figs
     ue = [u for u in lines if u['cat'] == 'electric']
     ug = [u for u in lines if u['cat'] == 'gas']
     if ue:
