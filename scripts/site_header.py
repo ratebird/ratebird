@@ -4,7 +4,7 @@ Every page gets the same header and bill tabs; only the links' depth,
 which tab is current, and whether the alerts button opens the form
 on this page or links to it, change.
 """
-import pathlib, re
+import datetime as _dt, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TPL = (ROOT / 'scripts' / 'header.html').read_text().split('\n', 1)[1].rstrip('\n')
@@ -119,7 +119,7 @@ def footer(up='', data=''):
             f'<p>{data}</p>\n'
             "<p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. "
             "Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>\n"
-            f'<p class="fcopy">© 2026 Ratebird · Beta</p>\n</div></footer>\n{FOOT_END}')
+            f'<p class="fcopy">© {_dt.date.today().year} Ratebird · Beta</p>\n</div></footer>\n{FOOT_END}')
 
 
 def inject_footer(html, block):
