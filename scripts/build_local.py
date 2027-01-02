@@ -417,7 +417,7 @@ def price_change_faq(u):
 
 
 OHIO_POWER_NOTE = ('<p class="note">AEP Ohio has been called Ohio Power Company on bills since October 2026, and you don\'t need to do anything '
-                   '(<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">PUCO</a>); the company says rates, account numbers and phone numbers '
+                   '(<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">PUCO</a>); the company says rates, account information and phone numbers '
                    'stay the same (<a href="https://www.aepohio.com/company/news/view?releaseID=12277">Ohio Power</a>).</p>\n')
 
 
@@ -1423,8 +1423,14 @@ def questions_page():
     one next step, a "Back to all questions" link. Answers are open (not folded) so a #link lands on text.
     No rate-increases link until that page is live (coordinator 2027-01-02)."""
     gone = [u for u in DATA['utilities'] if ended(u)]
-    gone_txt = (f"On {DAY}, the standard electric prices of {', '.join(E(re.sub(r' [(](electric|gas)[)]$', '', u['label'])) for u in gone)} "
-                f"had ended, and PUCO had not posted the new ones yet. " if gone else '')
+    def gone_txt(first=False):
+        if not gone:
+            return ''
+        names = [re.sub(r' [(](electric|gas)[)]$', '', u['label']) for u in gone]
+        if first:  # same words in the page and the FAQ data (first_mention would change only the page)
+            names = [n.replace('Ohio Power (AEP Ohio)', 'Ohio Power Company (formerly AEP Ohio)') for n in names]
+        lst = names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+        return f"On {DAY}, the standard electric prices of {E(lst)} had ended, and PUCO had not posted the new ones yet. "
     groups = [
         ('bill', 'My bill is high', [
             ('high-bill', 'Why is my electric or gas bill so high?',
@@ -1458,13 +1464,14 @@ def questions_page():
              'contract length, cancel fee and monthly fee. Ratebird reads those charts every day and sorts the offers against your rate.',
              ('how-we-rank.html', 'How we sort the offers')),
             ('price-change-date', 'When does my standard price change next?',
-             'Electric standard prices change on set dates, usually every few months; most gas standard prices change every month. '
-             + gone_txt + 'Each utility\'s next date is listed with a free calendar reminder.',
+             'Electric standard prices change on set dates that differ by utility; most gas standard prices change every month. '
+             + gone_txt(True) + 'Each utility\'s next date is listed with a free calendar reminder.',
              ('ohio/price-changes.html', 'See the dates')),
             ('rate-increase', 'Are Ohio electric rates going up in 2027?',
-             'Two parts of your bill change separately. The supply price changes on set dates and you can shop for it. '
-             'Delivery charges are set by your utility through rate cases at PUCO, and you can\'t shop for them. '
-             + gone_txt,
+             'Some are. PUCO approved a delivery increase for AES Ohio in December 2026. As of January 1, 2027, requests from FirstEnergy\'s three Ohio utilities '
+             'and Duke Energy Ohio were still pending (<a href="https://puco.ohio.gov/news/aes-ohio-rate-case-new-standard-service-offer-process">PUCO</a>). '
+             'Delivery charges are the same whichever supplier you use; the supply price is the part you can shop for. '
+             + gone_txt(),
              ('ohio/price-changes.html', 'When each supply price changes')),
             ('gas-prices', 'Why do gas prices change every month?',
              'Most Ohio gas standard prices are set from wholesale natural gas prices and reset each month. '
@@ -1491,7 +1498,7 @@ def questions_page():
              ('./', 'See offers for your utility')),
             ('fixed-variable', 'Is a fixed or variable rate better?',
              "A fixed price stays the same for the contract term, and may charge a fee to leave early. A variable price can change, often monthly, "
-             "and usually has no term. Which suits you depends on how much change you're comfortable with. Check what the price becomes when a term ends.",
+             "Many are month to month, but some run for a set term. Which suits you depends on how much change you're comfortable with. Check what the price becomes when a term ends.",
              ('./', 'Filter offers by type')),
             ('cancel-fee', 'Is there a fee to leave my supplier?',
              'It depends on your contract. Some offers charge an early termination fee and others don\'t. Check your contract before you switch, '
@@ -1516,15 +1523,16 @@ def questions_page():
              'Return the opt-out form in your enrollment letter, or call NOPEC at <a href="tel:+18556673201">855-667-3201</a>. '
              f'NOPEC says there is no fee (<a href="{NOPEC_OPT}">NOPEC</a>). If you stay on your utility\'s standard price, you need to opt out again every 2 years for gas and every 3 years for electric.',
              ('ohio/nopec.html#opt-out', 'Opt-out details')),
-            ('do-not-aggregate', 'How do I stay out of town programs for good?',
+            ('do-not-aggregate', 'How do I stay out of town programs?',
              'For electric, you can ask PUCO to put you on its "Do Not Aggregate" list. For gas programs, opt out with the program '
-             f'(<a href="{NOPEC_OPT}">NOPEC</a>). PUCO: <a href="tel:+18006867826">800-686-7826</a>.',
+             f'(<a href="{NOPEC_OPT}">NOPEC</a>). If you\'re already in one, you come off at its next opt-out period '
+             '(<a href="https://codes.ohio.gov/ohio-revised-code/section-4928.21">Ohio law</a>). PUCO: <a href="tel:+18006867826">800-686-7826</a>.',
              ('ohio/aggregation.html', 'See the town programs')),
         ]),
         ('companies', 'Who do I call?', [
             ('ohio-power', 'Is AEP Ohio now Ohio Power Company?',
-             f'Yes. AEP Ohio now goes by Ohio Power Company. It\'s the same utility, and you don\'t need to do anything (<a href="{OP_PUCO}">PUCO</a>). '
-             f'The company says rates, account numbers and phone numbers stay the same (<a href="{OP_CO}">Ohio Power</a>).',
+             f'Yes. Since October 1, 2026, AEP Ohio goes by Ohio Power Company. It\'s the same utility, and you don\'t need to do anything (<a href="{OP_PUCO}">PUCO</a>). '
+             f'The company says rates, account information and phone numbers stay the same (<a href="{OP_CO}">Ohio Power</a>).',
              ('ohio/aep-ohio-electricity-rates.html', 'Ohio Power prices today')),
             ('aep-energy', 'Is AEP Energy the same as AEP Ohio?',
              'No. AEP Energy is a retail supplier, an affiliate of Ohio Power that sells supply offers like other suppliers. Ohio Power (AEP Ohio) '
@@ -1559,7 +1567,7 @@ def questions_page():
     back = ('<p id="qres" class="qres" hidden><a href="./">← Back to my results</a></p>'
             '<script>(()=>{try{const g=sessionStorage.getItem("rbViewgas"),e=sessionStorage.getItem("rbViewelectric"),'
             'z=localStorage.getItem("rbZip"),st=localStorage.getItem("rbState");if(!(z||st||g||e))return;'
-            'const r=document.getElementById("qres");if(g&&!e)r.querySelector("a").href="gas.html";r.hidden=false}catch(_){}})()</script>')
+            'const r=document.getElementById("qres"),a=r.querySelector("a"),l=sessionStorage.getItem("rbLast");if(l==="gas"||(g&&!e&&l!=="electric"))a.href="gas.html";a.addEventListener("click",()=>{try{sessionStorage.setItem("rbBack","1")}catch(_){}});r.hidden=false}catch(_){}})()</script>')
     body = (back + f'<nav id="all" class="qtoc" aria-label="All questions">{toc}</nav>' + secs
             + '<div class="box qalert"><h2>Want to know when your price changes?</h2><p>Free alerts, weekly or monthly. No account.</p>'
               '<p><a class="btn" href="./#alerts">Get free alerts</a></p></div>'
