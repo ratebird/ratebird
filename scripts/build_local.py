@@ -1582,6 +1582,15 @@ def extra():
     (ROOT / 'bill.html').write_text(site_header.new_tabs(bill_page()))
     (ROOT / 'how-we-rank.html').write_text(site_header.new_tabs(rank_page()))
     (ROOT / 'questions.html').write_text(site_header.new_tabs(questions_page()))
+    # GitHub Pages serves 404.html for any missing address, at any depth, so root every link with <base href="/">.
+    nf = page('404.html', 'Page not found | Ratebird', 'This page moved or does not exist. Check Ohio electric, gas and internet prices on Ratebird.',
+              "We couldn't find that page", 'It may have moved. These will get you where you were going.',
+              '<p class="cta"><a class="btn" href="./">Electric prices</a> <a class="btn" href="gas.html">Gas prices</a> '
+              '<a class="btn" href="internet.html">Internet</a> <a class="btn" href="ohio/">Rates by city</a> '
+              '<a class="btn" href="questions.html">Questions, answered</a></p>')
+    nf = nf.replace('<head>', '<head>\n<base href="/">\n<meta name="robots" content="noindex">', 1)
+    nf = re.sub(r'<link rel="canonical"[^>]*>\s*', '', nf)
+    (ROOT / '404.html').write_text(site_header.new_tabs(nf))
 
 
 

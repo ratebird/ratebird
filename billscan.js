@@ -177,8 +177,13 @@
       if (hit && (!best || hit > best.hit || (hit === best.hit && s.length > best.s.length))) best = { s, hit };
     }
     if (best) return best.s;
-    const m = t.match(/(?:generation|gas\s*supply|supply)\s*(?:service\s*)?(?:provided|supplied)\s*by:?\s*([A-Z][A-Za-z0-9&.' -]{2,40})|supplier:?\s*([A-Z][A-Za-z0-9&.' -]{2,40})/);
-    return m ? (m[1] || m[2]).trim().replace(/\s+(Account|Phone|Charges?).*$/i, '') : null;
+    // Labels in any case ("Supplier:", "SUPPLIER"), but the name itself must start with a capital letter.
+    const re = /(?:generation|gas\s*supply|supply)\s*(?:service\s*)?(?:provided|supplied)\s*by:?\s*([A-Za-z][A-Za-z0-9&.' -]{2,40})|supplier:?\s*([A-Za-z][A-Za-z0-9&.' -]{2,40})/gi;
+    for (const m of t.matchAll(re)) {
+      const name = (m[1] || m[2]).trim().replace(/\s+(Account|Phone|Charges?).*$/i, '');
+      if (/^[A-Z]/.test(name) && !/^(charges?|name|information|phone)\b/i.test(name)) return name;
+    }
+    return null;
   }
 
   function parseDate(s) {

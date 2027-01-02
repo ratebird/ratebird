@@ -38,7 +38,7 @@ class P(html.parser.HTMLParser):
             self.ids.add(a['name'])
         for k in ('href', 'src'):
             v = a.get(k)
-            if v and not (tag == 'link' and a.get('rel') in ('preconnect', 'canonical')) and tag != 'meta':
+            if v and not (tag == 'link' and a.get('rel') in ('preconnect', 'canonical')) and tag not in ('meta', 'base'):
                 self.links.append((tag, v))
 
 
@@ -52,7 +52,7 @@ def parse(f):
     p = P()
     p.feed(f.read_text())
     # links built inside page scripts: href="..." in template strings
-    for v in re.findall(r'href="([^"$`{}]+)"', f.read_text()):
+    for v in re.findall(r'href="([^"$`{}]+)"', re.sub(r'<base\b[^>]*>', '', f.read_text())):
         if (('a', v)) not in p.links:
             p.links.append(('a', v))
     return p
