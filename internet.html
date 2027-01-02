@@ -309,9 +309,9 @@ const KIND={'5G home':'5G home','Fixed wireless':'Fixed wireless','Fiber':'Fiber
 const money=v=>'$'+(Math.round(v*100)/100).toFixed(v%1?2:0);
 // One unit everywhere: Mbps, with gig tiers spelled out, e.g. "1,000 Mbps (1 Gig)".
 const sp=m=>m>=1000?`${m.toLocaleString('en-US')} Mbps (${+(m/1000).toFixed(1)} Gig)`:m+' Mbps';
-// Price in year 2: the "$X after" or "listed price $X" in the note; the same price when it's locked 2+ years;
+// Price in year 2: the "$X after" in the note (a "listed price" is NOT the after-promo price: AT&T doesn't say so); the same price when it's locked 2+ years;
 // unknown (NaN) when it rises after 12 months and the provider doesn't say to what (recheck 2027-01-02).
-const after=p=>{const m=/(?:about )?\$(\d+(?:\.\d+)?) after|listed price \$(\d+(?:\.\d+)?)/i.exec(p.note||'');if(m)return +(m[1]||m[2]);return /after 12 months/i.test(p.warn||'')?NaN:p.price},y2=p=>p.price*12+after(p)*12;
+const after=p=>{const m=/(?:about )?\$(\d+(?:\.\d+)?) after/i.exec(p.note||'');if(m)return +m[1];return /after 12 months/i.test(p.warn||'')?NaN:p.price},y2=p=>p.price*12+after(p)*12;
 const teaser=p=>!!p&&(/^first (year|12 months)/i.test(p.note||'')||/rises|goes up|increase/i.test(p.warn||''));
 function prov(brand){const b=brand.toLowerCase();return P.providers.find(p=>p.match.some(m=>b.includes(m)))}
 function rows(){const z=$('zip').value.trim(),out=[];

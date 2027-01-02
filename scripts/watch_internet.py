@@ -26,7 +26,9 @@ PAGES = {
         "https://www.spectrum.com/policies/spectrum-broadband-disclosure": {"prices": [50, 85, 105, 20, 50, 10],
                                                                              "text": ["11/19/26"]},
     },
-    "AT&T": {"https://www.att.com/internet/fiber/": {"prices": [35, 60, 50, 75, 60, 90, 100, 135, 10]}},
+    # AT&T's "Was $60/$75/$90/$135" listed prices aren't in the plain page HTML (drawn later or regional; Research 2027-01-02):
+    # soft checks, reported but not flagged.
+    "AT&T": {"https://www.att.com/internet/fiber/": {"prices": [35, 50, 60, 100, 10], "soft": [60, 75, 90, 135]}},
     "Breezeline": {"https://www.breezeline.com/internet": {"prices": [20, 55, 30, 65, 40, 75, 40, 85]}},
     "Viasat": {"https://www.viasatinternet.com/satellite-internet/": {"prices": [39.99, 69.99, 69.99, 99.99, 109.99, 179.99, 30]}},
 }
@@ -80,9 +82,12 @@ def check(net, get=fetch):
             missing |= {norm(x) for x in exp.get("prices", [])} - found
             gone_text += [f'"{x}" on {u}' for x in exp.get("text", []) if x not in t]
         # our own notes ("$X after", "listed price $X") must be on the pages too
+        soft = {norm(x) for e in pages.values() for x in e.get("soft", [])}
         if seen and not bad:  # with a page unread, its amounts can't be judged missing
             missing |= ours(p) - seen
-        want = {norm(x) for e in pages.values() for x in e.get("prices", [])} | ours(p)
+        soft_gone = sorted((soft - seen) | (missing & soft), key=float)
+        missing -= soft
+        want = {norm(x) for e in pages.values() for x in e.get("prices", []) + e.get("soft", [])} | ours(p)
         new = sorted(seen - want, key=float)
         line = f"- **{name}** (we last confirmed it {p.get('checked', net.get('checked'))}):"
         if bad:
@@ -94,6 +99,8 @@ def check(net, get=fetch):
         if gone_text:
             flags += 1
             line += " CHANGED: no longer shows " + "; ".join(gone_text) + "."
+        if soft_gone:
+            line += " Not in the page HTML (often normal; check by hand now and then): " + ", ".join("$" + m for m in soft_gone) + "."
         if new:
             line += " Other amounts on the page, for reference: " + ", ".join("$" + n for n in new[:25]) + "."
         if seen and not (bad or missing or gone_text):
