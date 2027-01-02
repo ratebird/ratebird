@@ -73,3 +73,10 @@ code{overflow-wrap:anywhere}
 @media(max-width:600px){.bc a{display:inline-block;padding:4px 0}}
 .ofold{margin:8px 0 14px}.ofold summary{cursor:pointer;font-weight:600;color:var(--link,#2B76BD);padding:6px 0}.t td .sm .go{display:inline-block;margin-top:4px;font-weight:600}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.jump a{display:inline-block;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink)}.jump a:hover{border-color:var(--link,#2B76BD)}[id]{scroll-margin-top:70px}
+/* questions hub */
+.qtoc .qg{font-size:1.05rem;margin:1.1em 0 .3em}
+.qlist{margin:0 0 .4em;padding-left:1.1em}.qlist li{margin:.32em 0}
+.qsec>h2{margin-top:1.6em;padding-top:.4em;border-top:1px solid var(--line,#dde3ea)}
+.qa,.qsec>h2,#all{scroll-margin-top:72px}.qa{margin:1.1em 0}.qa h3{font-size:1.1rem;margin:0 0 .3em;text-transform:none;letter-spacing:0;color:inherit}.qa p{margin:.3em 0}
+.qnext{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95em}.qback{color:var(--muted,#5b6773)}
+.qres{margin:0 0 .6em}.qalert{margin-top:2em}

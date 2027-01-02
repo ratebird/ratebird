@@ -158,7 +158,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</scri
 
 
 def footer(up='', data=''):
-    links = [('about.html', 'About'), ('how-we-rank.html', 'How we rank'), ('terms.html#money', "Why it's free"),
+    links = [('about.html', 'About'), ('questions.html', 'Questions'), ('how-we-rank.html', 'How we rank'), ('terms.html#money', "Why it's free"),
              ('privacy.html', 'Privacy'), ('terms.html', 'Terms')]
     nav = ''.join(f'<a href="{up}{h}">{t}</a>' for h, t in links)
     nav += '<a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a>'

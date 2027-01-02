@@ -195,11 +195,11 @@ def first_mention(body):
     return ''.join(parts)
 
 
-def page(path, title, desc, h1, sub, body, cur=None, crumbs=(), faq=()):
+def page(path, title, desc, h1, sub, body, cur=None, crumbs=(), faq=(), faq_shown=True):
     up = '../' * path.count('/')
     body = first_mention(body)
     ld = _jsonld(path, crumbs, faq)
-    if faq:
+    if faq and faq_shown:
         body += faq_html(faq)
     bc = ''
     if crumbs:
@@ -417,7 +417,7 @@ def price_change_faq(u):
 
 
 OHIO_POWER_NOTE = ('<p class="note">AEP Ohio has been called Ohio Power Company on bills since October 2026, and you don\'t need to do anything '
-                   '(<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">PUCO</a>); the company says rates, account numbers and phone numbers '
+                   '(<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">PUCO</a>); the company says rates, account information and phone numbers '
                    'stay the same (<a href="https://www.aepohio.com/company/news/view?releaseID=12277">Ohio Power</a>).</p>\n')
 
 
@@ -749,7 +749,7 @@ def hub():
         d = u.get('def')
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
                  f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{"New price not posted yet" if ended(u) else price(b["p"], u) if b else ("None below standard" if d else "–")}</td><td class="n">{len(u["offers"])}</td></tr>')
-    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a> <a class="btn" href="why-is-my-bill-so-high.html">Why is my bill so high?</a></p>'
+    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a> <a class="btn" href="../questions.html">Utility bill questions, answered</a> <a class="btn" href="why-is-my-bill-so-high.html">Why is my bill so high?</a></p>'
             f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Best fixed offer below standard</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
     return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
@@ -1072,7 +1072,7 @@ def main():
             f.unlink()
     for name, s in pages.items():
         (OUT / name).write_text(site_header.new_tabs(s))
-    sm = [BASE, 'gas.html', 'internet.html', 'bill.html', 'how-we-rank.html', 'ohio/'] + \
+    sm = [BASE, 'gas.html', 'internet.html', 'questions.html', 'bill.html', 'how-we-rank.html', 'ohio/'] + \
          ['ohio/' + n for n in sorted(pages) if n != 'index.html']
     urls = ''.join(f'  <url><loc>{u if u.startswith("http") else BASE + u}</loc><lastmod>{UPDATED}</lastmod></url>\n' for u in sm)
     urls += f'  <url><loc>{BASE}about.html</loc></url>\n  <url><loc>{BASE}privacy.html</loc></url>\n  <url><loc>{BASE}terms.html</loc></url>\n'
@@ -1373,7 +1373,7 @@ def bill_page():
 <div class="bills">{mock_bill('electric')}{mock_bill('gas')}</div>
 <h2>Only see dollars, not a rate?</h2>
 <p>Divide the supply charge by your usage. For example, $85.50 of supply charges for 900 kWh is $85.50 ÷ 900 = <b>$0.095 per kWh</b>. Use only the supply or generation charges, not delivery charges or taxes.</p>
-<p>Bill higher than usual? <a href="ohio/why-is-my-bill-so-high.html">See why your electric or gas bill may be high</a>.</p>
+<p>Bill higher than usual? <a href="ohio/why-is-my-bill-so-high.html">See why your electric or gas bill may be high</a>. More answers: <a href="questions.html">Ohio utility bill questions</a>.</p>
 <h2>By utility</h2>
 <div class="boxes">{cards}</div>'''
     return page('bill.html', 'Where to Find Your Electric or Gas Rate on Your Ohio Bill | Ratebird',
@@ -1411,9 +1411,177 @@ def rank_page():
                 'How we rank offers', "Where our data comes from, how we sort it, and why it's free. No hidden pay-to-rank.", body)
 
 
+# ---------- Questions hub: questions.html (search lead spec + landing-pages-by-searcher.md, Ken 2027-01-01) ----------
+PUCO_SWITCH = 'https://energychoice.ohio.gov/Pages/Steps%20to%20Switching.aspx'
+OP_PUCO = 'https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company'
+OP_CO = 'https://www.aepohio.com/company/news/view?releaseID=12277'
+NOPEC_OPT = 'https://nopec.org/frequently-asked-questions/general-opt-out-faqs'
+
+
+def questions_page():
+    """One hub of short answers, grouped by what someone is trying to do. Each answer: first sentence answers,
+    one next step, a "Back to all questions" link. Answers are open (not folded) so a #link lands on text.
+    No rate-increases link until that page is live (coordinator 2027-01-02)."""
+    gone = [u for u in DATA['utilities'] if ended(u)]
+    def gone_txt(first=False):
+        if not gone:
+            return ''
+        names = [re.sub(r' [(](electric|gas)[)]$', '', u['label']) for u in gone]
+        if first:  # same words in the page and the FAQ data (first_mention would change only the page)
+            names = [n.replace('Ohio Power (AEP Ohio)', 'Ohio Power Company (formerly AEP Ohio)') for n in names]
+        lst = names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+        return f"On {DAY}, the standard electric prices of {E(lst)} had ended, and PUCO had not posted the new ones yet. "
+    groups = [
+        ('bill', 'My bill is high', [
+            ('high-bill', 'Why is my electric or gas bill so high?',
+             'Usually one of three things: you used more (cold weather, more days in the billing period), you pay a higher supply price, '
+             'or the bill used an estimated meter reading. Check them in that order.',
+             ('ohio/why-is-my-bill-so-high.html', 'Check the three causes')),
+            ('average-bill', 'What is the average electric bill in Ohio?',
+             'In 2024 the average Ohio home used 846 kWh of electricity a month and paid $135.16 a month, supply and delivery together, '
+             'according to the U.S. Energy Information Administration. Your bill depends on your home, your heat and your supply price.',
+             ('ohio/why-is-my-bill-so-high.html#used-more', 'See what uses the most power')),
+            ('find-rate', 'Where do I find my rate on my bill?',
+             'Look in the supply or generation section. Electric rates are per kWh; gas rates are per ccf or Mcf. If you have a supplier, '
+             'its name and price are there too. You can also upload your bill and we read it on your device.',
+             ('bill.html', 'See where it is on each bill')),
+            ('estimated-reading', 'Why does my bill say "estimated"?',
+             "The utility didn't read your meter that month and guessed your usage. The next actual reading corrects it, so a low bill can be "
+             "followed by a high one. Ohio gas utilities must read your meter at least once every 12 months (Ohio Consumers' Counsel).",
+             ('ohio/why-is-my-bill-so-high.html#estimated', 'How estimated readings add up')),
+        ] + ([('help-paying', 'Where can I get help paying my bill?',
+               "If your service is off or you have a shutoff notice, call your utility and ask about PUCO's Special Reconnect Order. "
+               'Until April 16, 2027, it lets you keep or restore service by paying no more than $175, plus a reconnection charge of up to $36, once per heating season.',
+               ('ohio/why-is-my-bill-so-high.html', 'Details and PUCO\'s number'))] if TODAY <= WRO_END else [])),
+        ('prices', 'What should I pay?', [
+            ('price-to-compare', 'What is the Price to Compare?',
+             "It's your utility's standard supply price: what you pay if you haven't picked a supplier and aren't in a town program. "
+             "Gas utilities call it the Standard Choice Offer (SCO) or, at Duke, the Standard Service Offer (SSO). "
+             'An offer costs less only if its price, plus any monthly fee, is lower than what you pay now.',
+             ('./', "See today's prices")),
+            ('apples-to-apples', "What is Ohio's Apples to Apples chart?",
+             "It's the Public Utilities Commission of Ohio (PUCO) chart of electric and natural gas supplier offers for each utility, with the price, "
+             'contract length, cancel fee and monthly fee. Ratebird reads those charts every day and sorts the offers against your rate.',
+             ('how-we-rank.html', 'How we sort the offers')),
+            ('price-change-date', 'When does my standard price change next?',
+             'Electric standard prices change on set dates that differ by utility; most gas standard prices change every month. '
+             + gone_txt(True) + 'Each utility\'s next date is listed with a free calendar reminder.',
+             ('ohio/price-changes.html', 'See the dates')),
+            ('rate-increase', 'Are Ohio electric rates going up in 2027?',
+             'Some are. PUCO approved a delivery increase for AES Ohio in December 2026 (<a href="https://puco.ohio.gov/news/aes-ohio-rate-case-new-standard-service-offer-process">PUCO</a>). '
+             'As of January 1, 2027, requests from FirstEnergy\'s three Ohio utilities and Duke Energy Ohio were still pending. '
+             'Your utility sets the delivery charges, not the supplier; the supply price is the part you can shop for. '
+             + gone_txt(),
+             ('ohio/price-changes.html', 'When each supply price changes')),
+            ('gas-prices', 'Why do gas prices change every month?',
+             'Most Ohio gas standard prices are set from wholesale natural gas prices and reset each month. '
+             'They can swing a lot between winters: see how each utility\'s price has moved since 2020.',
+             ('ohio/gas-price-history.html', 'Ohio gas prices since 2020')),
+            ('internet-providers', 'What internet providers are at my address?',
+             "Enter your ZIP and we list the providers the FCC's National Broadband Map shows there, with advertised prices. "
+             'What you can get depends on your street address, so confirm with the provider.',
+             ('internet.html', 'Check internet by ZIP')),
+        ]),
+        ('switching', 'Should I switch?', [
+            ('how-to-switch', 'How do I switch electric or gas suppliers in Ohio?',
+             "Pick an offer, then sign up on the supplier's site or by phone with your utility account number. Your utility mails a "
+             "confirmation letter, and the new price starts with a later meter reading. You have 7 days from the letter's postmark to cancel "
+             f'(<a href="{PUCO_SWITCH}">PUCO</a>).',
+             ('./', 'Compare offers for your utility')),
+            ('guarantee', 'Am I guaranteed to save if I switch?',
+             "No. Prices change, and a supplier's price can end up higher than your utility's standard price. "
+             'Compare the price, term and fees before you sign up, and check what the price becomes when the term ends.',
+             ('#fixed-variable', 'Fixed or variable?')),
+            ('service', 'Will switching change my service?',
+             'No. Your utility still delivers your power or gas, reads your meter and handles outages. You may get one bill from your utility '
+             'or a separate one from the supplier. Only the supply price changes; your utility sets the delivery charges.',
+             ('./', 'See offers for your utility')),
+            ('fixed-variable', 'Is a fixed or variable rate better?',
+             "A fixed price stays the same for the contract term, and may charge a fee to leave early. A variable price can change, often monthly. "
+             "Many are month to month, but some run for a set term. Which suits you depends on how much change you're comfortable with. Check what the price becomes when a term ends.",
+             ('./', 'Filter offers by type')),
+            ('cancel-fee', 'Is there a fee to leave my supplier?',
+             'It depends on your contract. Some offers charge an early termination fee and others don\'t. Check your contract before you switch, '
+             'and our offer lists show each offer\'s cancel fee.',
+             ('./', 'See cancel fees by offer')),
+            ('who-cant-switch', 'Who can\'t choose a supplier?',
+             'Homes on PIPP, electric co-op members, and customers of city-owned power systems, such as Cleveland Public Power, the '
+             'Columbus Division of Power, Cuyahoga Falls and Hamilton, can\'t choose a supplier through Ohio\'s choice program. '
+             'If you\'re not sure, your bill names your utility.',
+             ('ohio/', 'Find your city')),
+        ]),
+        ('towns', 'My town signed me up', [
+            ('my-town', 'Is my town already buying my electricity?',
+             'Maybe. Many Ohio towns buy power for residents as a group, called aggregation. In most of these programs, eligible homes are signed up '
+             'automatically unless they opt out. Look at the supply section of your bill: a town, NOPEC or SOPEC there means a program.',
+             ('ohio/aggregation.html', 'Search your town')),
+            ('nopec', 'Is NOPEC cheaper than my utility?',
+             "It depends on your utility and NOPEC's option, and it changes when either price changes. We compare NOPEC's four options with "
+             'each utility\'s standard price, one line per utility.',
+             ('ohio/nopec.html', 'See the NOPEC comparison')),
+            ('nopec-opt-out', 'How do I opt out of NOPEC?',
+             'Return the opt-out form in your enrollment letter, or call NOPEC at <a href="tel:+18556673201">855-667-3201</a>. '
+             f'NOPEC says there is no fee (<a href="{NOPEC_OPT}">NOPEC</a>). If you stay on your utility\'s standard price, you need to opt out again every 2 years for gas and every 3 years for electric.',
+             ('ohio/nopec.html#opt-out', 'Opt-out details')),
+            ('do-not-aggregate', 'How do I stay out of town programs?',
+             'For electric, you can ask PUCO to put you on its "Do Not Aggregate" list. If you\'re already in an electric program, you come off at its next opt-out period '
+             '(<a href="https://codes.ohio.gov/ohio-revised-code/section-4928.21">Ohio law</a>). For gas programs, opt out with the program '
+             f'(<a href="{NOPEC_OPT}">NOPEC</a>). PUCO: <a href="tel:+18006867826">800-686-7826</a>.',
+             ('ohio/aggregation.html', 'See the town programs')),
+        ]),
+        ('companies', 'Who do I call?', [
+            ('ohio-power', 'Is AEP Ohio now Ohio Power Company?',
+             f'Yes. Since October 1, 2026, AEP Ohio goes by Ohio Power Company. It\'s the same utility, and you don\'t need to do anything (<a href="{OP_PUCO}">PUCO</a>). '
+             f'The company says rates, account information and phone numbers stay the same (<a href="{OP_CO}">Ohio Power</a>).',
+             ('ohio/aep-ohio-electricity-rates.html', 'Ohio Power prices today')),
+            ('aep-energy', 'Is AEP Energy the same as AEP Ohio?',
+             'No. AEP Energy is a retail supplier, an affiliate of Ohio Power that sells supply offers like other suppliers. Ohio Power (AEP Ohio) '
+             'is the utility that delivers your power. In Columbus, AEP Energy supplies the city program.',
+             ('ohio/aep-ohio-electricity-rates.html', 'Compare offers for Ohio Power')),
+            ('national-fuel', 'What happened to CenterPoint in Ohio?',
+             "CenterPoint Energy Ohio's gas utility is now National Fuel, since October 1, 2026. Prices and offers are listed under National Fuel "
+             '(formerly CenterPoint).',
+             ('ohio/centerpoint-energy-ohio-rates.html', 'National Fuel prices today')),
+        ]),
+        ('ratebird', 'About Ratebird', [
+            ('free', 'Is Ratebird free?',
+             'Yes. The rate check is free and needs no signup. It runs in your browser, and what you type in the rate check stays on your device.',
+             ('terms.html#money', "Why it's free")),
+            ('privacy', 'Do you save my bill or my information?',
+             "Your bill: no. It's read by software in your own browser and never sent or saved. What you type stays in your browser until you tap "
+             '"Forget it". Alert sign-ups are stored by our email service. Visits are counted with no cookies.',
+             ('privacy.html', 'Our privacy policy')),
+        ]),
+    ]
+    toc = ''.join(f'<h2 class="qg">{E(g)}</h2><ul class="qlist">' + ''.join(f'<li><a href="#{i}">{E(q)}</a></li>' for i, q, a, n in qs) + '</ul>'
+                  for gid, g, qs in groups)
+    secs = ''
+    faq = []
+    for gid, g, qs in groups:
+        secs += f'<section class="qsec" aria-labelledby="g-{gid}"><h2 id="g-{gid}">{E(g)}</h2>'
+        for i, q, a, (href, label) in qs:
+            secs += (f'<div class="qa" id="{i}"><h3>{E(q)}</h3><p>{a}</p>'
+                     f'<p class="qnext"><a href="{href}">{E(label)} →</a><a class="qback" href="#all">Back to all questions</a></p></div>')
+            faq.append((q, a))
+        secs += '</section>'
+    back = ('<p id="qres" class="qres" hidden><a href="./">← Back to my results</a></p>'
+            '<script>(()=>{try{const g=sessionStorage.getItem("rbViewgas"),e=sessionStorage.getItem("rbViewelectric"),'
+            'z=localStorage.getItem("rbZip"),st=localStorage.getItem("rbState");if(!(z||st||g||e))return;'
+            'const r=document.getElementById("qres"),a=r.querySelector("a"),l=sessionStorage.getItem("rbLast");if(l==="gas"||(g&&!e&&l!=="electric"))a.href="gas.html";a.addEventListener("click",()=>{try{sessionStorage.setItem("rbBack","1")}catch(_){}});r.hidden=false}catch(_){}})()</script>')
+    body = (back + f'<nav id="all" class="qtoc" aria-label="All questions">{toc}</nav>' + secs
+            + '<div class="box qalert"><h2>Want to know when your price changes?</h2><p>Free alerts, weekly or monthly. No account.</p>'
+              '<p><a class="btn" href="./#alerts">Get free alerts</a></p></div>'
+            + f'<p class="note small">{E(VERIFY)} Answers are general information, not legal or financial advice.</p>')
+    return page('questions.html', 'Ohio Electric, Gas and Internet Questions Answered | Ratebird',
+                'Short answers to common Ohio utility bill questions: high bills, the Price to Compare, switching suppliers, town programs like NOPEC, and who to call.',
+                'Ohio utility bill questions, answered', 'Short answers, grouped by what you are trying to do. Each one links to the next step.',
+                body, crumbs=[('Questions', None)], faq=faq, faq_shown=False)
+
+
 def extra():
     (ROOT / 'bill.html').write_text(site_header.new_tabs(bill_page()))
     (ROOT / 'how-we-rank.html').write_text(site_header.new_tabs(rank_page()))
+    (ROOT / 'questions.html').write_text(site_header.new_tabs(questions_page()))
 
 
 
