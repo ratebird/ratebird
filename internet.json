@@ -1,6 +1,6 @@
 {
- "checked": "2026-12-20",
- "note": "Advertised starting prices from 2026 provider reviews; confirm on the provider's site.",
+ "checked": "2027-01-01",
+ "note": "Advertised prices from each provider's own website, checked Jan 1-2, 2027. Providers whose price depends on your address show no price. Confirm the price, contract length and fees on the provider's site.",
  "providers": [
   {
    "name": "Spectrum",
@@ -15,24 +15,25 @@
      "name": "Internet 100",
      "down": 100,
      "price": 30,
-     "note": "First year; about $65 after",
+     "note": "First year; $50 after. $20 activation fee",
      "warn": "Price rises after 12 months"
     },
     {
      "name": "Internet 500",
      "down": 500,
      "price": 40,
-     "note": "First year; about $75 after",
+     "note": "First year; $85 after. $20 activation fee",
      "warn": "Price rises after 12 months"
     },
     {
      "name": "Internet 1 Gig",
      "down": 1000,
      "price": 60,
-     "note": "First year; about $95 after",
+     "note": "First year; $105 after. $20 activation fee",
      "warn": "Price rises after 12 months"
     }
-   ]
+   ],
+   "checked": "2027-01-01"
   },
   {
    "name": "AT&T",
@@ -44,22 +45,31 @@
    "kind": "Fiber",
    "plans": [
     {
-     "name": "AT&T Fiber 500",
-     "down": 500,
-     "price": 45,
-     "note": "With AutoPay; $35 with AT&T wireless (300 Mbps)",
-     "warn": "",
+     "name": "AT&T Fiber 300",
+     "down": 300,
+     "price": 35,
+     "note": "First year with $10 AutoPay and paperless discount; listed price $60",
+     "warn": "Price rises after 12 months",
      "kind": "Fiber"
     },
     {
-     "name": "AT&T Internet Air (5G home)",
-     "down": 300,
+     "name": "AT&T Fiber 500",
+     "down": 500,
+     "price": 50,
+     "note": "First year with $10 AutoPay and paperless discount; listed price $75",
+     "warn": "Price rises after 12 months",
+     "kind": "Fiber"
+    },
+    {
+     "name": "AT&T Fiber 1 Gig",
+     "down": 1000,
      "price": 60,
-     "note": "With AutoPay; less with AT&T wireless",
-     "warn": "",
-     "kind": "Fixed wireless"
+     "note": "First year with $10 AutoPay and paperless discount; listed price $90",
+     "warn": "Price rises after 12 months",
+     "kind": "Fiber"
     }
-   ]
+   ],
+   "checked": "2027-01-01"
   },
   {
    "name": "T-Mobile 5G Home",
@@ -74,17 +84,25 @@
      "name": "Rely",
      "down": 354,
      "price": 50,
-     "note": "With AutoPay; less with a T-Mobile phone line",
-     "warn": "Price lock offered"
+     "note": "With AutoPay; $35 with a T-Mobile phone line. $35 connection charge",
+     "warn": "5-year price lock"
     },
     {
      "name": "Amplified",
      "down": 498,
      "price": 60,
-     "note": "With AutoPay",
-     "warn": ""
+     "note": "With AutoPay; $45 with a phone line. $35 connection charge",
+     "warn": "5-year price lock"
+    },
+    {
+     "name": "All-In",
+     "down": 498,
+     "price": 70,
+     "note": "With AutoPay; $55 with a phone line. $35 connection charge",
+     "warn": "10-year price lock"
     }
-   ]
+   ],
+   "checked": "2027-01-01"
   },
   {
    "name": "Verizon 5G Home",
@@ -93,22 +111,8 @@
    ],
    "url": "https://www.verizon.com/home/internet/",
    "kind": "5G home",
-   "plans": [
-    {
-     "name": "5G Home",
-     "down": 300,
-     "price": 50,
-     "note": "With AutoPay; $35 with a Verizon phone plan",
-     "warn": ""
-    },
-    {
-     "name": "5G Home Plus",
-     "down": 500,
-     "price": 60,
-     "note": "With AutoPay",
-     "warn": ""
-    }
-   ]
+   "plans": [],
+   "checked": "2027-01-01"
   },
   {
    "name": "Breezeline",
@@ -123,17 +127,32 @@
      "name": "Internet 100",
      "down": 100,
      "price": 20,
-     "note": "With AutoPay; 2-year price lock on most plans",
-     "warn": ""
+     "note": "With AutoPay and paperless; price for 2 years, then the regular price",
+     "warn": "Price rises after 2 years"
     },
     {
-     "name": "Gig",
+     "name": "Internet 200",
+     "down": 200,
+     "price": 30,
+     "note": "With AutoPay and paperless; price for 2 years, then the regular price",
+     "warn": "Price rises after 2 years"
+    },
+    {
+     "name": "Internet 500",
+     "down": 500,
+     "price": 40,
+     "note": "With AutoPay and paperless; price for 5 years, then the regular price",
+     "warn": "Price rises after 5 years"
+    },
+    {
+     "name": "1 Gig",
      "down": 1000,
-     "price": 45,
-     "note": "With AutoPay",
-     "warn": ""
+     "price": 40,
+     "note": "With AutoPay and paperless; price for 5 years, then the regular price",
+     "warn": "Price rises after 5 years"
     }
-   ]
+   ],
+   "checked": "2027-01-02"
   },
   {
    "name": "WOW!",
@@ -143,29 +162,8 @@
    ],
    "url": "https://www.wowway.com/internet",
    "kind": "Fiber",
-   "plans": [
-    {
-     "name": "Fiber 100",
-     "down": 100,
-     "price": 30,
-     "note": "With AutoPay; price holds while you keep the same speed",
-     "warn": ""
-    },
-    {
-     "name": "Fiber 500",
-     "down": 500,
-     "price": 50,
-     "note": "With AutoPay",
-     "warn": ""
-    },
-    {
-     "name": "Fiber 1 Gig",
-     "down": 1000,
-     "price": 80,
-     "note": "With AutoPay",
-     "warn": ""
-    }
-   ]
+   "plans": [],
+   "checked": "2027-01-01"
   },
   {
    "name": "altafiber",
@@ -175,15 +173,8 @@
    ],
    "url": "https://www.altafiber.com/internet",
    "kind": "Fiber",
-   "plans": [
-    {
-     "name": "Fiber 1 Gig",
-     "down": 1000,
-     "price": 55,
-     "note": "Starting price",
-     "warn": ""
-    }
-   ]
+   "plans": [],
+   "checked": "2027-01-01"
   },
   {
    "name": "Starlink",
@@ -193,22 +184,8 @@
    ],
    "url": "https://www.starlink.com/residential",
    "kind": "Satellite",
-   "plans": [
-    {
-     "name": "Residential Lite",
-     "down": 100,
-     "price": 49,
-     "note": "$49 to $69 by region; dish $299 to $499; slower at busy times",
-     "warn": ""
-    },
-    {
-     "name": "Residential",
-     "down": 200,
-     "price": 120,
-     "note": "Dish $499 plus shipping",
-     "warn": ""
-    }
-   ]
+   "plans": [],
+   "checked": "2027-01-02"
   },
   {
    "name": "HughesNet",
@@ -219,13 +196,14 @@
    "kind": "Satellite",
    "plans": [
     {
-     "name": "Fusion",
+     "name": "Lite",
      "down": 100,
-     "price": 49.99,
-     "note": "$49.99 to $149.99; 2-year contract",
-     "warn": ""
+     "price": 39.99,
+     "note": "First 12 months, with $5 auto-pay discount. Lease fee may apply",
+     "warn": "Price rises after 12 months"
     }
-   ]
+   ],
+   "checked": "2027-01-02"
   },
   {
    "name": "Viasat",
@@ -236,13 +214,28 @@
    "kind": "Satellite",
    "plans": [
     {
+     "name": "Essentials",
+     "down": 100,
+     "price": 39.99,
+     "note": "First 12 months; $69.99 after. Equipment lease fee extra. Speed varies by location",
+     "warn": "Price rises after 12 months"
+    },
+    {
      "name": "Unleashed",
      "down": 100,
-     "price": 99.99,
-     "note": "$99.99 to $299.99; 2-year contract",
-     "warn": ""
+     "price": 69.99,
+     "note": "First 12 months; $99.99 after. Equipment lease fee extra. Speed varies by location",
+     "warn": "Price rises after 12 months"
+    },
+    {
+     "name": "Unleashed Max",
+     "down": 100,
+     "price": 109.99,
+     "note": "First 12 months; $179.99 after. Equipment lease fee extra. Speed varies by location",
+     "warn": "Price rises after 12 months"
     }
-   ]
+   ],
+   "checked": "2027-01-02"
   },
   {
    "name": "Frontier",
@@ -251,7 +244,8 @@
    ],
    "url": "https://frontier.com/shop/internet",
    "kind": "Fiber",
-   "plans": []
+   "plans": [],
+   "checked": "2027-01-02"
   },
   {
    "name": "Brightspeed",
@@ -291,7 +285,37 @@
    ],
    "url": "https://www.buckeyebroadband.com/",
    "kind": "Cable",
-   "plans": []
+   "plans": [
+    {
+     "name": "200 Mbps",
+     "down": 200,
+     "price": 49.99,
+     "note": "3-year price guarantee",
+     "warn": ""
+    },
+    {
+     "name": "400 Mbps",
+     "down": 400,
+     "price": 59.99,
+     "note": "3-year price guarantee",
+     "warn": ""
+    },
+    {
+     "name": "600 Mbps",
+     "down": 600,
+     "price": 79.99,
+     "note": "3-year price guarantee",
+     "warn": ""
+    },
+    {
+     "name": "1 Gig",
+     "down": 1000,
+     "price": 89.99,
+     "note": "3-year price guarantee",
+     "warn": ""
+    }
+   ],
+   "checked": "2027-01-02"
   },
   {
    "name": "Armstrong",

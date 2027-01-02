@@ -537,7 +537,10 @@ def price_from(name, tech):
             if not ok:
                 return None
             x = min(ok, key=lambda x: x['price'])
-            teaser = bool(re.match(r'(?i)first year', x.get('note') or '') or re.search(r'(?i)rises|goes up|increase', x.get('warn') or ''))
+            w = x.get('warn') or ''
+            yrs = re.search(r'after (\d+) years', w)
+            teaser = (f'price for {yrs.group(1)} years' if yrs else
+                      '1st-year price' if re.match(r'(?i)first (year|12 months)', x.get('note') or '') or re.search(r'(?i)rises|goes up|increase', w) else '')
             return x['price'], teaser, x['down']
     return None
 
@@ -668,7 +671,7 @@ def city_page(c):
             pf = price_from(n, k)
             down = max(down, pf[2]) if pf else down
             sp = f'{down:,} Mbps ({down/1000:g} Gig)' if down >= 1000 else f'{down} Mbps'
-            tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (' <span class="tz">1st-year price</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
+            tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (f' <span class="tz">{pf[1]}</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
         fiber = [n for n, k, _, cov in isps if k == 'Fiber' and cov >= .1]
         body += (f'<h2 id="internet">Internet providers in {E(c["name"])}</h2><p class="note">'
                  + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
@@ -1384,7 +1387,7 @@ def rank_page():
 <li><b>Electric and gas offers:</b> the Public Utilities Commission of Ohio's public <a href="https://energychoice.ohio.gov/" target="_blank" rel="noopener">Apples to Apples</a> charts, for all 10 utilities that let you shop. We copy them every morning, about 6:15 AM Eastern. Last update {DAY}.</li>
 <li><b>Standard prices:</b> the Price to Compare or Standard Choice Offer each utility posts on the same charts.</li>
 <li><b>Internet providers:</b> the FCC's <a href="https://broadbandmap.fcc.gov/" target="_blank" rel="noopener">National Broadband Map</a> (data as of {E(nice(ISP.get('as_of', '')))}), which lists every provider for every Ohio address. We count them by ZIP code.</li>
-<li><b>Internet prices:</b> advertised starting prices from provider sites and reviews, checked {E(nice(NET.get('checked', '')))}. They often rise after a promo period, and our notes say when.</li>
+<li><b>Internet prices:</b> advertised prices from each provider's own website, checked {E(nice(NET.get('checked', '')))} or later (each provider shows its own date). Where a provider only shows prices for a street address, we show none. Prices often rise after a promo period, and our notes say when.</li>
 </ul>
 <h2>How we sort offers</h2>
 <ul>
