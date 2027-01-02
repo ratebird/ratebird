@@ -646,7 +646,7 @@ $('scanF').addEventListener('change',()=>{const f=$('scanF').files[0];$('scanF')
  ['dragleave','drop'].forEach(t=>bx.addEventListener(t,()=>bx.classList.remove('drop')));
  bx.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f){e.preventDefault();scanFile(f)}})}
 async function scanFile(f){if(!f||!D)return;
- try{if(!window.RBScan)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='billscan.js?v=e17e535b';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}catch(_){$('hint').textContent='Could not load the bill reader. Please try again.';return}
+ try{if(!window.RBScan)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='billscan.js?v=a576db9b';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}catch(_){$('hint').textContent='Could not load the bill reader. Please try again.';return}
  RBScan.run(f,{D,cat,dialog:RBScan.dlg(),pick:scanPick,apply:scanApply})}
 function scanApply(r){
  const L=D.utilities.filter(u=>u.cat===r.cat),i=L.findIndex(u=>u.name===r.utility);
@@ -695,7 +695,7 @@ const SEL={},RATE={electric:'',gas:''},USE={electric:'',gas:''},SUP={},END={},WR
 // Buttondown newsletter username for Ratebird alerts. Signups post to its public embed form (no API key).
 const BD_USER='ratebird';
 function wUtil(c){if(!D)return'';const L=D.utilities.filter(x=>x.cat===c);let i=SEL[c];
-  if(i==null&&ZIPS){const z=ZIPS[$('zip').value.replace(/\D/g,'')||$('wZip').value];const n=z&&z[c==='electric'?'e':'g'];if(n&&n.length)i=L.findIndex(x=>x.name===n[0])}
+  if(i==null&&ZIPS){const z=ZIPS[$('zip').value.replace(/\D/g,'')||$('wZip').value];const n=z&&z[c==='electric'?'e':'g'];if(n&&n.length===1)i=L.findIndex(x=>x.name===n[0])}
   return i!=null&&i>=0&&L[i]?L[i].name.replace(/ \(.*\)/,''):''}
 function watchSync(){
   if(!D)return;const u=cur();if($('util').value!=='')SEL[cat]=+$('util').value;
