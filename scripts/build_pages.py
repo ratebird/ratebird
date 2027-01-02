@@ -84,7 +84,7 @@ def main():
         if old not in s:
             sys.exit(f"build_pages: expected text not found in index.html:\n{old}")
         s = s.replace(old, new, 1)
-    # Winter layout (Ken 2027-01-01): before a ZIP or utility is chosen, the gas price table fills the empty answer
+    # Winter layout (2027-01-01): before a ZIP or utility is chosen, the gas price table fills the empty answer
     # spot; once one is chosen, ready() moves it back to #ptabHome below the offers. One table, always in the HTML.
     s = re.sub(r'<!-- season -->.*?<!-- /season -->\n?', '', s, flags=re.S)
     # 2027-01-02 UX pass: the electric page does the same, so both read "Or tap your ... company:".

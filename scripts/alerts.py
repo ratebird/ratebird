@@ -322,6 +322,8 @@ def energy_section(cat, u, rate, otype, offers, why, period="weekly", ended=None
         inner += offer_table(top, rows)
         n = len(offers)
         inner += button("See the full comparison", page)
+        inner += (f'<p style="margin:8px 0 0;{FONT};font-size:12px;color:{MUT}">Prices can change. Before you switch, check your current rate on your bill, '
+                  "and confirm the price, contract length and fees on the supplier's website.</p>")
         inner += f'<p style="margin:6px 0 0;{FONT};font-size:12px;color:{MUT}">{n} supplier{"s" if n != 1 else ""} beat {"your rate" if rate else "the standard price"} today. The site opens with {e(util)} picked.</p>'
     elif ended and not rate:
         inner += para(f"{e(util)}'s standard price of {per(cat, u['def'])} ended {ended:%B} {ended.day}, {ended.year}, and the new one is not posted yet, "

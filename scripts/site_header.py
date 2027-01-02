@@ -53,7 +53,7 @@ def link_is_exempt(attrs):
     href = re.search(r'href=\\?"([^"\\]*)', attrs)
     href = href.group(1) if href else ''
     # data-nx: "Check your other bills" links between Ratebird's own tabs stay in the
-    # same tab, like the Electric|Gas|Internet tab bar (Ken 2026-12-21).
+    # same tab, like the Electric|Gas|Internet tab bar (2026-12-21).
     # tel: links dial the phone; a new tab would only leave a blank page behind.
     return (not href or href.startswith(('#', 'tel:')) or 'data-nx' in attrs
             or re.search(r'class=\\?"(wml|wm)\b', attrs) is not None)
@@ -146,7 +146,7 @@ document.addEventListener('click',async e=>{const cp=e.target.closest('[data-cop
 if(e.target.closest('.shmenu a')){setTimeout(close,0);return}
 const b=e.target.closest('[data-share]');if(!b){close();return}
 const I=info(b),gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(I.site?'site':'page')+location.pathname,title:'Share',event:true});
-// Phones and tablets: the device's own share menu. Computers: our small menu (Ken 2027-01-02). Plain links only.
+// Phones and tablets: the device's own share menu. Computers: our small menu (2027-01-02). Plain links only.
 if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:I.title,text:I.text,url:I.url});return}catch(x){if(x&&x.name==='AbortError')return}}
 if(b.nextElementSibling&&b.nextElementSibling.classList.contains('shmenu')){close();return}close();
 const t=enc(I.text+' '+I.url),m=document.createElement('div');m.className='shmenu';m.setAttribute('role','menu');
