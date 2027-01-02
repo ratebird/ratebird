@@ -45,7 +45,8 @@
 
   // Internet: the plan with the lowest average monthly price over 2 years (first-year price, then the
   // regular price where we know it) from providers that cover at least half the homes in the ZIP.
-  const after = p => { const m = /about \$(\d+(?:\.\d+)?) after/i.exec(p.note || ''); return m ? +m[1] : p.price };
+  // No '$X after' in the note but the price rises after the first year: the 2-year cost is unknown, so skip the plan (as internet.html does).
+  const after = p => { const m = /(?:about )?\$(\d+(?:\.\d+)?) after/i.exec(p.note || ''); if (m) return +m[1]; return /after 12 months/i.test(p.warn || '') ? NaN : p.price };
   const avg2 = p => (p.price * 12 + after(p) * 12) / 24;
   async function internet() {
     const z = zip(); if (!z) return { cat: 'internet' };
@@ -59,7 +60,7 @@
       for (const pl of pr.plans) {
         if (pl.kind && pl.kind !== tech && !(pr.kind === '5G home' && tech === 'Fixed wireless')) continue;
         if (pl.down > down || pl.down < spd) continue;
-        const a = avg2(pl); if (!best || a < best.a) best = { a, pr: pr.name, plan: pl.name, down: pl.down };
+        const a = avg2(pl); if (isNaN(a)) continue; if (!best || a < best.a) best = { a, pr: pr.name, plan: pl.name.startsWith(pr.name) ? pl.name.slice(pr.name.length).trim() : pl.name, down: pl.down };
       }
     }
     if (!best) return { cat: 'internet' };
@@ -73,7 +74,7 @@
       if (!e.best) return 'See who serves your ZIP and what it costs.';
       const p = `${esc(e.best.pr)} ${esc(e.best.plan)} averages about ${money(e.best.a)}/mo over 2 years in ${esc(e.zip)}`;
       return e.save >= 60 ? `Could save about <b>${money(e.save)} a year</b>. <span class="small">Estimate: ${p}, vs the ${money(e.pay)} you pay, if it's offered at your address.</span>`
-        : e.pay ? `Your price looks fair. <span class="small">${p}.</span>` : `Plans from about <b>${money(e.best.a)}/mo</b>. <span class="small">Estimate: ${p}, if it's offered at your address. Add what you pay to see your savings.</span>`;
+        : e.pay ? `No plan we list here averages much less than the ${money(e.pay)} you pay. <span class="small">${p}.</span>` : `Plans from about <b>${money(e.best.a)}/mo</b>. <span class="small">Estimate: ${p}, if it's offered at your address. Add what you pay to see your savings.</span>`;
     }
     if (e.none) return 'Your ZIP gets it from a city utility or co-op, so there are no supplier offers to compare.';
     if (!e.util) return 'Pick your utility to see what you could save.';
