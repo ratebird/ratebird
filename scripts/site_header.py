@@ -125,17 +125,42 @@ FOOT_START, FOOT_END = '<!-- site-footer -->', '<!-- /site-footer -->'
 _FOOT_RE = re.compile(r'(?:<!-- site-footer -->\s*)?<footer\b.*?</footer>(?:\s*<!-- /site-footer -->)?', re.S)
 
 
+# Ken 2027-01-01: "We should have an easy way for people to share the page/site too."
+# One button style everywhere. Phones open the phone's own share sheet (texts, Facebook, Nextdoor, email...).
+# Computers copy the link and offer email or Facebook. No share widgets or third-party scripts: plain links only.
+# Shared links carry ?ref=share so GoatCounter can count visits that came from a share.
+SHARE_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7'
+              'l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>')
+
+
+def share_button(kind, label):
+    return (f'<button type="button" class="shareb" data-share="{kind}">{SHARE_ICON}{label}</button>'
+            ' <span class="small shmsg" aria-live="polite"></span>')
+
+
+SHARE_JS = """<script>document.addEventListener('click',async e=>{const b=e.target.closest('[data-share]');if(!b)return;
+const site=b.dataset.share==='site',c=document.querySelector('link[rel=canonical]'),base=site?'https://getratebird.com/':(c?c.href:location.href.split(/[?#]/)[0]),
+url=base+'?ref=share',title=site?'Ratebird':document.title.replace(/ \\| Ratebird$/,''),
+text=site?'Free Ohio electric, gas and internet price checker. See if you are overpaying.':'Free Ohio price check from Ratebird',msg=b.parentNode.querySelector('.shmsg');
+const gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(site?'site':'page')+location.pathname,title:'Share',event:true});
+if(navigator.share){try{await navigator.share({title,text,url});return}catch(x){if(x&&x.name==='AbortError')return}}
+let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(_){}
+const enc=encodeURIComponent;msg.innerHTML=(ok?'Link copied. ':'')+'Share by <a href="mailto:?subject='+enc(title)+'&body='+enc(text+' '+url)+'" rel="noopener" target="_blank">email</a> or <a href="https://www.facebook.com/sharer/sharer.php?u='+enc(url)+'" rel="noopener" target="_blank">Facebook</a>'+(ok?'':', or copy: '+url.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'.'});</script>"""
+
+
 def footer(up='', data=''):
     links = [('about.html', 'About'), ('how-we-rank.html', 'How we rank'), ('terms.html#money', "Why it's free"),
              ('privacy.html', 'Privacy'), ('terms.html', 'Terms')]
     nav = ''.join(f'<a href="{up}{h}">{t}</a>' for h, t in links)
     nav += '<a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a>'
     data = data or "Electric and gas prices from PUCO's Apples to Apples charts. Internet providers from the FCC National Broadband Map."
-    return (f'{FOOT_START}\n<footer class="sf"><div class="wrap">\n<nav class="fnav" aria-label="Footer">{nav}</nav>\n'
+    return (f'{FOOT_START}\n<footer class="sf"><div class="wrap">\n'
+            f'<p class="fshare">{share_button("site", "Share Ratebird")}</p>\n'
+            f'<nav class="fnav" aria-label="Footer">{nav}</nav>\n'
             f'<p>{data}</p>\n'
             "<p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. "
             "Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>\n"
-            f'<p class="fcopy">© {_dt.date.today().year} Ratebird · Beta</p>\n</div></footer>\n{FOOT_END}')
+            f'<p class="fcopy">© {_dt.date.today().year} Ratebird · Beta</p>\n</div></footer>\n{SHARE_JS}\n{FOOT_END}')
 
 
 def inject_footer(html, block):

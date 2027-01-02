@@ -222,6 +222,7 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=(), faq=()):
 {bc}
 <h1>{h1}</h1>
 <p class="lede">{sub}</p>
+<p class="pshare">{site_header.share_button('page', 'Share this page')}</p>
 {body}
 </div></main>
 {site_header.footer(up=up, data=f"Electric and gas prices from PUCO's Apples to Apples charts, updated {DAY}. Internet providers from the FCC National Broadband Map ({E(nice(ISP.get('as_of', '')))}); advertised prices checked {E(nice(NET.get('checked', '')))}.")}
