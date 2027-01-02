@@ -71,7 +71,7 @@ if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'download/gas-c
 <footer class="sf"><div class="wrap">
 <p class="fshare"><span class="shwrap"><button type="button" class="shareb" data-share="site" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share Ratebird</button></span> <span class="small shmsg" aria-live="polite"></span></p>
 <nav class="fnav" aria-label="Footer"><a href="../about.html">About</a><a href="../how-we-rank.html">How we rank</a><a href="../terms.html#money">Why it's free</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a></nav>
-<p>Electric and gas prices from PUCO's Apples to Apples charts, updated January 1, 2027. Internet providers from the FCC National Broadband Map (June 30, 2026); advertised prices checked December 20, 2026.</p>
+<p>Electric and gas prices from PUCO's Apples to Apples charts, updated January 1, 2027. Internet providers from the FCC National Broadband Map (June 30, 2026); advertised prices checked January 1, 2027.</p>
 <p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>
 <p class="fcopy">© 2027 Ratebird · Beta</p>
 </div></footer>
@@ -83,7 +83,7 @@ document.addEventListener('click',async e=>{const cp=e.target.closest('[data-cop
 if(e.target.closest('.shmenu a')){setTimeout(close,0);return}
 const b=e.target.closest('[data-share]');if(!b){close();return}
 const I=info(b),gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(I.site?'site':'page')+location.pathname,title:'Share',event:true});
-// Phones and tablets: the device's own share menu. Computers: our small menu (Ken 2027-01-02). Plain links only.
+// Phones and tablets: the device's own share menu. Computers: our small menu (2027-01-02). Plain links only.
 if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:I.title,text:I.text,url:I.url});return}catch(x){if(x&&x.name==='AbortError')return}}
 if(b.nextElementSibling&&b.nextElementSibling.classList.contains('shmenu')){close();return}close();
 const t=enc(I.text+' '+I.url),m=document.createElement('div');m.className='shmenu';m.setAttribute('role','menu');

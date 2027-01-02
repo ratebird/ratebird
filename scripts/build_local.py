@@ -152,8 +152,7 @@ def no_pick(u):
     """What we say when no fixed 6+ month offer beats the standard price."""
     if ended(u):
         return ended_line(u)
-    return (f'No fixed offer of 6 months or more beats the {E(u["label"])} standard price today, '
-            'so staying on the standard price is cheapest right now.')
+    return (f'No fixed offer of 6 months or more beats the {E(u["label"])} standard price today.')
 
 
 def pick_label(o):
@@ -344,6 +343,10 @@ def _chart(u):
 <details><summary>See the numbers</summary><table class="t"><thead><tr><th>Date</th><th>Standard</th><th>Lowest fixed</th><th>Typical fixed</th></tr></thead><tbody>{tbl}</tbody></table></details></div>'''
 
 
+VERIFY = ("Prices can change. Before you switch, check your current rate on your bill, and confirm the price, "
+          "contract length and fees on the supplier's website.")  # coordinator/Ken 2027-01-02: verify before switching
+
+
 def offer_table(u, n=10):
     """Lowest fixed offers. Offers that cost more than the standard price are folded away, with a plain line
     saying nothing beats it, so nobody is shown a worse deal first (search lead UX pass, 2027-01-02).
@@ -369,8 +372,8 @@ def offer_table(u, n=10):
 
     if ended(u):
         return (f'<p class="note">{ended_line(u)} These are the lowest fixed offers today; the comparison is with the old price.</p>'
-                + table(rows[:n]))
-    out = table(beat) if beat else (f'<p><b>None of them costs less than the {E(u["label"])} standard price today.</b> '
+                + table(rows[:n]) + f'<p class="note">{VERIFY}</p>')
+    out = table(beat) + f'<p class="note">{VERIFY}</p>' if beat else (f'<p><b>None of them costs less than the {E(u["label"])} standard price today.</b> '
                                      f'<a href="{alerts_url(u)}">Get a free alert</a> when one does.</p>')
     if worse and beat:
         return out
@@ -429,7 +432,7 @@ def utility_page(u):
     stdname = 'Price to Compare' if u['cat'] == 'electric' else f'{std_name(u)} (the gas "price to compare")'
     boxes = f'''<div class="boxes">
 <div class="box"><h2>Standard price</h2><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.{f' <b>This price ended {ended(u)}</b>, and the new one is not posted yet.' if ended(u) else ''}</p></div>
-<div class="box best"><h2>{pick_label(b) if b and not ended(u) else 'Our pick'}</h2>{f'<div class="big">New price coming</div><p>Until the new standard price is posted, we can\'t say whether a fixed offer beats it. <a href="{alerts_url(u)}">Get a free alert</a> when it is posted, or check the rate on your bill below.</p>' if ended(u) else f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About {savings(d - b["p"], b, u)} than the standard price, at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else (f'<div class="big">Stay put</div><p>{no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when that changes.</p>' if d else '<p>None today.</p>')}</div>
+<div class="box best"><h2>{pick_label(b) if b and not ended(u) else 'Our pick'}</h2>{f'<div class="big">New price coming</div><p>Until the new standard price is posted, we can\'t say whether a fixed offer beats it. <a href="{alerts_url(u)}">Get a free alert</a> when it is posted, or check the rate on your bill below.</p>' if ended(u) else f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About {savings(d - b["p"], b, u)} than the standard price, at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else (f'<div class="big">Nothing fixed beats it</div><p>{no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when that changes.</p>' if d else '<p>None today.</p>')}</div>
 <div class="box"><h2>Offers today</h2><div class="big">{n_all}</div><p>{n_beat} {"are below the standard price that ended " + ended(u) if ended(u) else "beat the standard price today"}, counting monthly fees.</p></div>
 </div>
 <p class="cta"><a class="btn" href="{tool}{q}">Check with the rate on your bill</a></p>'''
@@ -480,7 +483,7 @@ def utility_page(u):
          f'See <a href="price-changes.html">when Ohio prices change next</a>.'),
         (f"Can I pay less than {u['label']}'s standard price?",
          (f"{save_line(u)} " if ended(u) else f"{n_beat} of the {n_all} supplier offers on PUCO's chart beat it today, counting monthly fees. {save_line(u)} ")
-         + 'Always check the term, any cancel fee and what you pay after the term ends.'),
+         + 'Always check the term, any cancel fee and what you pay after the term ends. ' + VERIFY),
         (f"Will {u['label']} still deliver my {kind} if I switch?",
          f"Yes. {E(u['label'])} still delivers it, reads your meter, sends your bill and handles outages. Only the supply price changes."),
     ]
@@ -534,7 +537,10 @@ def price_from(name, tech):
             if not ok:
                 return None
             x = min(ok, key=lambda x: x['price'])
-            teaser = bool(re.match(r'(?i)first year', x.get('note') or '') or re.search(r'(?i)rises|goes up|increase', x.get('warn') or ''))
+            w = x.get('warn') or ''
+            yrs = re.search(r'after (\d+) years', w)
+            teaser = (f'price for {yrs.group(1)} years' if yrs else
+                      '1st-year price' if re.match(r'(?i)first (year|12 months)', x.get('note') or '') or re.search(r'(?i)rises|goes up|increase', w) else '')
             return x['price'], teaser, x['down']
     return None
 
@@ -665,7 +671,7 @@ def city_page(c):
             pf = price_from(n, k)
             down = max(down, pf[2]) if pf else down
             sp = f'{down:,} Mbps ({down/1000:g} Gig)' if down >= 1000 else f'{down} Mbps'
-            tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (' <span class="tz">1st-year price</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
+            tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (f' <span class="tz">{pf[1]}</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
         fiber = [n for n, k, _, cov in isps if k == 'Fiber' and cov >= .1]
         body += (f'<h2 id="internet">Internet providers in {E(c["name"])}</h2><p class="note">'
                  + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
@@ -707,7 +713,7 @@ def city_page(c):
         faq.append((f"What is the electric Price to Compare in {c['name']}?",
                     ' '.join(f"{E(u['label'])}: {price(u['def'], u)}.{std_until(u)}" for u in ue if u.get('def')) or 'Not posted today.'))
         faq.append((f"Can I save on electricity in {c['name']}?",
-                    ' '.join((f"For {E(u['label'])} customers, {beat_text(u)}" if mu else f"{E(u['label'])}: {beat_text(u)}") + save_line(u) for u in ue)))
+                    ' '.join((f"For {E(u['label'])} customers, {beat_text(u)}" if mu else f"{E(u['label'])}: {beat_text(u)}") + save_line(u) for u in ue) + ' ' + VERIFY))
     if ug:
         faq.append((f"Who supplies natural gas in {c['name']}?",
                     ((f"The City of {n} runs its own gas utility. {' and '.join(E(u['label']) for u in ug)} "
@@ -1381,7 +1387,7 @@ def rank_page():
 <li><b>Electric and gas offers:</b> the Public Utilities Commission of Ohio's public <a href="https://energychoice.ohio.gov/" target="_blank" rel="noopener">Apples to Apples</a> charts, for all 10 utilities that let you shop. We copy them every morning, about 6:15 AM Eastern. Last update {DAY}.</li>
 <li><b>Standard prices:</b> the Price to Compare or Standard Choice Offer each utility posts on the same charts.</li>
 <li><b>Internet providers:</b> the FCC's <a href="https://broadbandmap.fcc.gov/" target="_blank" rel="noopener">National Broadband Map</a> (data as of {E(nice(ISP.get('as_of', '')))}), which lists every provider for every Ohio address. We count them by ZIP code.</li>
-<li><b>Internet prices:</b> advertised starting prices from provider sites and reviews, checked {E(nice(NET.get('checked', '')))}. They often rise after a promo period, and our notes say when.</li>
+<li><b>Internet prices:</b> advertised prices from each provider's own website, checked {E(nice(NET.get('checked', '')))} or later (each provider shows its own date). Where a provider only shows prices for a street address, we show none. Prices often rise after a promo period, and our notes say when.</li>
 </ul>
 <h2>How we sort offers</h2>
 <ul>

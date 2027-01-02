@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>About Ratebird · Ratebird</title><meta name="description" content="Ratebird is a free Ohio electric, gas and internet price checker built by Ken F. in northern Ohio. Where the prices come from and what you can count on.">
+<title>About Ratebird · Ratebird</title><meta name="description" content="Ratebird is a free Ohio electric, gas and internet price checker, started by a Northeast Ohio homeowner. Where the prices come from and what you can count on.">
 <link rel="canonical" href="https://getratebird.com/about.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ratebird">
 <meta property="og:title" content="About Ratebird · Ratebird">
-<meta property="og:description" content="Ratebird is a free Ohio electric, gas and internet price checker built by Ken F. in northern Ohio. Where the prices come from and what you can count on.">
+<meta property="og:description" content="Ratebird is a free Ohio electric, gas and internet price checker, started by a Northeast Ohio homeowner. Where the prices come from and what you can count on.">
 <meta property="og:url" content="https://getratebird.com/about.html">
 <meta property="og:image" content="https://getratebird.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -37,19 +37,19 @@ footer{border-top:1px solid var(--line);padding:18px max(20px,4vw);font-size:14p
 <main class="about">
 <img class="abird" src="mascot-badge.webp" width="189" height="180" alt="The Ratebird bluebird in a red cape, with a shield on his chest">
 <h1>About Ratebird</h1>
-<p>Hi, I'm Ken F., and I live in northern Ohio. I make a point of checking my utility bills, and I used to set a reminder in my calendar to check them again. I built Ratebird to do that checking for you: it compares electric, gas and internet prices, and it can remind you before your contract ends.</p>
-<p>I've worked in law enforcement for almost 30 years, as a detective and a forensics analyst. That work taught me to check the facts and read the fine print, and that's how I try to run this site.</p>
+<p>Ratebird was started by a Northeast Ohio homeowner who has spent 30 years chasing lower utility prices. Comparing offers used to take hours. Better technology now makes it possible to do that work for everyone, so we built a free tool to help other Ohio homeowners see what they're paying, what else is out there, and whether switching is worth it.</p>
 <h2>Where the prices come from</h2>
 <p>Electric and gas prices come from the state's official <a href="https://energychoice.ohio.gov/" rel="noopener" target="_blank">Apples to Apples</a> charts, checked every morning. Internet prices are the providers' advertised prices, and the FCC's <a href="https://broadbandmap.fcc.gov/" rel="noopener" target="_blank">National Broadband Map</a> shows who serves your ZIP code. <a href="how-we-rank.html">How we rank offers</a>.</p>
 <h2>What you can count on</h2>
 <ul>
 <li>It's free, and you don't need an account.</li>
-<li>If staying with your utility's standard price is the cheapest choice, we'll tell you.</li>
+<li>When no fixed offer on the state's chart costs less than your utility's standard price, we say so.</li>
+<li>Prices can change. Before you switch, check your current rate on your bill, and confirm the price, contract length and fees on the supplier's website.</li>
 <li>Your bill is read on your own device. It's never uploaded or stored.</li>
 <li>No company pays to be listed or ranked higher. If Ratebird ever earns a referral fee, we'll say so right next to the link.</li>
 </ul>
 <h2>Questions, or see something wrong?</h2>
-<p>Email me at <a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">hello@getratebird.com</a>.</p>
+<p>Email us at <a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">hello@getratebird.com</a>.</p>
 <p class="indep">Ratebird is independent. It isn't a supplier or broker, and it isn't affiliated with PUCO or any utility.</p>
 </main>
 <!-- site-footer -->
@@ -68,7 +68,7 @@ document.addEventListener('click',async e=>{const cp=e.target.closest('[data-cop
 if(e.target.closest('.shmenu a')){setTimeout(close,0);return}
 const b=e.target.closest('[data-share]');if(!b){close();return}
 const I=info(b),gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(I.site?'site':'page')+location.pathname,title:'Share',event:true});
-// Phones and tablets: the device's own share menu. Computers: our small menu (Ken 2027-01-02). Plain links only.
+// Phones and tablets: the device's own share menu. Computers: our small menu (2027-01-02). Plain links only.
 if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:I.title,text:I.text,url:I.url});return}catch(x){if(x&&x.name==='AbortError')return}}
 if(b.nextElementSibling&&b.nextElementSibling.classList.contains('shmenu')){close();return}close();
 const t=enc(I.text+' '+I.url),m=document.createElement('div');m.className='shmenu';m.setAttribute('role','menu');
