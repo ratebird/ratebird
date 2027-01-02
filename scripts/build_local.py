@@ -806,7 +806,7 @@ def aggregation_page():
 
 
 # ---------- "Why is my bill so high?" guide (search lead spec C, 2027-01-01) ----------
-WRO_END = _dt.date(2027, 4, 16)  # PUCO Winter Reconnect Order, 2026-27 season
+WRO_END = _dt.date(2027, 4, 16)  # PUCO Special Reconnect Order, 2026-27 heating season
 
 
 def high_bill_page():
@@ -835,7 +835,7 @@ def high_bill_page():
     if TODAY <= WRO_END:
         body += f'''
 <h2>Help paying a winter bill</h2>
-<p>Under PUCO's Winter Reconnect Order, from October 12, 2026 to April 16, 2027, a home that is disconnected or has a shutoff notice can pay no more than $175, plus a reconnection charge of up to $36, to keep or restore service. It can be used once per season, and there is no income limit. Call PUCO at <a href="tel:+18006867826">800-686-7826</a>. <a href="{wro}">Source: PUCO</a>.</p>'''
+<p>If your electric or gas service is off, or you have a shutoff notice, call your utility and ask to use PUCO's Special Reconnect Order. From October 12, 2026 to April 16, 2027, it lets you keep or restore service by paying no more than $175, plus a reconnection charge of up to $36. Any reconnection charge above $36 goes on your next bill. It can be used once per heating season, and there is no income limit. Questions: PUCO at <a href="tel:+18006867826">800-686-7826</a>. <a href="{wro}">Source: PUCO</a>.</p>'''
     return page('ohio/why-is-my-bill-so-high.html', 'Why Is My Electric or Gas Bill So High in Ohio? 3 Things to Check | Ratebird',
                 'A high Ohio electric or gas bill usually comes from more usage, a higher supply price or an estimated meter reading. How to check each, plus the average Ohio electric bill.',
                 'Why is my electric or gas bill so high?', 'Three things to check on an Ohio bill, in order.',
