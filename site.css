@@ -126,3 +126,4 @@ footer.sf .fcopy{margin-top:12px}
 @media(max-width:360px){.hA .wm{font-size:26px}.hA .hbtn{padding:0 9px;gap:6px;font-size:13px}.hA .hbtn svg{width:15px;height:15px}.tabs a{font-size:14px;gap:4px;padding:6px 2px}.tabs svg,.cmenu svg{width:17px;height:17px}.cmenu summary{padding:6px 6px;font-size:14px}}
 /* Bigger tap areas for footer links on phones, with no visible change. */
 @media(max-width:600px){footer.sf .fnav{gap:0 20px}footer.sf .fnav a{display:inline-block;padding:6px 0}}
+@media(max-width:600px){.hA p.hh,.hA p.hh+.sub{display:none}}

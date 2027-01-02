@@ -77,8 +77,19 @@ def bust(html):
     return _BUST.sub(lambda m: m.group(1) + (f'?v={_ver(m.group(1))}' if _ver(m.group(1)) else ''), html)
 
 
+def is_own(attrs):
+    """A link to one of our own pages. Ken 2027-01-02: these open in the same tab so Back works;
+    supplier, utility, PUCO and every other outside link still opens a new tab."""
+    href = re.search(r'href=\\?"([^"\\]*)', attrs)
+    href = href.group(1) if href else ''
+    if href.startswith('${'):
+        return href.startswith('${up}')  # JS template: only our own ${up}... paths; ${o.url} etc. are suppliers
+    return bool(href) and (href.startswith('https://getratebird.com') or not re.match(r'(?i)[a-z][a-z0-9+.-]*:|//', href))
+
+
 def new_tabs(html):
-    """Add target="_blank" rel="noopener" to every link that lacks a target (and stamp CSS/JS versions)."""
+    """Own-site links open in the same tab; every outside link gets target="_blank" rel="noopener"
+    (and stamp CSS/JS versions)."""
     keep = {}
 
     def mask(m):
@@ -89,6 +100,10 @@ def new_tabs(html):
 
     def fix(m):
         attrs = m.group(1)
+        if is_own(attrs):
+            attrs = re.sub(r'\s+target=(\\?)"_blank\1"', '', attrs)
+            attrs = re.sub(r'\s+rel=(\\?)"noopener\1"', '', attrs)
+            return f'<a{attrs}>'
         if 'target=' in attrs or link_is_exempt(attrs):
             return m.group(0)
         q = '\\"' if '\\"' in attrs else '"'

@@ -222,8 +222,9 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 .nres{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--panel);border-radius:12px;padding:12px 14px}.nres p{margin:0;flex:1 1 260px}
 .tz{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:6px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:11px;white-space:nowrap}
 </style>
-<link rel="stylesheet" href="site.css?v=26200cd3">
+<link rel="stylesheet" href="site.css?v=54f84060">
 <script src="next.js" defer></script>
+<style>main.ipre .cmp,main.ipre #types,main.ipre .sharer{display:none}</style>
 </head>
 <body>
 <!-- site-header -->
@@ -277,7 +278,7 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 </div></main>
 <!-- site-footer -->
 <footer class="sf"><div class="wrap">
-<nav class="fnav" aria-label="Footer"><a href="about.html" rel="noopener" target="_blank">About</a><a href="how-we-rank.html" rel="noopener" target="_blank">How we rank</a><a href="terms.html#money" rel="noopener" target="_blank">Why it's free</a><a href="privacy.html" rel="noopener" target="_blank">Privacy</a><a href="terms.html" rel="noopener" target="_blank">Terms</a><a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a></nav>
+<nav class="fnav" aria-label="Footer"><a href="about.html">About</a><a href="how-we-rank.html">How we rank</a><a href="terms.html#money">Why it's free</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a></nav>
 <p>Providers by ZIP from the FCC National Broadband Map (<span id="asof">updated twice a year</span>). Prices are advertised starting prices, <span id="chk"></span>. Availability can differ by street address.</p>
 <p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>
 <p class="fcopy">© 2027 Ratebird · Beta</p>
@@ -308,6 +309,7 @@ let IOPT=0;function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value
  $('types').innerHTML=kinds.map(k=>`<button type="button" aria-pressed="${k===TYPE}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
  if(/^\d{5}$/.test(z)){$('zmsg').innerHTML=zd?`<b>${out.length} providers</b> offer home internet somewhere in ${esc(z)} (about ${zd.homes.toLocaleString()} homes).`:(Z?`We don't have FCC data for ${esc(z)}. It may not be an Ohio home ZIP. Showing the main Ohio providers instead.`:`Could not load provider data. Showing the main Ohio providers; check your address on each provider's site.`)}
  else $('zmsg').textContent='Enter your ZIP to see who serves your area. Showing the main Ohio providers until then.';
+ document.querySelector('main').classList.toggle('ipre',!/^\d{5}$/.test(z));
  let list=out.filter(r=>TYPE==='All'||r.kinds.includes(TYPE));
  const cheapest=r=>{const u=usable(r);return Math.min(...u.filter(p=>p.down>=spd).map(p=>p.price).concat(spd?[]:u.map(p=>p.price)))};
  const sat=r=>r.kinds.length===1&&r.kinds[0]==='Satellite'?1:0;

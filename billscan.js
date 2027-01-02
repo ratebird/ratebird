@@ -353,7 +353,7 @@
     const b = document.getElementById('scanBody');
     const cats = Object.keys(res.bills);
     if (!cats.length) {
-      b.innerHTML = `<p><b>We couldn't read this bill.</b> Try a sharper photo of the first page, flat and in good light, or a PDF from your utility's website. You can also type the rate in yourself (<a href="bill.html" target="_blank" rel="noopener">where to find it</a>).</p><p><button type="button" class="btn" id="scanAgain">Try another photo</button></p>`;
+      b.innerHTML = `<p><b>We couldn't read this bill.</b> Try a sharper photo of the first page, flat and in good light, or a PDF from your utility's website. You can also type the rate in yourself (<a href="bill.html">where to find it</a>).</p><p><button type="button" class="btn" id="scanAgain">Try another photo</button></p>`;
       document.getElementById('scanAgain').onclick = () => { env.dialog.close(); env.pick(); };
       return;
     }
@@ -421,7 +421,7 @@ ${cats.map(sec).join('')}
     document.getElementById('scanBody').innerHTML = `<p><b>${why}</b> We can read a PDF of your bill, or a photo or screenshot saved as JPG, PNG or HEIC.</p>`
       + '<ul><li>Saved your bill from your utility\'s website? Use the PDF they give you.</li><li>Other file types: take a screenshot of the first page and use that.</li></ul>'
       + '<p><button type="button" class="btn" id="scanAgain">Pick another file</button></p>'
-      + '<p class="small">You can also type your rate in yourself (<a href="bill.html" target="_blank" rel="noopener">where to find it</a>).</p>';
+      + '<p class="small">You can also type your rate in yourself (<a href="bill.html">where to find it</a>).</p>';
     document.getElementById('scanAgain').onclick = () => { env.dialog.close(); env.pick(); };
     if (root.goatcounter && root.goatcounter.count) root.goatcounter.count({ path: 'bill-read/unreadable', event: true });
   }
@@ -437,7 +437,7 @@ ${cats.map(sec).join('')}
       if (kind === 'heic') file = await heicToJpeg(file);
       const text = isPdf ? await pdfText(file, progress) : await ocr(file, progress);
       if (!isPdf && root.RBScan.lastConf < 50) {
-        document.getElementById('scanBody').innerHTML = `<p><b>This photo is hard to read.</b> For the best result:</p><ul><li>Lay the first page flat in good light, no shadows.</li><li>Fill the screen with the page and hold the phone straight above it.</li><li>Or use the PDF of your bill from your utility's website or app.</li></ul><p><button type="button" class="btn" id="scanAgain">Try another photo</button></p><p class="small">You can also type your rate in yourself (<a href="bill.html" target="_blank" rel="noopener">where to find it</a>).</p>`;
+        document.getElementById('scanBody').innerHTML = `<p><b>This photo is hard to read.</b> For the best result:</p><ul><li>Lay the first page flat in good light, no shadows.</li><li>Fill the screen with the page and hold the phone straight above it.</li><li>Or use the PDF of your bill from your utility's website or app.</li></ul><p><button type="button" class="btn" id="scanAgain">Try another photo</button></p><p class="small">You can also type your rate in yourself (<a href="bill.html">where to find it</a>).</p>`;
         document.getElementById('scanAgain').onclick = () => { env.dialog.close(); env.pick(); };
         if (root.goatcounter && root.goatcounter.count) root.goatcounter.count({ path: 'bill-read/photo/unclear', event: true });
         return;

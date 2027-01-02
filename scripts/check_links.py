@@ -89,13 +89,16 @@ def main():
                 tp = parsed.get(target) or parse(target)
                 if frag not in tp.ids:
                     bad.append(f'{rel}: `{v}` points to a missing section #{frag}')
-    # Every link opens in a new tab, except the bill tabs, the logo, #jump links and
-    # data-nx links between our own tabs (cross-bill prompt/strip, built in next.js).
+    # Ken 2027-01-02: links to our own pages open in the same tab (Back works); outside links open a new tab.
     for f in parsed:
         rel = f.relative_to(ROOT).as_posix()
         for t in re.findall(r'<a\b[^>]*>', site_header._TABS.sub('', f.read_text())):
-            if 'target=' not in t and not site_header.link_is_exempt(t[2:-1]):
-                bad.append(f'{rel}: link `{t[:90]}` does not open in a new tab')
+            at = t[2:-1]
+            if site_header.is_own(at):
+                if '_blank' in at:
+                    bad.append(f'{rel}: link to our own page `{t[:90]}` opens a new tab (Ken 2027-01-02: same tab, so Back works)')
+            elif 'target=' not in t and not site_header.link_is_exempt(at):
+                bad.append(f'{rel}: outside link `{t[:90]}` does not open in a new tab')
     data = json.loads((ROOT / 'data.json').read_text())
     for u in data['utilities']:
         for o in u['offers']:
