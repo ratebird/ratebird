@@ -143,7 +143,8 @@ def ended(u):
 
 
 def ended_line(u):
-    return (f'The {E(u["label"])} standard price ({price(u["def"], u)}) ended {ended(u)}, and the new one is not posted yet, '
+    lab = E(u["label"])
+    return (f'{lab if lab.startswith("The ") else "The " + lab} standard price ({price(u["def"], u)}) ended {ended(u)}, and the new one is not posted yet, '
             'so we can\'t say yet whether a fixed offer beats it.')
 
 
@@ -1136,6 +1137,8 @@ def price_table(cat, up=''):
         low = (pl + price(b['p'], u) + f'<span class="pl">, {b["term"]} months</span>' + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else (
             ('<span class="pl">New price not posted yet</span><span class="wl">Waiting on new price</span>' if ended(u) else
              '<span class="pl">Nothing fixed beats it today</span><span class="wl">None below standard</span>') if d else '–')
+        if ended(u):  # phone cards hide the .sm date, so say it in the card's own line (search lead 2027-01-02)
+            low = f'<span class="pl">Standard price ended {(nxt - _dt.timedelta(days=1)):%b %-d}. </span>' + low
         pick = f' data-un="{E(u["name"])}"'
         rows += (f'<tr{pick}><td><a href="{up}ohio/{u["slug"]}.html"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
                  f'<td class="n">{price(d, u) if d else "Not posted"}{until}</td><td class="n">{low}</td><td class="n">{beat_count(u)} of {len(u["offers"])}</td></tr>')
@@ -1161,7 +1164,7 @@ def check_lowest_labels(pages):
                 continue
             real = price(lo['p'], u)
             # table rows: utility link, standard price cell, then the lowest-fixed cell
-            for m in re.finditer(r'ohio/' + re.escape(u['slug']) + r'\.html"[^>]*><b>[^<]*</b></a></td><td class="n">.*?</td><td class="n">(?:<span class="pl">[^<]*</span>)?([^<]+)', html):
+            for m in re.finditer(r'ohio/' + re.escape(u['slug']) + r'\.html"[^>]*><b>[^<]*</b></a></td><td class="n">.*?</td><td class="n">(?:<span class="pl">[^<]*</span>)*([^<]+)', html):
                 if m.group(1) not in (real, 'None below standard', 'Waiting on new price'):
                     bad.append(f'{name}: {u["label"]} table shows {m.group(1)}, lowest is {real}')
         m = re.search(r'lowest fixed ([0-9.]+¢/kWh|\$[0-9.]+/ccf)', html)
