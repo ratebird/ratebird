@@ -23,7 +23,7 @@ h2{font:800 21px/1.25 Archivo,sans-serif;margin:28px 0 6px}.upd{color:var(--mut)
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 footer{border-top:1px solid var(--line);padding:18px max(20px,4vw);font-size:14px;color:var(--mut)}footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 .abird{display:block;width:189px;height:auto;margin:4px 0 14px}.about ul{padding-left:1.2em}.about li{margin:4px 0}.indep{color:var(--mut);font-style:italic}
-</style><link rel="stylesheet" href="site.css?v=26200cd3">
+</style><link rel="stylesheet" href="site.css?v=20037aab">
 </head><body>
 <!-- site-header -->
 <header class="hA"><div class="wrap"><div class="wm"><a class="wml" href="./">rate<b>bird</b></a><a class="abtn hbtn" href="./#alerts" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</a></div>
@@ -54,10 +54,19 @@ footer{border-top:1px solid var(--line);padding:18px max(20px,4vw);font-size:14p
 </main>
 <!-- site-footer -->
 <footer class="sf"><div class="wrap">
+<p class="fshare"><button type="button" class="shareb" data-share="site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share Ratebird</button> <span class="small shmsg" aria-live="polite"></span></p>
 <nav class="fnav" aria-label="Footer"><a href="about.html" rel="noopener" target="_blank">About</a><a href="how-we-rank.html" rel="noopener" target="_blank">How we rank</a><a href="terms.html#money" rel="noopener" target="_blank">Why it's free</a><a href="privacy.html" rel="noopener" target="_blank">Privacy</a><a href="terms.html" rel="noopener" target="_blank">Terms</a><a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a></nav>
 <p>Electric and gas prices from PUCO's Apples to Apples charts. Internet providers from the FCC National Broadband Map.</p>
 <p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>
 <p class="fcopy">© 2027 Ratebird · Beta</p>
 </div></footer>
+<script>document.addEventListener('click',async e=>{const b=e.target.closest('[data-share]');if(!b)return;
+const site=b.dataset.share==='site',c=document.querySelector('link[rel=canonical]'),base=site?'https://getratebird.com/':(c?c.href:location.href.split(/[?#]/)[0]),
+url=base+'?ref=share',title=site?'Ratebird':document.title.replace(/ \| Ratebird$/,''),
+text=site?'Free Ohio electric, gas and internet price checker. See if you are overpaying.':'Free Ohio price check from Ratebird',msg=b.parentNode.querySelector('.shmsg');
+const gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(site?'site':'page')+location.pathname,title:'Share',event:true});
+if(navigator.share){try{await navigator.share({title,text,url});return}catch(x){if(x&&x.name==='AbortError')return}}
+let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(_){}
+const enc=encodeURIComponent;msg.innerHTML=(ok?'Link copied. ':'')+'Share by <a href="mailto:?subject='+enc(title)+'&body='+enc(text+' '+url)+'" rel="noopener" target="_blank">email</a> or <a href="https://www.facebook.com/sharer/sharer.php?u='+enc(url)+'" rel="noopener" target="_blank">Facebook</a>'+(ok?'':', or copy: '+url.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'.'});</script>
 <!-- /site-footer -->
 </body></html>

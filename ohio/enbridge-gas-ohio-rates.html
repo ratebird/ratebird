@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Nunito:wght@900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../ohio/local.css?v=c56c854b">
-<link rel="stylesheet" href="../site.css?v=26200cd3">
+<link rel="stylesheet" href="../site.css?v=20037aab">
 <script data-goatcounter="https://ratebird.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -39,6 +39,7 @@
 <nav class="bc" aria-label="Breadcrumb"><a href="../" rel="noopener" target="_blank">Ratebird</a> › <a href="./" rel="noopener" target="_blank">Ohio rates</a> › <span>Enbridge Gas Ohio</span></nav>
 <h1>Enbridge Gas Ohio natural gas rates today</h1>
 <p class="lede">Cleveland, Akron, Canton, Youngstown. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated January 1, 2027.</p>
+<p class="pshare"><button type="button" class="shareb" data-share="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share this page</button> <span class="small shmsg" aria-live="polite"></span></p>
 <div class="boxes">
 <div class="box"><h2>Standard price</h2><div class="big">$0.397/ccf</div><p>What Enbridge Gas Ohio charges if you never picked a supplier. Your bill calls it the Standard Choice Offer (the gas "price to compare").</p></div>
 <div class="box best"><h2>Best for most people (fixed 12+ months, no fees)</h2><div class="big">$0.376/ccf</div><p>Ohio Gas &amp; Electric, fixed for 12 months, no cancel fee. About $17 less a year than the standard price, at 70 ccf/mo.</p></div>
@@ -58,11 +59,20 @@
 </div></main>
 <!-- site-footer -->
 <footer class="sf"><div class="wrap">
+<p class="fshare"><button type="button" class="shareb" data-share="site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share Ratebird</button> <span class="small shmsg" aria-live="polite"></span></p>
 <nav class="fnav" aria-label="Footer"><a href="../about.html" rel="noopener" target="_blank">About</a><a href="../how-we-rank.html" rel="noopener" target="_blank">How we rank</a><a href="../terms.html#money" rel="noopener" target="_blank">Why it's free</a><a href="../privacy.html" rel="noopener" target="_blank">Privacy</a><a href="../terms.html" rel="noopener" target="_blank">Terms</a><a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a></nav>
 <p>Electric and gas prices from PUCO's Apples to Apples charts, updated January 1, 2027. Internet providers from the FCC National Broadband Map (June 30, 2026); advertised prices checked December 20, 2026.</p>
 <p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>
 <p class="fcopy">© 2027 Ratebird · Beta</p>
 </div></footer>
+<script>document.addEventListener('click',async e=>{const b=e.target.closest('[data-share]');if(!b)return;
+const site=b.dataset.share==='site',c=document.querySelector('link[rel=canonical]'),base=site?'https://getratebird.com/':(c?c.href:location.href.split(/[?#]/)[0]),
+url=base+'?ref=share',title=site?'Ratebird':document.title.replace(/ \| Ratebird$/,''),
+text=site?'Free Ohio electric, gas and internet price checker. See if you are overpaying.':'Free Ohio price check from Ratebird',msg=b.parentNode.querySelector('.shmsg');
+const gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(site?'site':'page')+location.pathname,title:'Share',event:true});
+if(navigator.share){try{await navigator.share({title,text,url});return}catch(x){if(x&&x.name==='AbortError')return}}
+let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(_){}
+const enc=encodeURIComponent;msg.innerHTML=(ok?'Link copied. ':'')+'Share by <a href="mailto:?subject='+enc(title)+'&body='+enc(text+' '+url)+'" rel="noopener" target="_blank">email</a> or <a href="https://www.facebook.com/sharer/sharer.php?u='+enc(url)+'" rel="noopener" target="_blank">Facebook</a>'+(ok?'':', or copy: '+url.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'.'});</script>
 <!-- /site-footer -->
 </body>
 </html>
