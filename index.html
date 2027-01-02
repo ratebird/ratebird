@@ -665,7 +665,7 @@ $('forget').addEventListener('click',()=>{try{['rbState','rbZip','rbNet'].forEac
 let FORGOT=false;
 // Supplier name typed into the Your plan now column (table on desktop, card on phones).
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('.csupi'))return;SUP[cat]=t.value.trim().slice(0,60);stSave();render()});
-function stSave(){if(FORGOT)return;try{SEL[cat]=+$('util').value;RATE[cat]=$('rate').value;USE[cat]=$('use').value;localStorage.setItem('rbState',JSON.stringify({SEL,RATE,USE,SUP,END}))}catch(_){}memShow()}
+function stSave(){if(FORGOT)return;try{if($('util').value!=='')SEL[cat]=+$('util').value;RATE[cat]=$('rate').value;USE[cat]=$('use').value;localStorage.setItem('rbState',JSON.stringify({SEL,RATE,USE,SUP,END}))}catch(_){}memShow()}
 function stLoad(){try{const o=JSON.parse(localStorage.getItem('rbState')||'null');if(o){if(o.SEL&&o.SEL[document.body.dataset.cat||'electric']!=null)ready();Object.assign(SEL,o.SEL);Object.assign(RATE,o.RATE);Object.assign(USE,o.USE);Object.assign(SUP,o.SUP||{});Object.assign(END,o.END||{})}}catch(_){}}
 addEventListener('pagehide',stSave); // 2027-01-02: coming back (Back button, or reopening the tab) keeps filters, sort, search and scroll place. This tab only.
 function vSave(){if(FORGOT)return;try{sessionStorage.setItem('rbView'+cat,JSON.stringify({f:[...FON],s:FSORT,q:$('fq').value,y:scrollY}));sessionStorage.setItem('rbLast',cat)}catch(_){}}
@@ -690,7 +690,7 @@ function wUtil(c){if(!D)return'';const L=D.utilities.filter(x=>x.cat===c);let i=
   if(i==null&&ZIPS){const z=ZIPS[$('zip').value.replace(/\D/g,'')||$('wZip').value];const n=z&&z[c==='electric'?'e':'g'];if(n&&n.length)i=L.findIndex(x=>x.name===n[0])}
   return i!=null&&i>=0&&L[i]?L[i].name.replace(/ \(.*\)/,''):''}
 function watchSync(){
-  if(!D)return;const u=cur();SEL[cat]=+$('util').value;
+  if(!D)return;const u=cur();if($('util').value!=='')SEL[cat]=+$('util').value;
   if(!WTOUCH){$('wE').checked=cat==='electric';$('wG').checked=cat==='gas'}
   if(!WZTOUCH)$('wZip').value=$('zip').value.replace(/\D/g,'').slice(0,5)||sZip();
   for(const [c,u,pk,bx] of [['electric','wEu','wEp','wE'],['gas','wGu','wGp','wG']]){const n=wUtil(c),el=$(pk);$(u).textContent=n?'('+n+')':'';

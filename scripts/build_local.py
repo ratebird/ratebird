@@ -1468,9 +1468,9 @@ def questions_page():
              + gone_txt(True) + 'Each utility\'s next date is listed with a free calendar reminder.',
              ('ohio/price-changes.html', 'See the dates')),
             ('rate-increase', 'Are Ohio electric rates going up in 2027?',
-             'Some are. PUCO approved a delivery increase for AES Ohio in December 2026. As of January 1, 2027, requests from FirstEnergy\'s three Ohio utilities '
-             'and Duke Energy Ohio were still pending (<a href="https://puco.ohio.gov/news/aes-ohio-rate-case-new-standard-service-offer-process">PUCO</a>). '
-             'Delivery charges are the same whichever supplier you use; the supply price is the part you can shop for. '
+             'Some are. PUCO approved a delivery increase for AES Ohio in December 2026 (<a href="https://puco.ohio.gov/news/aes-ohio-rate-case-new-standard-service-offer-process">PUCO</a>). '
+             'As of January 1, 2027, requests from FirstEnergy\'s three Ohio utilities and Duke Energy Ohio were still pending. '
+             'Your utility sets the delivery charges, not the supplier; the supply price is the part you can shop for. '
              + gone_txt(),
              ('ohio/price-changes.html', 'When each supply price changes')),
             ('gas-prices', 'Why do gas prices change every month?',
@@ -1497,7 +1497,7 @@ def questions_page():
              'or a separate one from the supplier. Only the supply price changes; your utility sets the delivery charges.',
              ('./', 'See offers for your utility')),
             ('fixed-variable', 'Is a fixed or variable rate better?',
-             "A fixed price stays the same for the contract term, and may charge a fee to leave early. A variable price can change, often monthly, "
+             "A fixed price stays the same for the contract term, and may charge a fee to leave early. A variable price can change, often monthly. "
              "Many are month to month, but some run for a set term. Which suits you depends on how much change you're comfortable with. Check what the price becomes when a term ends.",
              ('./', 'Filter offers by type')),
             ('cancel-fee', 'Is there a fee to leave my supplier?',
@@ -1524,9 +1524,9 @@ def questions_page():
              f'NOPEC says there is no fee (<a href="{NOPEC_OPT}">NOPEC</a>). If you stay on your utility\'s standard price, you need to opt out again every 2 years for gas and every 3 years for electric.',
              ('ohio/nopec.html#opt-out', 'Opt-out details')),
             ('do-not-aggregate', 'How do I stay out of town programs?',
-             'For electric, you can ask PUCO to put you on its "Do Not Aggregate" list. For gas programs, opt out with the program '
-             f'(<a href="{NOPEC_OPT}">NOPEC</a>). If you\'re already in one, you come off at its next opt-out period '
-             '(<a href="https://codes.ohio.gov/ohio-revised-code/section-4928.21">Ohio law</a>). PUCO: <a href="tel:+18006867826">800-686-7826</a>.',
+             'For electric, you can ask PUCO to put you on its "Do Not Aggregate" list. If you\'re already in an electric program, you come off at its next opt-out period '
+             '(<a href="https://codes.ohio.gov/ohio-revised-code/section-4928.21">Ohio law</a>). For gas programs, opt out with the program '
+             f'(<a href="{NOPEC_OPT}">NOPEC</a>). PUCO: <a href="tel:+18006867826">800-686-7826</a>.',
              ('ohio/aggregation.html', 'See the town programs')),
         ]),
         ('companies', 'Who do I call?', [
