@@ -122,7 +122,7 @@ def new_tabs(html):
 # "Rates by city" menu in the header, the ohio/ hub and the sitemap, so the footer keeps
 # only the essentials: a few links, where the data comes from, and one disclaimer line.
 FOOT_START, FOOT_END = '<!-- site-footer -->', '<!-- /site-footer -->'
-_FOOT_RE = re.compile(r'(?:<!-- site-footer -->\s*)?<footer\b.*?</footer>(?:\s*<!-- /site-footer -->)?', re.S)
+_FOOT_RE = re.compile(r'<!-- site-footer -->.*?<!-- /site-footer -->|<footer\b.*?</footer>', re.S)  # marker block first (it holds the share script)
 
 
 # Ken 2027-01-01: "We should have an easy way for people to share the page/site too."
@@ -134,18 +134,27 @@ SHARE_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0
 
 
 def share_button(kind, label):
-    return (f'<button type="button" class="shareb" data-share="{kind}">{SHARE_ICON}{label}</button>'
-            ' <span class="small shmsg" aria-live="polite"></span>')
+    return (f'<span class="shwrap"><button type="button" class="shareb" data-share="{kind}" aria-haspopup="true" aria-expanded="false">{SHARE_ICON}{label}</button>'
+            '</span> <span class="small shmsg" aria-live="polite"></span>')
 
 
-SHARE_JS = """<script>document.addEventListener('click',async e=>{const b=e.target.closest('[data-share]');if(!b)return;
-const site=b.dataset.share==='site',c=document.querySelector('link[rel=canonical]'),base=site?'https://getratebird.com/':(c?c.href:location.href.split(/[?#]/)[0]),
-url=base+'?ref=share',title=site?'Ratebird':document.title.replace(/ \\| Ratebird$/,''),
-text=site?'Free Ohio electric, gas and internet price checker. See if you are overpaying.':'Free Ohio price check from Ratebird',msg=b.parentNode.querySelector('.shmsg');
-const gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(site?'site':'page')+location.pathname,title:'Share',event:true});
-if(navigator.share){try{await navigator.share({title,text,url});return}catch(x){if(x&&x.name==='AbortError')return}}
-let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(_){}
-const enc=encodeURIComponent;msg.innerHTML=(ok?'Link copied. ':'')+'Share by <a href="mailto:?subject='+enc(title)+'&body='+enc(text+' '+url)+'" rel="noopener" target="_blank">email</a> or <a href="https://www.facebook.com/sharer/sharer.php?u='+enc(url)+'" rel="noopener" target="_blank">Facebook</a>'+(ok?'':', or copy: '+url.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'.'});</script>"""
+SHARE_JS = """<script>(()=>{const enc=encodeURIComponent,mac=/Mac|iPhone|iPad/.test(navigator.userAgent);
+function info(b){const site=b.dataset.share==='site',c=document.querySelector('link[rel=canonical]'),base=site?'https://getratebird.com/':(c?c.href:location.href.split(/[?#]/)[0]);
+return{site,url:base+'?ref=share',title:site?'Ratebird':document.title.replace(/ \\\\| Ratebird$/,''),text:site?'Free Ohio electric, gas and internet price checker. See if you are overpaying.':'Free Ohio price check from Ratebird'}}
+function close(){document.querySelectorAll('.shmenu').forEach(m=>{m.previousElementSibling&&m.previousElementSibling.setAttribute('aria-expanded','false');m.remove()})}
+document.addEventListener('click',async e=>{const cp=e.target.closest('[data-copy]');if(cp){const msg=cp.closest('p').querySelector('.shmsg');try{await navigator.clipboard.writeText(cp.dataset.copy);msg.textContent='Link copied.'}catch(_){msg.textContent=cp.dataset.copy}close();return}
+if(e.target.closest('.shmenu a')){setTimeout(close,0);return}
+const b=e.target.closest('[data-share]');if(!b){close();return}
+const I=info(b),gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(I.site?'site':'page')+location.pathname,title:'Share',event:true});
+// Phones and tablets: the device's own share menu. Computers: our small menu (Ken 2027-01-02). Plain links only.
+if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:I.title,text:I.text,url:I.url});return}catch(x){if(x&&x.name==='AbortError')return}}
+if(b.nextElementSibling&&b.nextElementSibling.classList.contains('shmenu')){close();return}close();
+const t=enc(I.text+' '+I.url),m=document.createElement('div');m.className='shmenu';m.setAttribute('role','menu');
+const cb=document.createElement('button');cb.type='button';cb.setAttribute('role','menuitem');cb.dataset.copy=I.url;cb.textContent='Copy link';m.append(cb);
+const ln=(h,l)=>{const a=document.createElement('a');a.setAttribute('role','menuitem');a.href=h;a.rel='noopener';a.target='_blank';a.textContent=l;m.append(a)};
+ln('mailto:?subject='+enc(I.title)+'&body='+t,'Email');ln('https://www.facebook.com/sharer/sharer.php?u='+enc(I.url),'Facebook');ln('https://nextdoor.com/sharekit/?source=ratebird&body='+t,'Nextdoor');if(mac)ln('sms:&body='+t,'Text message');
+b.after(m);b.setAttribute('aria-expanded','true');m.querySelector('button').focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>"""
 
 
 def footer(up='', data=''):

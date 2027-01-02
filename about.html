@@ -23,7 +23,7 @@ h2{font:800 21px/1.25 Archivo,sans-serif;margin:28px 0 6px}.upd{color:var(--mut)
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 footer{border-top:1px solid var(--line);padding:18px max(20px,4vw);font-size:14px;color:var(--mut)}footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 .abird{display:block;width:189px;height:auto;margin:4px 0 14px}.about ul{padding-left:1.2em}.about li{margin:4px 0}.indep{color:var(--mut);font-style:italic}
-</style><link rel="stylesheet" href="site.css?v=54f84060">
+</style><link rel="stylesheet" href="site.css?v=dd011d2e">
 </head><body>
 <!-- site-header -->
 <header class="hA"><div class="wrap"><div class="wm"><a class="wml" href="./">rate<b>bird</b></a><a class="abtn hbtn" href="./#alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></svg>Get free rate alerts</a></div>
@@ -54,10 +54,28 @@ footer{border-top:1px solid var(--line);padding:18px max(20px,4vw);font-size:14p
 </main>
 <!-- site-footer -->
 <footer class="sf"><div class="wrap">
+<p class="fshare"><span class="shwrap"><button type="button" class="shareb" data-share="site" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share Ratebird</button></span> <span class="small shmsg" aria-live="polite"></span></p>
 <nav class="fnav" aria-label="Footer"><a href="about.html">About</a><a href="how-we-rank.html">How we rank</a><a href="terms.html#money">Why it's free</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a></nav>
 <p>Electric and gas prices from PUCO's Apples to Apples charts. Internet providers from the FCC National Broadband Map.</p>
 <p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>
 <p class="fcopy">© 2027 Ratebird · Beta</p>
 </div></footer>
+<script>(()=>{const enc=encodeURIComponent,mac=/Mac|iPhone|iPad/.test(navigator.userAgent);
+function info(b){const site=b.dataset.share==='site',c=document.querySelector('link[rel=canonical]'),base=site?'https://getratebird.com/':(c?c.href:location.href.split(/[?#]/)[0]);
+return{site,url:base+'?ref=share',title:site?'Ratebird':document.title.replace(/ \\| Ratebird$/,''),text:site?'Free Ohio electric, gas and internet price checker. See if you are overpaying.':'Free Ohio price check from Ratebird'}}
+function close(){document.querySelectorAll('.shmenu').forEach(m=>{m.previousElementSibling&&m.previousElementSibling.setAttribute('aria-expanded','false');m.remove()})}
+document.addEventListener('click',async e=>{const cp=e.target.closest('[data-copy]');if(cp){const msg=cp.closest('p').querySelector('.shmsg');try{await navigator.clipboard.writeText(cp.dataset.copy);msg.textContent='Link copied.'}catch(_){msg.textContent=cp.dataset.copy}close();return}
+if(e.target.closest('.shmenu a')){setTimeout(close,0);return}
+const b=e.target.closest('[data-share]');if(!b){close();return}
+const I=info(b),gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(I.site?'site':'page')+location.pathname,title:'Share',event:true});
+// Phones and tablets: the device's own share menu. Computers: our small menu (Ken 2027-01-02). Plain links only.
+if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:I.title,text:I.text,url:I.url});return}catch(x){if(x&&x.name==='AbortError')return}}
+if(b.nextElementSibling&&b.nextElementSibling.classList.contains('shmenu')){close();return}close();
+const t=enc(I.text+' '+I.url),m=document.createElement('div');m.className='shmenu';m.setAttribute('role','menu');
+const cb=document.createElement('button');cb.type='button';cb.setAttribute('role','menuitem');cb.dataset.copy=I.url;cb.textContent='Copy link';m.append(cb);
+const ln=(h,l)=>{const a=document.createElement('a');a.setAttribute('role','menuitem');a.href=h;a.rel='noopener';a.target='_blank';a.textContent=l;m.append(a)};
+ln('mailto:?subject='+enc(I.title)+'&body='+t,'Email');ln('https://www.facebook.com/sharer/sharer.php?u='+enc(I.url),'Facebook');ln('https://nextdoor.com/sharekit/?source=ratebird&body='+t,'Nextdoor');if(mac)ln('sms:&body='+t,'Text message');
+b.after(m);b.setAttribute('aria-expanded','true');m.querySelector('button').focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>
 <!-- /site-footer -->
 </body></html>
