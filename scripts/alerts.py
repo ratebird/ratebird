@@ -68,7 +68,8 @@ def short(name):
     return name.split(" (")[0]
 
 
-OLD_NAMES = {"centerpoint energy ohio": "National Fuel (formerly CenterPoint)"}  # CenterPoint Ohio became National Fuel on 2026-10-01
+OLD_NAMES = {"centerpoint energy ohio": "National Fuel (formerly CenterPoint)", "aep ohio": "Ohio Power (AEP Ohio)"}  # AEP Ohio = Ohio Power Company on bills since Oct 2026
+  # CenterPoint Ohio became National Fuel on 2026-10-01
 
 
 def find_utility(d, cat, name, zip_, zips):
@@ -552,7 +553,7 @@ def preview(outdir):
     out.mkdir(parents=True, exist_ok=True)
     nxt = (today.replace(day=1) + dt.timedelta(days=40)).strftime("%Y-%m")
     samples = {
-        "1-welcome-electric-gas-internet": ({"bill": "both", "electric_utility": "AEP Ohio", "electric_rate": "0.139",
+        "1-welcome-electric-gas-internet": ({"bill": "both", "electric_utility": "Ohio Power (AEP Ohio)", "electric_rate": "0.139",
                                               "gas_utility": "Columbia Gas of Ohio", "rate_alerts": "yes", "offer_type": "fixed",
                                               "zip": "43215", "internet": "yes", "internet_pay": "85", "internet_speed": "300",
                                               "internet_cheaper": "yes", "internet_new_provider": "yes"}, {}),

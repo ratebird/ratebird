@@ -66,15 +66,16 @@ def short(name):
 
 def ulabel(u):
     n = short(u['name'])
-    if u['name'].startswith('National Fuel'):
-        return u['name']  # new name since Oct 2026: keep 'formerly CenterPoint' visible
+    if u['name'].startswith(('National Fuel', 'Ohio Power')):
+        return u['name']  # new names since Oct 2026; keep the old name visible because people still search it
     if n == 'Duke Energy Ohio':
         n += ' (electric)' if u['cat'] == 'electric' else ' (gas)'
     return n
 
 
 for u in DATA['utilities']:
-    base = 'centerpoint-energy-ohio' if u['name'].startswith('National Fuel') else slug(u['name'])  # keep the address Google knows
+    base = ('centerpoint-energy-ohio' if u['name'].startswith('National Fuel') else 'aep-ohio' if u['name'].startswith('Ohio Power')
+            else slug(u['name']))  # keep the address Google knows
     u['slug'] = base + ('-electricity-rates' if u['cat'] == 'electric' else '-rates')
     u['label'] = ulabel(u)
 UBY = {u['name']: u for u in DATA['utilities']}
@@ -166,8 +167,21 @@ ICON = {
 }
 
 
+def first_mention(body):
+    # Search lead 2027-01-01: first mention on a page is 'Ohio Power Company (formerly AEP Ohio)', then the short label.
+    if 'formerly AEP Ohio' in body:
+        return body
+    parts = re.split(r'(<[^>]*>)', body)
+    for i, t in enumerate(parts):
+        if not t.startswith('<') and 'Ohio Power (AEP Ohio)' in t:
+            parts[i] = t.replace('Ohio Power (AEP Ohio)', 'Ohio Power Company (formerly AEP Ohio)', 1)
+            break
+    return ''.join(parts)
+
+
 def page(path, title, desc, h1, sub, body, cur=None, crumbs=(), faq=()):
     up = '../' * path.count('/')
+    body = first_mention(body)
     ld = _jsonld(path, crumbs, faq)
     if faq:
         body += faq_html(faq)
@@ -327,6 +341,36 @@ def cities_for(u):
     return out
 
 
+def price_change_faq(u):
+    """'Did the X price go up?' from our own gas price history (search lead, 2027-01-01).
+    Gas only: electric waits until PUCO posts the January prices. Left out when we have no earlier price,
+    or when the history's latest row isn't today's standard price."""
+    if u['cat'] != 'gas' or not u.get('def'):
+        return None
+    rows = [r for r in gas_rows() if r['utility'] == GAS_KEY.get(u['name'])]
+    if len(rows) < 2 or abs(float(rows[-1]['price_per_ccf']) - u['def']) > 1e-9:
+        return None
+    prev, cur = rows[-2], rows[-1]
+    a, b = float(prev['price_per_ccf']), float(cur['price_per_ccf'])
+    lab = E(u['label'].replace(' (gas)', ''))  # 'Duke Energy Ohio (gas)' reads as 'Duke Energy Ohio's standard gas price'
+    if abs(b - a) < 1e-9:
+        what = f"{lab}'s standard gas price stayed at {price(b, u)} when its new period started on {nice(cur['period_start'])}."
+    else:
+        pct = abs(b - a) / a * 100
+        what = (f"{'Yes' if b > a else 'No, it went down'}. {lab}'s standard gas price {'went up' if b > a else 'went down'} "
+                f"from {price(a, u)} to {price(b, u)} on {nice(cur['period_start'])}, about {pct:.0f}% {'higher' if b > a else 'lower'}.")
+    end = f" It runs through {nice(cur['period_end'])}." if cur.get('period_end') else ''
+    return (f"Did the {u['label'].replace(' (gas)', '')} gas price go up?" if '(gas)' in u['label'] else f"Did the {u['label']} price go up?",
+            f"{what}{end} Delivery charges are separate and change on their own schedule. "
+            '<a href="gas-price-history.html">Ohio gas prices since 2020</a>.')
+
+
+OHIO_POWER_NOTE = ('<p class="note">Ohio Power Company (formerly AEP Ohio): AEP Ohio changed its name. Bills show Ohio Power Company '
+                   'from October 2026, and you don\'t need to do anything (<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">PUCO</a>). '
+                   'The company says rates, account numbers and phone numbers stay the same '
+                   '(<a href="https://www.aepohio.com/company/news/view?releaseID=12277">Ohio Power</a>).</p>\n')
+
+
 def utility_page(u):
     b = best(u)
     d = u.get('def')
@@ -368,7 +412,9 @@ def utility_page(u):
         title = f"{name} Price to Compare & Electric Supplier Rates"
     else:
         title = f"{name}{'' if 'Gas' in name else ' Gas'} Price to Compare & Supplier Rates"
-    if len(title) <= 60:
+    if u['name'].startswith('Ohio Power'):
+        title = 'Ohio Power (AEP Ohio) Price to Compare & Supplier Rates'  # Search lead 2027-01-01 (name correction)
+    if len(title) <= 60 or u['name'].startswith('Ohio Power'):
         title += ' | Ratebird'
     _n, _p, _st = change_info(u)
     std_txt = (f"{price(d, u)} through {(_n - _dt.timedelta(days=1)):%b %-d}; new price not posted yet" if d and _st == 'late' and _n
@@ -376,6 +422,9 @@ def utility_page(u):
     desc = (f"{name} {kind} {std_name(u)}: {std_txt}. Compare it with every supplier offer on PUCO's Apples to Apples chart"
             + (f", lowest fixed {price(lo['p'], u)}" if (lo := lowest(u)) else '') + ". Updated daily.")
     h1 = f"{E(name)} {kind} rates today"
+    if u['name'].startswith('Ohio Power'):
+        h1 = 'Ohio Power Company (AEP Ohio) electricity rates today'
+        body = OHIO_POWER_NOTE + body
     sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {DAY}."
     sn = std_name(u)
     faq = [
@@ -392,6 +441,9 @@ def utility_page(u):
         faq.append((f"Which Ohio cities does {u['label']} serve?",
                     ', '.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in cs[:12])
                     + (f' and {len(cs) - 12} more of the cities we cover' if len(cs) > 12 else '') + '. Service can depend on your street, so check your ZIP.'))
+    pc = price_change_faq(u)
+    if pc:
+        faq.append(pc)
     if u['cat'] == 'electric':
         faq.append(('Is my town already buying my electricity?',
                     'Many Ohio towns buy power for residents as a group, and you are signed up automatically unless you picked a supplier. '
@@ -566,7 +618,7 @@ def city_page(c):
             sp = f'{down:,} Mbps ({down/1000:g} Gig)' if down >= 1000 else f'{down} Mbps'
             tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (' <span class="tz">1st-year price</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
         fiber = [n for n, k, _, cov in isps if k == 'Fiber' and cov >= .1]
-        body += (f'<h2>Internet in {E(c["name"])}</h2><p class="note">'
+        body += (f'<h2>Internet providers in {E(c["name"])}</h2><p class="note">'
                  + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
                  + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st-year price" means it goes up after the first year.</p>'
                  f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Up to</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
@@ -588,7 +640,7 @@ def city_page(c):
     mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_electric')
     mg = (AGG_TOWNS.get(c['name']) or {}).get('muni_gas')
     if ue and mu:
-        faq.append((f"Who supplies electricity in {c['name']}, Ohio?",
+        faq.append((f"Which electric company serves {c['name']}, Ohio?",
                     (f"The City of {n} runs its own electric utility. {' and '.join(E(u['label']) for u in ue)} "
                      f"{'serve' if len(ue) > 1 else 'serves'} homes in some of the same ZIP codes. " if mu.get('first') else
                      f"{' and '.join(E(u['label']) for u in ue)} and the city-owned {E(mu['name'])} deliver electricity in {n}. ") +
@@ -599,7 +651,7 @@ def city_page(c):
                     "No. Ohio's energy choice program does not cover customers of city-owned power systems. "
                     f'Source: <a href="https://energychoice.ohio.gov/Pages/FAQs.aspx">PUCO Energy Choice Ohio</a>.'))
     elif ue:
-        faq.append((f"Who supplies electricity in {c['name']}, Ohio?",
+        faq.append((f"Which electric company serves {c['name']}, Ohio?",
                     f"{' and '.join(E(u['label']) for u in ue)} {'deliver' if len(ue) > 1 else 'delivers'} electricity in {n}. Ohio lets you buy the supply part from any certified supplier, "
                     'or stay on the standard price. Your utility still delivers your power, reads your meter and handles outages.'))
     if ue:
@@ -637,7 +689,7 @@ def hub():
         d = u.get('def')
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
                  f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{price(b["p"], u) if b else ("None below standard" if d else "–")}</td><td class="n">{len(u["offers"])}</td></tr>')
-    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a></p>'
+    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a> <a class="btn" href="why-is-my-bill-so-high.html">Why is my bill so high?</a></p>'
             f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Best fixed offer below standard</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
     return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
@@ -808,10 +860,48 @@ def aggregation_page():
                 body, crumbs=[('Ohio rates', './'), ('Town programs', None)])
 
 
+
+# ---------- "Why is my bill so high?" guide (search lead spec C, 2027-01-01) ----------
+WRO_END = _dt.date(2027, 4, 16)  # PUCO Special Reconnect Order, 2026-27 heating season
+
+
+def high_bill_page():
+    occ_w = 'https://occ.ohio.gov/factsheet/watts-driving-your-electric-bill'
+    occ_g = 'https://www.occ.ohio.gov/factsheet/natural-gas-bill-made-easy'
+    col = 'https://columbiagasohio.com/help/help-center/understanding-your-bill'
+    eia = 'https://www.eia.gov/electricity/sales_revenue_price/pdf/table_5A.pdf'
+    wro = 'https://content.govdelivery.com/accounts/OHPUC/bulletins/42d4610'
+    use = [('Electric furnace', '1,500 to 3,000 or more'), ('Heat pump with electric heat strips', '800 to 1,500'),
+           ('Electric water heater', '400 to 500'), ('Space heater', '180 to 300')]
+    tr = ''.join(f'<tr><td>{a}</td><td class="n">{b}</td></tr>' for a, b in use)
+    body = f'''<p>A higher bill usually comes from one of three things: you used more, you pay a higher price for the supply, or the bill used an estimated meter reading. Check them in this order.</p>
+<h2>1. Did you use more?</h2>
+<p>Compare this bill's usage (kWh for electricity, ccf or Mcf for gas) with the same month last year. Most bills show a 12-month usage chart. Columbia Gas lists the usual reasons a bill goes up: colder weather, more days in the billing period, a past-due balance carried over, more people at home, and appliances that aren't working well. <a href="{col}">Source: Columbia Gas</a>.</p>
+<p>Ohio's consumer advocate estimates how much electricity some of the biggest users in a home take each month:</p>
+<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Appliance</th><th class="n">kWh a month</th></tr></thead><tbody>{tr}</tbody></table></div>
+<p class="note small">Source: <a href="{occ_w}">Ohio Consumers' Counsel, "Watts driving your electric bill"</a>. Estimates; your home can differ.</p>
+<h2>2. What price are you paying for the supply?</h2>
+<p>The supply price is the only part of the bill you can shop for. <a href="../bill.html">Find your supply rate on your bill</a>, then compare it with every offer for your utility: <a href="../">electric</a> or <a href="../gas.html">gas</a>. If you never picked a supplier, you pay your utility's standard price, which changes on its own schedule: see <a href="price-changes.html">when prices change</a>. If your town buys power for residents, <a href="aggregation.html">see the town programs</a>.</p>
+<h2>3. Was the meter read, or estimated?</h2>
+<p>Utilities sometimes estimate a reading, then correct it at the next actual reading, so a low bill can be followed by a high one. Ohio gas utilities must read your meter at least once every 12 months. <a href="{occ_g}">Source: Ohio Consumers' Counsel</a>.</p>
+<h2>Delivery charges</h2>
+<p>Delivery charges pay the utility to bring power or gas to your home. They are the same whichever supplier you choose, so they can't be shopped. They change on their own schedule.</p>
+<h2>What is the average electric bill in Ohio?</h2>
+<p>In 2024, the average Ohio home used 846 kWh of electricity a month and paid $135.16 a month, about 15.99¢ per kWh counting supply and delivery together. <a href="{eia}">Source: U.S. Energy Information Administration, 2024</a>.</p>'''
+    if TODAY <= WRO_END:
+        body += f'''
+<h2>Help paying a winter bill</h2>
+<p>If your electric or gas service is off, or you have a shutoff notice, call your utility and ask to use PUCO's Special Reconnect Order. From October 12, 2026 to April 16, 2027, it lets you keep or restore service by paying no more than $175, plus a reconnection charge of up to $36. Any reconnection charge above $36 goes on your next bill. It can be used once per heating season, and there is no income limit. Questions: PUCO at <a href="tel:+18006867826">800-686-7826</a>. <a href="{wro}">Source: PUCO</a>.</p>'''
+    return page('ohio/why-is-my-bill-so-high.html', 'Why Is My Electric or Gas Bill So High in Ohio? 3 Things to Check | Ratebird',
+                'A high Ohio electric or gas bill usually comes from more usage, a higher supply price or an estimated meter reading. How to check each, plus the average Ohio electric bill.',
+                'Why is my electric or gas bill so high?', 'Three things to check on an Ohio bill, in order.',
+                body, crumbs=[('Ohio rates', './'), ('Why is my bill so high?', None)])
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files()), 'aggregation.html': aggregation_page(),
-             'gas-price-history.html': gas_history_page()}
+             'gas-price-history.html': gas_history_page(), 'why-is-my-bill-so-high.html': high_bill_page()}
     for u in DATA['utilities']:
         pages[u['slug'] + '.html'] = utility_page(u)
     for c in CITIES:
@@ -1066,7 +1156,7 @@ def changes_page(files):
 {CONTRACT_JS}
 <p class="cta"><a class="btn" href="../">Check my electric rate</a> <a class="btn" href="../gas.html">Check my gas rate</a></p>'''
     return page('ohio/price-changes.html', 'When Does My Electric or Gas Price Change? Ohio Price to Compare Dates | Ratebird',
-                "The date each Ohio utility's Price to Compare or Standard Choice Offer changes next, today's price, and a free calendar download with reminders. AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge, National Fuel (formerly CenterPoint).",
+                "The date each Ohio utility's Price to Compare or Standard Choice Offer changes next, today's price, and a free calendar download with reminders. Ohio Power (AEP Ohio), FirstEnergy, Duke, AES, Columbia Gas, Enbridge, National Fuel (formerly CenterPoint).",
                 'When does my price change next?', f"The date each Ohio utility's standard electric or gas price changes, with a calendar reminder for each. Updated {DAY}.",
                 body, crumbs=[('Ohio rates', './'), ('Price changes', None)])
 
@@ -1119,10 +1209,11 @@ def bill_page():
 <div class="bills">{mock_bill('electric')}{mock_bill('gas')}</div>
 <h2>Only see dollars, not a rate?</h2>
 <p>Divide the supply charge by your usage. For example, $85.50 of supply charges for 900 kWh is $85.50 ÷ 900 = <b>$0.095 per kWh</b>. Use only the supply or generation charges, not delivery charges or taxes.</p>
+<p>Bill higher than usual? <a href="ohio/why-is-my-bill-so-high.html">See why your electric or gas bill may be high</a>.</p>
 <h2>By utility</h2>
 <div class="boxes">{cards}</div>'''
     return page('bill.html', 'Where to Find Your Electric or Gas Rate on Your Ohio Bill | Ratebird',
-                'How to find your usage, your supply rate and the Price to Compare on an Ohio electric or natural gas bill, with notes for AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge and National Fuel (formerly CenterPoint).',
+                'How to find your usage, your supply rate and the Price to Compare on an Ohio electric or natural gas bill, with notes for Ohio Power (AEP Ohio), FirstEnergy, Duke, AES, Columbia Gas, Enbridge and National Fuel (formerly CenterPoint).',
                 'Where to find your rate on your bill', 'Three numbers on your bill tell you if you are overpaying. Here is where to find them.', body)
 
 

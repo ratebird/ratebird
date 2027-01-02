@@ -18,14 +18,14 @@ BASE = site_url.base()  # pages pass through site_header.new_tabs(), which point
 
 SWAPS = [
     ('<h2 id="faqH">Common questions about Ohio electric and gas rates</h2>', '<h2 id="faqH">Common questions about Ohio natural gas rates</h2>'),
-    ("<title>Ohio Electric &amp; Gas Rate Checker: Compare Every Supplier Offer | Ratebird</title>",
+    ("<title>Ohio Electric Rates: Apples to Apples Comparison by ZIP Code | Ratebird</title>",
      # Search Console (Dec 2026): most gas searches say "apples to apples" / "price to compare".
      "<title>Ohio Natural Gas Prices: Apples to Apples Comparison | Ratebird</title>"),
-    ('<meta name="description" content="Free Ohio electricity and natural gas rate checker. Compare your rate with the utility\'s Price to Compare and every supplier offer on PUCO\'s Apples to Apples chart, updated daily. AEP Ohio, Ohio Edison, Duke, AES, Columbia Gas and more.">',
+    ('<meta name="description" content="Free Ohio electricity and natural gas rate checker. Compare your rate with the utility\'s Price to Compare and every supplier offer on PUCO\'s Apples to Apples chart, updated daily. Ohio Power (AEP Ohio), Ohio Edison, Duke, AES, Columbia Gas and more.">',
      '<meta name="description" content="Free Ohio natural gas rate checker. Compare your gas rate with your utility\'s standard price and every supplier offer on PUCO\'s Apples to Apples chart, updated daily. Columbia Gas, Enbridge Gas Ohio, Duke Energy and CenterPoint.">'),
     (f'<link rel="canonical" href="{BASE}">', f'<link rel="canonical" href="{BASE}gas.html">'),
     (f'<meta property="og:url" content="{BASE}">', f'<meta property="og:url" content="{BASE}gas.html">'),
-    ('<meta property="og:title" content="Are you overpaying for electricity or gas in Ohio?">',
+    ('<meta property="og:title" content="Ohio Electric Rates: Apples to Apples Comparison by ZIP Code">',
      '<meta property="og:title" content="Are you overpaying for natural gas in Ohio?">'),
     ('<body data-cat="electric">', '<body data-cat="gas">'),
     # Gas-only heading. Names PUCO's chart as the source; Ratebird is not PUCO and not the official chart.

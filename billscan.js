@@ -13,7 +13,7 @@
   // ---------------------------------------------------------------- parsing
   const UTILS = [
     // [data.json name, category, pattern]
-    ['AEP Ohio', 'electric', /\bAEP\s*Ohio\b|\bOhio\s*Power\s*(Company|Co\b)|aepohio\.com/i],
+    ['Ohio Power (AEP Ohio)', 'electric', /\bAEP\s*Ohio\b|\bOhio\s*Power\s*(Company|Co\b)|aepohio\.com/i],
     ['Ohio Edison (FirstEnergy)', 'electric', /\bOhio\s*Edison\b/i],
     ['The Illuminating Company (FirstEnergy)', 'electric', /\bIlluminating\s*(Company|Co\b)|\bCEI\b/i],
     ['Toledo Edison (FirstEnergy)', 'electric', /\bToledo\s*Edison\b/i],

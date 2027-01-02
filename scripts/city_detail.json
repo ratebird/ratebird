@@ -103,7 +103,7 @@
   "city_power": {
    "name": "Columbus Division of Power",
    "customers": "about 17,000, mostly homes",
-   "text": "If your bill comes from the City of Columbus Division of Power, you can't choose a supplier, so the offers and standard prices on this page don't apply to you. In many parts of the city, homes can choose between AEP Ohio and the Division of Power. Contact the Division of Power to see if your address qualifies.",
+   "text": "If your bill comes from the City of Columbus Division of Power, you can't choose a supplier, so the offers and standard prices on this page don't apply to you. In many parts of the city, homes can choose between Ohio Power (AEP Ohio) and the Division of Power. Contact the Division of Power to see if your address qualifies.",
    "source": "https://www.columbus.gov/Services/Columbus-Water-Power/About-Columbus-Water-Power/Division-of-Power/Power-FAQs",
    "choice_source": "https://energychoice.ohio.gov/Pages/FAQs.aspx"
   },
@@ -117,7 +117,7 @@
    },
    {
     "group": "Emergencies",
-    "who": "Power out: AEP Ohio",
+    "who": "Power out: Ohio Power (AEP Ohio)",
     "phone": "1-800-672-2231",
     "note": "",
     "url": "https://www.aepohio.com/outages/faq"
@@ -145,7 +145,7 @@
    },
    {
     "group": "Bills",
-    "who": "AEP Ohio",
+    "who": "Ohio Power (AEP Ohio)",
     "phone": "1-800-672-2231",
     "note": "",
     "url": "https://www.aepohio.com/outages/faq"
@@ -710,7 +710,7 @@
    },
    {
     "group": "Emergencies",
-    "who": "Power out: AEP Ohio",
+    "who": "Power out: Ohio Power (AEP Ohio)",
     "phone": "1-800-672-2231",
     "note": "",
     "url": "https://www.aepohio.com/outages/faq"
@@ -738,7 +738,7 @@
    },
    {
     "group": "Bills",
-    "who": "AEP Ohio",
+    "who": "Ohio Power (AEP Ohio)",
     "phone": "1-800-672-2231",
     "note": "",
     "url": "https://www.aepohio.com/outages/faq"
@@ -1172,14 +1172,14 @@
    },
    {
     "group": "Emergencies",
-    "who": "Power out: AEP Ohio",
+    "who": "Power out: Ohio Power (AEP Ohio)",
     "phone": "1-800-672-2231",
     "note": "",
     "url": "https://www.aepohio.com/outages/faq"
    },
    {
     "group": "Bills",
-    "who": "AEP Ohio",
+    "who": "Ohio Power (AEP Ohio)",
     "phone": "1-800-672-2231",
     "note": "",
     "url": "https://www.aepohio.com/outages/faq"
