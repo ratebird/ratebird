@@ -56,7 +56,7 @@ def main():
     # One shared header on the Electric and Internet pages (gas.html copies Electric).
     idx = ROOT / "index.html"
     s = site_header.inject(idx.read_text(), site_header.render(cur="electric", main_h1=True, alerts_here=True))
-    s = site_header.inject_footer(s, site_header.footer(data="Prices from PUCO's Apples to Apples charts, checked every morning. <span id=\"upd\"></span>"))
+    s = site_header.inject_footer(s, site_header.footer(data="Prices from PUCO's Apples to Apples charts, checked every day. <span id=\"upd\"></span>"))
     s = site_header.new_tabs(same_alert_wording(s))
     idx.write_text(s)
     net = ROOT / "internet.html"
