@@ -133,8 +133,25 @@ def alerts_url(u):
     return ('../' if u['cat'] == 'electric' else '../gas.html') + '#alerts'
 
 
+def ended(u):
+    """'December 31, 2026' when this standard price has ended and PUCO hasn't posted the new one, else ''.
+    Search lead 2027-01-02: then no page says "Stay put", "cheapest right now" or "$X less" against the old price."""
+    if not u.get('def'):
+        return ''
+    nxt, per, st = change_info(u)
+    return f'{(nxt - _dt.timedelta(days=1)):%B %-d, %Y}' if st == 'late' and nxt else ''
+
+
+def ended_line(u):
+    lab = E(u["label"])
+    return (f'{lab if lab.startswith("The ") else "The " + lab} standard price ({price(u["def"], u)}) ended {ended(u)}, and the new one is not posted yet, '
+            'so we can\'t say yet whether a fixed offer beats it.')
+
+
 def no_pick(u):
     """What we say when no fixed 6+ month offer beats the standard price."""
+    if ended(u):
+        return ended_line(u)
     return (f'No fixed offer of 6 months or more beats the {E(u["label"])} standard price today, '
             'so staying on the standard price is cheapest right now.')
 
@@ -222,6 +239,7 @@ def page(path, title, desc, h1, sub, body, cur=None, crumbs=(), faq=()):
 {bc}
 <h1>{h1}</h1>
 <p class="lede">{sub}</p>
+<p class="pshare">{site_header.share_button('page', 'Share this page')}</p>
 {body}
 </div></main>
 {site_header.footer(up=up, data=f"Electric and gas prices from PUCO's Apples to Apples charts, updated {DAY}. Internet providers from the FCC National Broadband Map ({E(nice(ISP.get('as_of', '')))}); advertised prices checked {E(nice(NET.get('checked', '')))}.")}
@@ -269,6 +287,14 @@ def std_until(u):
     return ''
 
 
+def beat_text(u):
+    """'12 of 143 offers beat the Price to Compare today', or, once that price has ended, what they were below."""
+    n, m = beat_count(u), len(u['offers'])
+    if ended(u):
+        return f"{n} of {m} offers are below the price that ended {ended(u)}. "
+    return f"{n} of {m} offers beat the Price to Compare today. "
+
+
 def beat_count(u):
     d = u.get('def')
     return sum(1 for o in u['offers'] if d and o['p'] + (o.get('fee') or 0) / USAGE[u['cat']] < d) if d else 0
@@ -276,6 +302,8 @@ def beat_count(u):
 
 def save_line(u):
     b, d = best(u), u.get('def')
+    if ended(u):
+        return ended_line(u) + f' <a href="{alerts_url(u)}">Get a free alert</a> when it is posted.'
     if not b:
         return no_pick(u) + ' Sign up for a free alert and we will tell you when one does.' if d else f'No fixed offer for 6 months or more is posted for {E(u["label"])} today.'
     t = f'{pick_label(b)}: {price(b["p"], u)} from {E(b["s"])}, {b["term"]} months'
@@ -317,18 +345,38 @@ def _chart(u):
 
 
 def offer_table(u, n=10):
-    rows = sorted((o for o in u['offers'] if safe(o)), key=lambda o: o['p'])[:n]
+    """Lowest fixed offers. Offers that cost more than the standard price are folded away, with a plain line
+    saying nothing beats it, so nobody is shown a worse deal first (search lead UX pass, 2027-01-02).
+    The sign-up link sits under the supplier's name, so it is on screen on phones."""
+    rows = sorted((o for o in u['offers'] if safe(o)), key=lambda o: o['p'])
     if not rows:
         return '<p class="note">No fixed offers of 6 months or more today.</p>'
     d = u.get('def')
-    tr = ''
-    for o in rows:
-        sv = (f'<span class="good">{(d - o["p"]) / d * 100:.0f}% less</span>' if d and o['p'] < d else
-              (f'<span class="bad">{(o["p"] - d) / d * 100:.0f}% more</span>' if d else ''))
-        link = f'<a class="go" href="{E(o["url"])}" target="_blank" rel="noopener nofollow">Switch →</a>' if o.get('url') else E(o.get('ph') or '')
-        tr += (f'<tr><td><b>{E(o["s"])}</b></td><td class="n">{price(o["p"], u)}</td><td class="n">{sv}</td><td>{term(o)}</td>'
-               f'<td class="n">{money(o["etf"]) if o.get("etf") else "None"}</td><td>{link}</td></tr>')
-    return f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Supplier</th><th class="n">Price</th><th class="n">vs standard</th><th>Term</th><th class="n">Cancel fee</th><th><span class="sr">Sign up</span></th></tr></thead><tbody>{tr}</tbody></table></div>'
+    beat = [o for o in rows if not d or o['p'] < d][:n]
+    worse = [o for o in rows if d and o['p'] >= d][:n]
+
+    def table(rs):
+        tr = ''
+        for o in rs:
+            sv = (f'<span class="good">{(d - o["p"]) / d * 100:.0f}% less</span>' if d and o['p'] < d else
+                  (f'<span class="bad">{(o["p"] - d) / d * 100:.0f}% more</span>' if d else ''))
+            link = (f'<a class="go" href="{E(o["url"])}" target="_blank" rel="noopener nofollow">Switch →</a>' if o.get('url')
+                    else E(o.get('ph') or ''))
+            tr += (f'<tr><td><b>{E(o["s"])}</b><span class="sm">{link}</span></td><td class="n">{price(o["p"], u)}</td><td class="n">{sv}</td><td>{term(o)}</td>'
+                   f'<td class="n">{money(o["etf"]) if o.get("etf") else "None"}</td></tr>')
+        return ('<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Supplier</th>'
+                f'<th class="n">Price</th><th class="n">vs standard</th><th>Term</th><th class="n">Cancel fee</th></tr></thead><tbody>{tr}</tbody></table></div>')
+
+    if ended(u):
+        return (f'<p class="note">{ended_line(u)} These are the lowest fixed offers today; the comparison is with the old price.</p>'
+                + table(rows[:n]))
+    out = table(beat) if beat else (f'<p><b>None of them costs less than the {E(u["label"])} standard price today.</b> '
+                                     f'<a href="{alerts_url(u)}">Get a free alert</a> when one does.</p>')
+    if worse and beat:
+        return out
+    if worse:
+        out += f'<details class="ofold"><summary>See {len(worse)} fixed offers that cost more</summary>{table(worse)}</details>'
+    return out
 
 
 def cities_for(u):
@@ -365,10 +413,9 @@ def price_change_faq(u):
             '<a href="gas-price-history.html">Ohio gas prices since 2020</a>.')
 
 
-OHIO_POWER_NOTE = ('<p class="note">Ohio Power Company (formerly AEP Ohio): AEP Ohio changed its name. Bills show Ohio Power Company '
-                   'from October 2026, and you don\'t need to do anything (<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">PUCO</a>). '
-                   'The company says rates, account numbers and phone numbers stay the same '
-                   '(<a href="https://www.aepohio.com/company/news/view?releaseID=12277">Ohio Power</a>).</p>\n')
+OHIO_POWER_NOTE = ('<p class="note">AEP Ohio has been called Ohio Power Company on bills since October 2026, and you don\'t need to do anything '
+                   '(<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">PUCO</a>); the company says rates, account numbers and phone numbers '
+                   'stay the same (<a href="https://www.aepohio.com/company/news/view?releaseID=12277">Ohio Power</a>).</p>\n')
 
 
 def utility_page(u):
@@ -381,9 +428,9 @@ def utility_page(u):
     q = f'?u={E(u["name"])}'
     stdname = 'Price to Compare' if u['cat'] == 'electric' else f'{std_name(u)} (the gas "price to compare")'
     boxes = f'''<div class="boxes">
-<div class="box"><h2>Standard price</h2><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.</p></div>
-<div class="box best"><h2>{pick_label(b) if b else 'Our pick'}</h2>{f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About {savings(d - b["p"], b, u)} than the standard price, at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else (f'<div class="big">Stay put</div><p>{no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when that changes.</p>' if d else '<p>None today.</p>')}</div>
-<div class="box"><h2>Offers today</h2><div class="big">{n_all}</div><p>{n_beat} beat the standard price today, counting monthly fees.</p></div>
+<div class="box"><h2>Standard price</h2><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.{f' <b>This price ended {ended(u)}</b>, and the new one is not posted yet.' if ended(u) else ''}</p></div>
+<div class="box best"><h2>{pick_label(b) if b and not ended(u) else 'Our pick'}</h2>{f'<div class="big">New price coming</div><p>Until the new standard price is posted, we can\'t say whether a fixed offer beats it. <a href="{alerts_url(u)}">Get a free alert</a> when it is posted, or check the rate on your bill below.</p>' if ended(u) else f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About {savings(d - b["p"], b, u)} than the standard price, at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else (f'<div class="big">Stay put</div><p>{no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when that changes.</p>' if d else '<p>None today.</p>')}</div>
+<div class="box"><h2>Offers today</h2><div class="big">{n_all}</div><p>{n_beat} {"are below the standard price that ended " + ended(u) if ended(u) else "beat the standard price today"}, counting monthly fees.</p></div>
 </div>
 <p class="cta"><a class="btn" href="{tool}{q}">Check with the rate on your bill</a></p>'''
     cs = cities_for(u)
@@ -424,7 +471,7 @@ def utility_page(u):
     h1 = f"{E(name)} {kind} rates today"
     if u['name'].startswith('Ohio Power'):
         h1 = 'Ohio Power Company (AEP Ohio) electricity rates today'
-        body = OHIO_POWER_NOTE + body
+        body = body.replace('<p class="cta">', OHIO_POWER_NOTE + '<p class="cta">', 1)  # below the price card (search lead)
     sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {DAY}."
     sn = std_name(u)
     faq = [
@@ -432,8 +479,8 @@ def utility_page(u):
          f"{price(d, u) if d else 'Not posted today'} for {kind} supply. It's what {E(u['label'])} charges if you never picked a supplier.{std_until(u) if d else ''} "
          f'See <a href="price-changes.html">when Ohio prices change next</a>.'),
         (f"Can I pay less than {u['label']}'s standard price?",
-         f"{n_beat} of the {n_all} supplier offers on PUCO's chart beat it today, counting monthly fees. {save_line(u)} "
-         'Always check the term, any cancel fee and what you pay after the term ends.'),
+         (f"{save_line(u)} " if ended(u) else f"{n_beat} of the {n_all} supplier offers on PUCO's chart beat it today, counting monthly fees. {save_line(u)} ")
+         + 'Always check the term, any cancel fee and what you pay after the term ends.'),
         (f"Will {u['label']} still deliver my {kind} if I switch?",
          f"Yes. {E(u['label'])} still delivers it, reads your meter, sends your bill and handles outages. Only the supply price changes."),
     ]
@@ -572,8 +619,10 @@ def city_page(c):
             b = best(u)
             d = u.get('def')
             sv = f' That is about {savings(d - b["p"], b, u)}, at {USAGE[cat]} {u["unit"]}/mo.' if b and d and b['p'] < d else ''
+            if ended(u):
+                b, sv = None, ''
             cards += (f'<div class="box"><h3>{E(u["label"])}</h3><p>Standard price <b>{price(d, u) if d else "not posted"}</b>.'
-                      + (f' {pick_label(b)}: <b>{price(b["p"], u)}</b> from {E(b["s"])}, {b["term"]} months.{sv}' if b else (f' {no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when that changes.' if d else ''))
+                      + (f' {pick_label(b)}: <b>{price(b["p"], u)}</b> from {E(b["s"])}, {b["term"]} months.{sv}' if b else (f' {no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when {"it is posted" if ended(u) else "that changes"}.' if d else ''))
                       + f'</p><p><a href="{u["slug"]}.html">All {E(u["label"])} offers</a> · <a href="{tool}?u={E(u["name"])}">Check my rate</a></p></div>')
             lines.append(u)
         split = len(us) > 1 and any(not all(u['name'] in ZIPS[z].get(k, []) for u in us) for z in zs)
@@ -605,7 +654,7 @@ def city_page(c):
             cards = box + cards if mu.get('first') else cards + box
         more = ('<a href="price-changes.html">When the standard price changes next</a>'
                 + (' · <a href="gas-price-history.html">Ohio gas prices since 2020</a>' if cat == 'gas' else ''))
-        body += f'<h2>{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div><p class="note small">{more}</p>'
+        body += f'<h2 id="{"electric" if word.startswith("Elec") else "gas"}">{word} in {E(c["name"])}</h2><p class="note">{lead}</p><div class="boxes">{cards}</div><p class="note small">{more}</p>'
     zl = ', '.join(zs)
     zipn = f'<p class="note small">ZIP codes counted for {E(c["name"])}: {zl}. From the Census 2020 ZIP-to-city file; some cross the city line.</p>'
     figs = city_figures(c, zipn)
@@ -618,7 +667,7 @@ def city_page(c):
             sp = f'{down:,} Mbps ({down/1000:g} Gig)' if down >= 1000 else f'{down} Mbps'
             tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (' <span class="tz">1st-year price</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
         fiber = [n for n, k, _, cov in isps if k == 'Fiber' and cov >= .1]
-        body += (f'<h2>Internet providers in {E(c["name"])}</h2><p class="note">'
+        body += (f'<h2 id="internet">Internet providers in {E(c["name"])}</h2><p class="note">'
                  + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
                  + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st-year price" means it goes up after the first year.</p>'
                  f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Up to</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
@@ -658,7 +707,7 @@ def city_page(c):
         faq.append((f"What is the electric Price to Compare in {c['name']}?",
                     ' '.join(f"{E(u['label'])}: {price(u['def'], u)}.{std_until(u)}" for u in ue if u.get('def')) or 'Not posted today.'))
         faq.append((f"Can I save on electricity in {c['name']}?",
-                    ' '.join((f"For {E(u['label'])} customers, {beat_count(u)} of {len(u['offers'])} offers beat the Price to Compare today. " if mu else f"{beat_count(u)} of {len(u['offers'])} {E(u['label'])} offers beat the Price to Compare today. ") + save_line(u) for u in ue)))
+                    ' '.join((f"For {E(u['label'])} customers, {beat_text(u)}" if mu else f"{E(u['label'])}: {beat_text(u)}") + save_line(u) for u in ue)))
     if ug:
         faq.append((f"Who supplies natural gas in {c['name']}?",
                     ((f"The City of {n} runs its own gas utility. {' and '.join(E(u['label']) for u in ug)} "
@@ -679,6 +728,11 @@ def city_page(c):
             + f"every supplier offer from PUCO, updated {DAY}.")
     h1 = f'{E(c["name"])}, Ohio electricity, gas and internet rates'
     sub = f'Who serves {E(c["name"])}, the standard prices, and the lowest fixed offers today. Updated {DAY}.'
+    # Jump links to each section that is on the page (search lead UX pass, 2027-01-02): phone numbers start several screens down.
+    jl = [(i, t) for i, t in (('electric', 'Electric'), ('gas', 'Gas'), ('internet', 'Internet'), ('aggregation', 'Town program'), ('contacts', 'Who to call'))
+          if f'id="{i}"' in body]
+    if jl:
+        body = '<nav class="jump" aria-label="On this page">' + ''.join(f'<a href="#{i}">{t}</a>' for i, t in jl) + '</nav>' + body
     return page(f"ohio/{slug(c['name'])}.html", title, desc, h1, sub, body, crumbs=[('Ohio rates', './'), (c['name'], None)], faq=faq)
 
 
@@ -688,7 +742,7 @@ def hub():
         b = best(u)
         d = u.get('def')
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
-                 f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{price(b["p"], u) if b else ("None below standard" if d else "–")}</td><td class="n">{len(u["offers"])}</td></tr>')
+                 f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{"New price not posted yet" if ended(u) else price(b["p"], u) if b else ("None below standard" if d else "–")}</td><td class="n">{len(u["offers"])}</td></tr>')
     body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a> <a class="btn" href="why-is-my-bill-so-high.html">Why is my bill so high?</a></p>'
             f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Best fixed offer below standard</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
@@ -808,7 +862,105 @@ def town_block(name):
     if not t:
         return (h + f'<p>We have not checked {E(name)} yet. Many Ohio towns have a program, and residents are signed up '
                 'automatically unless they picked their own supplier.</p>' + how + more)
+    if t.get('program') == 'NOPEC':
+        more = '<p><a href="nopec.html">Is NOPEC cheaper? NOPEC vs your utility</a> · <a href="aggregation.html">All town programs we have checked</a></p>'
     return h + town_status(t) + _gas_line(t) + ('' if t['status'] in ('municipal', 'paused', 'ended') else how) + more
+
+
+# ---------- ohio/nopec.html (search lead spec, 2027-01-01) ----------
+# NOPEC's four options next to today's standard price and the lowest fixed supplier offer. Plain comparison:
+# no price is called good or bad. NOPEC prices are hand-kept in aggregation.json (no auto-fetching nopec.org).
+NOPEC_FAQ = [
+    ('How do I opt out of NOPEC?',
+     'Return the opt-out form in your enrollment letter, or call NOPEC at <a href="tel:+18556673201">855-667-3201</a>. '
+     'NOPEC says there is no fee to opt out. If you opt out and stay on your utility\'s standard price, you need to opt out again '
+     'every 2 years for gas and every 3 years for electric. For electric, you can also ask PUCO to put you on its "Do Not Aggregate" list; '
+     'for gas, call NOPEC. <a href="{optout}">Source: NOPEC opt-out questions</a>.'),
+    ('Was I signed up for NOPEC automatically?',
+     'If your town is a NOPEC member and you never picked your own supplier, you were probably put in NOPEC\'s standard program automatically (NOPEC lists some exceptions). '
+     'Your bill names the supplier in the supply section. <a href="aggregation.html">See which towns we have checked</a>.'),
+    ('Does NOPEC charge a fee to leave?',
+     'NOPEC lists no early termination fee on its standard, monthly variable, 12-month and 24-month options. '
+     'A supplier you pick on your own may have one, so check before you switch.'),
+]
+
+
+def _std_cell(u):
+    if not u.get('def'):
+        return 'Not posted'
+    nxt, per, st = change_info(u)
+    end = f'{(nxt - _dt.timedelta(days=1)):%b %-d, %Y}' if nxt else ''
+    return price(u['def'], u) + (f'<span class="sm">through {end}</span>' if st == 'posted' and nxt else
+                                 f'<span class="sm">ended {end}, new price not posted yet</span>' if st == 'late' and nxt else '')
+
+
+def _nopec_answer(u, vals, gas):
+    """One short line per utility (search lead): the verdict in bold, linking to that utility's row. Details stay in the table."""
+    d = u.get('def')
+    lab = E(u['label'])
+    if not d:
+        return f'<li><a href="#n-{u["slug"]}">{lab}</a>: no standard price posted today to compare.</li>'
+    nxt, per, st = change_info(u)
+    late = st == 'late' and nxt
+    v = [x if gas else x / 100 for x in vals]
+    below = [c for c, x in zip(NOPEC_CMP['cols'], v) if x < d - 1e-9]
+    if not below:
+        verdict = 'none of the four is lower'
+    elif len(below) == 4:
+        verdict = 'all four are lower'
+    else:
+        verdict = f'{len(below)} of 4 {"is" if len(below) == 1 else "are"} lower ({", ".join(b.lower() for b in below)})'
+    ref = 'than the last posted standard price, which ended ' + f'{(nxt - _dt.timedelta(days=1)):%b %-d}' if late else 'than the standard price today'
+    return f'<li><a href="#n-{u["slug"]}">{lab}</a>: <b>{verdict}</b> {ref} ({price(d, u)}).</li>'
+
+
+NOPEC_CMP = AGG['councils']['NOPEC']['compare']
+
+
+def nopec_page():
+    c = NOPEC_CMP
+    tbl = '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr>'
+    heads = ''.join(f'<th class="n">NOPEC {E(x.lower())}</th>' for x in c['cols'])
+
+    def rows(group, gas):
+        out, ans = '', ''
+        for un, vals in c[group].items():
+            u = UBY.get(un)
+            if not u:
+                continue
+            lo = lowest(u)
+            cells = [_std_cell(u)] + [price(x if gas else x / 100, u) for x in vals] + [
+                f"{price(lo['p'], u)}<span class=\"sm\">{E(lo['s'])}, {lo['term']} months</span>" if lo else 'None below the standard price']
+            out += (f'<tr id="n-{u["slug"]}"><td><b><a href="{u["slug"]}.html">{E(u["label"])}</a></b></td>'
+                    + ''.join(f'<td class="n">{x}</td>' for x in cells) + '</tr>')
+            ans += _nopec_answer(u, vals, gas)
+        return out, ans
+
+    erows, eans = rows('electric', False)
+    grows, gans = rows('gas', True)
+    cols = f'<th>Utility</th><th class="n">Utility standard price today</th>{heads}<th class="n">Lowest fixed supplier offer, 6+ months</th></tr></thead><tbody>'
+    optout = c['src_optout']
+    body = f'''<h2>The short answer</h2>
+<p>How many of NOPEC's four options cost less than your utility's standard price, from today's prices:</p>
+<ul>{eans}{gans}</ul>
+<p class="note">NOPEC's monthly variable option is set 6% below the electric Price to Compare, or $0.002/ccf below the gas standard price, so it moves when those do. NOPEC says enrollment in it is limited. Members join the standard program automatically.</p>
+<h2 id="electric">NOPEC electric prices vs your utility</h2>
+<p class="note small swipe">Swipe the tables to see all four NOPEC options.</p>
+{tbl}{cols}{erows}</tbody></table></div>
+<h2 id="gas">NOPEC gas prices vs your utility</h2>
+{tbl}{cols}{grows}</tbody></table></div>
+<p class="note small">Utility standard prices and supplier offers are today's, from PUCO's Apples to Apples charts, and change on their own schedule. NOPEC prices checked {nice(c['checked'])}. NOPEC's standard program is variable. Check the term and any fee before you switch.</p>
+<h2 id="opt-out">How to opt out of NOPEC</h2>
+<p>Return the opt-out form in your enrollment letter, or call NOPEC at <a href="tel:+18556673201">855-667-3201</a>. NOPEC says there is no fee. After you leave, you can pick another supplier or stay on your utility's standard price. If you stay with the utility, you need to opt out again every 2 years for gas and every 3 years for electric.</p>
+<p class="cta"><a class="btn" href="../">Compare electric offers</a> <a class="btn" href="../gas.html">Compare gas offers</a> <a class="btn" href="aggregation.html">Other town programs</a></p>
+<p class="note small">Sources: <a href="{c['src_electric']}">NOPEC electric prices</a>, <a href="{c['src_gas']}">NOPEC gas prices</a>, <a href="{optout}">NOPEC opt-out questions</a>.</p>'''
+    faq = [(q, a.replace('{optout}', optout)) for q, a in NOPEC_FAQ]
+    return page('ohio/nopec.html', 'Is NOPEC Cheaper? NOPEC Rates vs Ohio Edison and The Illuminating Company | Ratebird',
+                "NOPEC's standard, monthly, 12-month and 24-month prices next to today's standard price from Ohio Edison, "
+                'The Illuminating Company, Ohio Power (AEP Ohio), Columbia Gas and Enbridge, plus how to opt out.',
+                'Is NOPEC cheaper than your utility?',
+                f"NOPEC's four electric and gas options next to your utility's standard price and the lowest fixed supplier offer. Updated {DAY}.",
+                body, crumbs=[('Ohio rates', './'), ('Town programs', 'aggregation.html'), ('NOPEC', None)], faq=faq)
 
 
 def aggregation_page():
@@ -835,18 +987,20 @@ def aggregation_page():
         cp = f'<a href="{slug(t["town"])}.html#aggregation">{E(t["town"])}</a>' if any(c['name'] == t['town'] for c in CITIES) else E(t['town'])
         rows += f'<tr data-town="{E(t["town"].lower())}"><td><b>{cp}</b></td><td>{E(t["program"] or "–")}<span class="sm">{E(u["label"] if u else t["utility"])}</span></td><td>{pr}</td></tr>'
     n = AGG['councils']['NOPEC']
-    body = (f'<p>Many Ohio cities and townships buy electricity (and sometimes gas) for all their residents as a group. It is called '
-            '<b>aggregation</b>. If your town has a program, you were signed up automatically unless you had already picked a supplier, '
-            'and you can leave it to take any other offer.</p>'
-            '<p class="note">The quickest check is your bill: the electric supply section names your supplier. If it names your city, NOPEC, '
-            'SOPEC or a company you never picked, you are probably in a town program.</p>'
-            '<h2>Find your town</h2><label for="aggq" class="sm">Town name</label> '
+    # Search box first (search lead UX pass, 2027-01-02): people come here to look up their town.
+    body = ('<label for="aggq"><b>Find your town</b></label><br>'
             '<input id="aggq" type="search" autocomplete="off" placeholder="e.g. Lakewood" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;max-width:260px">'
             '<p id="aggnone" class="note" hidden>We have not checked that town yet. Look at the supplier name on your bill, or search your town\'s website for "electric aggregation". '
             f'Towns in Northeast Ohio are often in NOPEC: see the <a href="{n["members_url"]}">NOPEC member map</a>.</p>'
             '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t ag" id="aggt"><thead><tr><th>Town</th><th>Program and utility</th><th>Price</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>'
+            '<h2>What is a town program?</h2><p>Many Ohio cities and townships buy electricity (and sometimes gas) for all their residents as a group. It is called '
+            '<b>aggregation</b>. If your town has a program, you were probably signed up automatically unless you had already picked a supplier, '
+            'and you can leave it to take any other offer.</p>'
+            '<p class="note">The quickest check is your bill: the electric supply section names your supplier. If it names your city, NOPEC, '
+            'SOPEC or a company you never picked, you are probably in a town program.</p>'
             f'<h2>NOPEC prices</h2><p>{E(n["full"])}. {E(n["note"])}</p><ul>{"".join(_nopec_lines())}</ul>'
+            '<p><a class="btn" href="nopec.html">Is NOPEC cheaper? All four NOPEC options vs your utility, and how to opt out</a></p>'
             + ''.join(f'<p>NOPEC gas ({E(UBY[g["utility"]]["label"])}): ${g["price"]:.3f}/ccf, {E(g["term"])}. That is {_vs_std(g["price"], g["utility"], True)}. <a href="{E(g["url"])}">Source</a>.</p>' for g in n["gas"]) +
             '<p class="note small">Green Community Choice is offered only in Cleveland Heights, Lakewood, Olmsted Township, Richmond Heights and South Euclid.</p>'
             f'<p class="note small">Sources: <a href="{n["url"]}">NOPEC prices</a>, <a href="{AGG["councils"]["Dynegy"]["url"]}">Dynegy\'s Ohio town list</a> and the program pages linked on each city page. Checked {nice(AGG["checked"])}. '
@@ -875,14 +1029,15 @@ def high_bill_page():
            ('Electric water heater', '400 to 500'), ('Space heater', '180 to 300')]
     tr = ''.join(f'<tr><td>{a}</td><td class="n">{b}</td></tr>' for a, b in use)
     body = f'''<p>A higher bill usually comes from one of three things: you used more, you pay a higher price for the supply, or the bill used an estimated meter reading. Check them in this order.</p>
-<h2>1. Did you use more?</h2>
+<nav class="jump" aria-label="On this page"><a href="#used-more">Used more?</a><a href="#price">Higher price?</a><a href="#estimated">Estimated reading?</a></nav>
+<h2 id="used-more">1. Did you use more?</h2>
 <p>Compare this bill's usage (kWh for electricity, ccf or Mcf for gas) with the same month last year. Most bills show a 12-month usage chart. Columbia Gas lists the usual reasons a bill goes up: colder weather, more days in the billing period, a past-due balance carried over, more people at home, and appliances that aren't working well. <a href="{col}">Source: Columbia Gas</a>.</p>
 <p>Ohio's consumer advocate estimates how much electricity some of the biggest users in a home take each month:</p>
 <div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Appliance</th><th class="n">kWh a month</th></tr></thead><tbody>{tr}</tbody></table></div>
 <p class="note small">Source: <a href="{occ_w}">Ohio Consumers' Counsel, "Watts driving your electric bill"</a>. Estimates; your home can differ.</p>
-<h2>2. What price are you paying for the supply?</h2>
+<h2 id="price">2. What price are you paying for the supply?</h2>
 <p>The supply price is the only part of the bill you can shop for. <a href="../bill.html">Find your supply rate on your bill</a>, then compare it with every offer for your utility: <a href="../">electric</a> or <a href="../gas.html">gas</a>. If you never picked a supplier, you pay your utility's standard price, which changes on its own schedule: see <a href="price-changes.html">when prices change</a>. If your town buys power for residents, <a href="aggregation.html">see the town programs</a>.</p>
-<h2>3. Was the meter read, or estimated?</h2>
+<h2 id="estimated">3. Was the meter read, or estimated?</h2>
 <p>Utilities sometimes estimate a reading, then correct it at the next actual reading, so a low bill can be followed by a high one. Ohio gas utilities must read your meter at least once every 12 months. <a href="{occ_g}">Source: Ohio Consumers' Counsel</a>.</p>
 <h2>Delivery charges</h2>
 <p>Delivery charges pay the utility to bring power or gas to your home. They are the same whichever supplier you choose, so they can't be shopped. They change on their own schedule.</p>
@@ -901,7 +1056,7 @@ def high_bill_page():
 def main():
     OUT.mkdir(exist_ok=True)
     pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files()), 'aggregation.html': aggregation_page(),
-             'gas-price-history.html': gas_history_page(), 'why-is-my-bill-so-high.html': high_bill_page()}
+             'gas-price-history.html': gas_history_page(), 'why-is-my-bill-so-high.html': high_bill_page(), 'nopec.html': nopec_page()}
     for u in DATA['utilities']:
         pages[u['slug'] + '.html'] = utility_page(u)
     for c in CITIES:
@@ -978,19 +1133,22 @@ def price_table(cat, up=''):
         end = f'{(nxt - _dt.timedelta(days=1)):%b %-d, %Y}' if nxt else ''
         until = (f'<span class="sm">through {end}</span>' if st == 'posted' and nxt else
                  f'<span class="sm">ended {end}, new price not posted yet</span>' if st == 'late' and nxt else '')
-        pl = '<span class="pl">Lowest fixed </span>' if cat == 'gas' else ''
-        low = (pl + price(b['p'], u) + (f'<span class="pl">, {b["term"]} months</span>' if cat == 'gas' else '') + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else (
-            ('<span class="pl">Nothing fixed beats it today</span><span class="wl">None below standard</span>' if cat == 'gas' else 'None below standard') if d else '–')
-        pick = f' data-un="{E(u["name"])}"' if cat == 'gas' else ''
-        rows += (f'<tr{pick}><td><a href="{up}ohio/{u["slug"]}.html" rel="noopener" target="_blank"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
+        pl = '<span class="pl">Lowest fixed </span>'
+        low = (pl + price(b['p'], u) + f'<span class="pl">, {b["term"]} months</span>' + f'<span class="sm">{E(b["s"])}, {b["term"]} months</span>') if b else (
+            ('<span class="pl">New price not posted yet</span><span class="wl">Waiting on new price</span>' if ended(u) else
+             '<span class="pl">Nothing fixed beats it today</span><span class="wl">None below standard</span>') if d else '–')
+        if ended(u):  # phone cards hide the .sm date, so say it in the card's own line (search lead 2027-01-02)
+            low = f'<span class="pl">Standard price ended {(nxt - _dt.timedelta(days=1)):%b %-d}. </span>' + low
+        pick = f' data-un="{E(u["name"])}"'
+        rows += (f'<tr{pick}><td><a href="{up}ohio/{u["slug"]}.html"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
                  f'<td class="n">{price(d, u) if d else "Not posted"}{until}</td><td class="n">{low}</td><td class="n">{beat_count(u)} of {len(u["offers"])}</td></tr>')
     std = 'Price to Compare' if cat == 'electric' else 'Standard price'
     return (f'<section class="ptab" aria-labelledby="ptabH"><h2 id="ptabH">Ohio {word} prices today</h2>'
             f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">{std}</th>'
             f'<th class="n">Lowest fixed offer, 6+ months</th><th class="n">Offers that beat it</th></tr></thead><tbody>{rows}</tbody></table></div>'
             f'<p class="note small">From PUCO\'s Apples to Apples chart, updated {DAY}. "Offers that beat it" counts monthly fees. '
-            f'The lowest fixed offer is shown only when it costs less than the standard price. {"Tap a utility to see its offers, or e" if cat == "gas" else "E"}nter your ZIP above to compare with the rate on your bill.</p>'
-            + (f'<p class="note small"><a href="{up}ohio/gas-price-history.html" rel="noopener" target="_blank">See prices since 2020</a></p>' if cat == 'gas' else '') + '</section>')
+            f'The lowest fixed offer is shown only when it costs less than the standard price. Tap a utility to see its offers, or enter your ZIP above to compare with the rate on your bill.</p>'
+            + (f'<p class="note small"><a href="{up}ohio/gas-price-history.html">See prices since 2020</a></p>' if cat == 'gas' else '') + '</section>')
 
 
 PT_START, PT_END = '<!-- price-table -->', '<!-- /price-table -->'
@@ -1006,8 +1164,8 @@ def check_lowest_labels(pages):
                 continue
             real = price(lo['p'], u)
             # table rows: utility link, standard price cell, then the lowest-fixed cell
-            for m in re.finditer(r'ohio/' + re.escape(u['slug']) + r'\.html"[^>]*><b>[^<]*</b></a></td><td class="n">.*?</td><td class="n">(?:<span class="pl">[^<]*</span>)?([^<]+)', html):
-                if m.group(1) not in (real, 'None below standard'):
+            for m in re.finditer(r'ohio/' + re.escape(u['slug']) + r'\.html"[^>]*><b>[^<]*</b></a></td><td class="n">.*?</td><td class="n">(?:<span class="pl">[^<]*</span>)*([^<]+)', html):
+                if m.group(1) not in (real, 'None below standard', 'Waiting on new price'):
                     bad.append(f'{name}: {u["label"]} table shows {m.group(1)}, lowest is {real}')
         m = re.search(r'lowest fixed ([0-9.]+¢/kWh|\$[0-9.]+/ccf)', html)
         if name.startswith('ohio/') and m:

@@ -77,8 +77,19 @@ def bust(html):
     return _BUST.sub(lambda m: m.group(1) + (f'?v={_ver(m.group(1))}' if _ver(m.group(1)) else ''), html)
 
 
+def is_own(attrs):
+    """A link to one of our own pages. Ken 2027-01-02: these open in the same tab so Back works;
+    supplier, utility, PUCO and every other outside link still opens a new tab."""
+    href = re.search(r'href=\\?"([^"\\]*)', attrs)
+    href = href.group(1) if href else ''
+    if href.startswith('${'):
+        return href.startswith('${up}')  # JS template: only our own ${up}... paths; ${o.url} etc. are suppliers
+    return bool(href) and (href.startswith('https://getratebird.com') or not re.match(r'(?i)[a-z][a-z0-9+.-]*:|//', href))
+
+
 def new_tabs(html):
-    """Add target="_blank" rel="noopener" to every link that lacks a target (and stamp CSS/JS versions)."""
+    """Own-site links open in the same tab; every outside link gets target="_blank" rel="noopener"
+    (and stamp CSS/JS versions)."""
     keep = {}
 
     def mask(m):
@@ -89,6 +100,10 @@ def new_tabs(html):
 
     def fix(m):
         attrs = m.group(1)
+        if is_own(attrs):
+            attrs = re.sub(r'\s+target=(\\?)"_blank\1"', '', attrs)
+            attrs = re.sub(r'\s+rel=(\\?)"noopener\1"', '', attrs)
+            return f'<a{attrs}>'
         if 'target=' in attrs or link_is_exempt(attrs):
             return m.group(0)
         q = '\\"' if '\\"' in attrs else '"'
@@ -107,7 +122,39 @@ def new_tabs(html):
 # "Rates by city" menu in the header, the ohio/ hub and the sitemap, so the footer keeps
 # only the essentials: a few links, where the data comes from, and one disclaimer line.
 FOOT_START, FOOT_END = '<!-- site-footer -->', '<!-- /site-footer -->'
-_FOOT_RE = re.compile(r'(?:<!-- site-footer -->\s*)?<footer\b.*?</footer>(?:\s*<!-- /site-footer -->)?', re.S)
+_FOOT_RE = re.compile(r'<!-- site-footer -->.*?<!-- /site-footer -->|<footer\b.*?</footer>', re.S)  # marker block first (it holds the share script)
+
+
+# Ken 2027-01-01: "We should have an easy way for people to share the page/site too."
+# One button style everywhere. Phones open the phone's own share sheet (texts, Facebook, Nextdoor, email...).
+# Computers copy the link and offer email or Facebook. No share widgets or third-party scripts: plain links only.
+# Shared links carry ?ref=share so GoatCounter can count visits that came from a share.
+SHARE_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7'
+              'l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>')
+
+
+def share_button(kind, label):
+    return (f'<span class="shwrap"><button type="button" class="shareb" data-share="{kind}" aria-haspopup="true" aria-expanded="false">{SHARE_ICON}{label}</button>'
+            '</span> <span class="small shmsg" aria-live="polite"></span>')
+
+
+SHARE_JS = """<script>(()=>{const enc=encodeURIComponent,mac=/Mac|iPhone|iPad/.test(navigator.userAgent);
+function info(b){const site=b.dataset.share==='site',c=document.querySelector('link[rel=canonical]'),base=site?'https://getratebird.com/':(c?c.href:location.href.split(/[?#]/)[0]);
+return{site,url:base+'?ref=share',title:site?'Ratebird':document.title.replace(/ \\\\| Ratebird$/,''),text:site?'Free Ohio electric, gas and internet price checker. See if you are overpaying.':'Free Ohio price check from Ratebird'}}
+function close(){document.querySelectorAll('.shmenu').forEach(m=>{m.previousElementSibling&&m.previousElementSibling.setAttribute('aria-expanded','false');m.remove()})}
+document.addEventListener('click',async e=>{const cp=e.target.closest('[data-copy]');if(cp){const msg=cp.closest('p').querySelector('.shmsg');try{await navigator.clipboard.writeText(cp.dataset.copy);msg.textContent='Link copied.'}catch(_){msg.textContent=cp.dataset.copy}close();return}
+if(e.target.closest('.shmenu a')){setTimeout(close,0);return}
+const b=e.target.closest('[data-share]');if(!b){close();return}
+const I=info(b),gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(I.site?'site':'page')+location.pathname,title:'Share',event:true});
+// Phones and tablets: the device's own share menu. Computers: our small menu (Ken 2027-01-02). Plain links only.
+if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:I.title,text:I.text,url:I.url});return}catch(x){if(x&&x.name==='AbortError')return}}
+if(b.nextElementSibling&&b.nextElementSibling.classList.contains('shmenu')){close();return}close();
+const t=enc(I.text+' '+I.url),m=document.createElement('div');m.className='shmenu';m.setAttribute('role','menu');
+const cb=document.createElement('button');cb.type='button';cb.setAttribute('role','menuitem');cb.dataset.copy=I.url;cb.textContent='Copy link';m.append(cb);
+const ln=(h,l)=>{const a=document.createElement('a');a.setAttribute('role','menuitem');a.href=h;a.rel='noopener';a.target='_blank';a.textContent=l;m.append(a)};
+ln('mailto:?subject='+enc(I.title)+'&body='+t,'Email');ln('https://www.facebook.com/sharer/sharer.php?u='+enc(I.url),'Facebook');ln('https://nextdoor.com/sharekit/?source=ratebird&body='+t,'Nextdoor');if(mac)ln('sms:&body='+t,'Text message');
+b.after(m);b.setAttribute('aria-expanded','true');m.querySelector('button').focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>"""
 
 
 def footer(up='', data=''):
@@ -116,11 +163,13 @@ def footer(up='', data=''):
     nav = ''.join(f'<a href="{up}{h}">{t}</a>' for h, t in links)
     nav += '<a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a>'
     data = data or "Electric and gas prices from PUCO's Apples to Apples charts. Internet providers from the FCC National Broadband Map."
-    return (f'{FOOT_START}\n<footer class="sf"><div class="wrap">\n<nav class="fnav" aria-label="Footer">{nav}</nav>\n'
+    return (f'{FOOT_START}\n<footer class="sf"><div class="wrap">\n'
+            f'<p class="fshare">{share_button("site", "Share Ratebird")}</p>\n'
+            f'<nav class="fnav" aria-label="Footer">{nav}</nav>\n'
             f'<p>{data}</p>\n'
             "<p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. "
             "Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>\n"
-            f'<p class="fcopy">© {_dt.date.today().year} Ratebird · Beta</p>\n</div></footer>\n{FOOT_END}')
+            f'<p class="fcopy">© {_dt.date.today().year} Ratebird · Beta</p>\n</div></footer>\n{SHARE_JS}\n{FOOT_END}')
 
 
 def inject_footer(html, block):

@@ -29,6 +29,7 @@ import os
 import pathlib
 import sys
 import time
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -277,7 +278,22 @@ def sname(o):
     return " ".join(o["s"].split())
 
 
-def energy_section(cat, u, rate, otype, offers, why, period="weekly"):
+def std_ended(u, today):
+    """The end date when this standard price has ended and PUCO hasn't posted the new one, else None.
+    Search lead 2027-01-02: never compare offers with an ended price. Same period rule as build_local.change_info."""
+    t = re.sub(r"\s+", " ", u.get("defText", ""))
+    m = (re.match(r"([A-Z][a-z]+ \d{1,2}, ?\d{4}) through ([A-Z][a-z]+ \d{1,2}, ?\d{4})", u.get("defPeriod") or "")
+         or re.search(r"period(?: of)? ([A-Z][a-z]+ \d{1,2}, ?\d{4}) (?:through|to|-) ([A-Z][a-z]+ \d{1,2}, ?\d{4})", t))
+    if not m:
+        return None
+    try:
+        end = dt.datetime.strptime(m.group(2).replace(", ", ",").replace(",", ", "), "%B %d, %Y").date()
+    except ValueError:
+        return None
+    return end if end < today else None
+
+
+def energy_section(cat, u, rate, otype, offers, why, period="weekly", ended=None):
     word = "electric" if cat == "electric" else "gas"
     cmp_ = rate or u["def"]
     util = short(u["name"])
@@ -307,6 +323,11 @@ def energy_section(cat, u, rate, otype, offers, why, period="weekly"):
         n = len(offers)
         inner += button("See the full comparison", page)
         inner += f'<p style="margin:6px 0 0;{FONT};font-size:12px;color:{MUT}">{n} supplier{"s" if n != 1 else ""} beat {"your rate" if rate else "the standard price"} today. The site opens with {e(util)} picked.</p>'
+    elif ended and not rate:
+        inner += para(f"{e(util)}'s standard price of {per(cat, u['def'])} ended {ended:%B} {ended.day}, {ended.year}, and the new one is not posted yet, "
+                      "so we can't say yet whether an offer beats it. Your next update will compare offers with the new price once it is posted. "
+                      "If you know the supply rate on your bill, you can compare with it on the site now.")
+        inner += small_link(f"See every {word} offer", page)
     else:
         vs = f"your rate of {per(cat, rate)}" if rate else f"{util}'s standard price of {per(cat, u['def'])}"
         inner += para(f"No {kind}offer on {e(util)} beats {e(vs)} by {round(MIN_SAVE*100)}% or more today. "
@@ -421,7 +442,8 @@ def plan_for(sub, today, data, force=False):
             continue
         rate = parse_rate(cat, u, md.get(f"{cat}_rate", ""))
         otype = md.get("offer_type") or "fixed"
-        offers = energy_offers(u, cat, otype, rate or u["def"])
+        ended = std_ended(u, today)
+        offers = [] if ended and not rate else energy_offers(u, cat, otype, rate or u["def"])
         why = "welcome" if welcome else "digest"
         if not welcome and md.get("contract_end") and (force or st.get("rb_contract_sent") != md["contract_end"]):
             m = month_start(md["contract_end"])
@@ -430,7 +452,7 @@ def plan_for(sub, today, data, force=False):
                 new["rb_contract_sent"] = md["contract_end"]
         if why == "digest" and md.get("rate_alerts") == "no" and not force:
             continue   # they only asked for the contract reminder
-        sections.append(energy_section(cat, u, rate, otype, offers, why, period))
+        sections.append(energy_section(cat, u, rate, otype, offers, why, period, ended))
         kinds.append("drop" if why == "digest" and offers else why)
 
     if md.get("internet") == "yes":

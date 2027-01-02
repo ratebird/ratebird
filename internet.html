@@ -222,8 +222,9 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 .nres{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--panel);border-radius:12px;padding:12px 14px}.nres p{margin:0;flex:1 1 260px}
 .tz{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:6px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:11px;white-space:nowrap}
 </style>
-<link rel="stylesheet" href="site.css?v=26200cd3">
+<link rel="stylesheet" href="site.css?v=dd011d2e">
 <script src="next.js" defer></script>
+<style>main.ipre .cmp,main.ipre #types,main.ipre .sharer{display:none}</style>
 </head>
 <body>
 <!-- site-header -->
@@ -277,11 +278,29 @@ footer p{margin:8px 0 0;max-width:110ch}.fnav{display:flex;flex-wrap:wrap;gap:6p
 </div></main>
 <!-- site-footer -->
 <footer class="sf"><div class="wrap">
-<nav class="fnav" aria-label="Footer"><a href="about.html" rel="noopener" target="_blank">About</a><a href="how-we-rank.html" rel="noopener" target="_blank">How we rank</a><a href="terms.html#money" rel="noopener" target="_blank">Why it's free</a><a href="privacy.html" rel="noopener" target="_blank">Privacy</a><a href="terms.html" rel="noopener" target="_blank">Terms</a><a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a></nav>
+<p class="fshare"><span class="shwrap"><button type="button" class="shareb" data-share="site" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1Z" fill="currentColor"/></svg>Share Ratebird</button></span> <span class="small shmsg" aria-live="polite"></span></p>
+<nav class="fnav" aria-label="Footer"><a href="about.html">About</a><a href="how-we-rank.html">How we rank</a><a href="terms.html#money">Why it's free</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:hello@getratebird.com" rel="noopener" target="_blank">Email us</a></nav>
 <p>Providers by ZIP from the FCC National Broadband Map (<span id="asof">updated twice a year</span>). Prices are advertised starting prices, <span id="chk"></span>. Availability can differ by street address.</p>
 <p>Estimates only. Confirm the price and terms on the supplier's or provider's site before you switch. Ratebird is independent. It is not a supplier or broker and is not affiliated with PUCO, the FCC, or any utility, supplier or provider.</p>
 <p class="fcopy">© 2027 Ratebird · Beta</p>
 </div></footer>
+<script>(()=>{const enc=encodeURIComponent,mac=/Mac|iPhone|iPad/.test(navigator.userAgent);
+function info(b){const site=b.dataset.share==='site',c=document.querySelector('link[rel=canonical]'),base=site?'https://getratebird.com/':(c?c.href:location.href.split(/[?#]/)[0]);
+return{site,url:base+'?ref=share',title:site?'Ratebird':document.title.replace(/ \\| Ratebird$/,''),text:site?'Free Ohio electric, gas and internet price checker. See if you are overpaying.':'Free Ohio price check from Ratebird'}}
+function close(){document.querySelectorAll('.shmenu').forEach(m=>{m.previousElementSibling&&m.previousElementSibling.setAttribute('aria-expanded','false');m.remove()})}
+document.addEventListener('click',async e=>{const cp=e.target.closest('[data-copy]');if(cp){const msg=cp.closest('p').querySelector('.shmsg');try{await navigator.clipboard.writeText(cp.dataset.copy);msg.textContent='Link copied.'}catch(_){msg.textContent=cp.dataset.copy}close();return}
+if(e.target.closest('.shmenu a')){setTimeout(close,0);return}
+const b=e.target.closest('[data-share]');if(!b){close();return}
+const I=info(b),gc=window.goatcounter;if(gc&&gc.count)gc.count({path:'share-'+(I.site?'site':'page')+location.pathname,title:'Share',event:true});
+// Phones and tablets: the device's own share menu. Computers: our small menu (Ken 2027-01-02). Plain links only.
+if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:I.title,text:I.text,url:I.url});return}catch(x){if(x&&x.name==='AbortError')return}}
+if(b.nextElementSibling&&b.nextElementSibling.classList.contains('shmenu')){close();return}close();
+const t=enc(I.text+' '+I.url),m=document.createElement('div');m.className='shmenu';m.setAttribute('role','menu');
+const cb=document.createElement('button');cb.type='button';cb.setAttribute('role','menuitem');cb.dataset.copy=I.url;cb.textContent='Copy link';m.append(cb);
+const ln=(h,l)=>{const a=document.createElement('a');a.setAttribute('role','menuitem');a.href=h;a.rel='noopener';a.target='_blank';a.textContent=l;m.append(a)};
+ln('mailto:?subject='+enc(I.title)+'&body='+t,'Email');ln('https://www.facebook.com/sharer/sharer.php?u='+enc(I.url),'Facebook');ln('https://nextdoor.com/sharekit/?source=ratebird&body='+t,'Nextdoor');if(mac)ln('sms:&body='+t,'Text message');
+b.after(m);b.setAttribute('aria-expanded','true');m.querySelector('button').focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>
 <!-- /site-footer -->
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -308,6 +327,7 @@ let IOPT=0;function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value
  $('types').innerHTML=kinds.map(k=>`<button type="button" aria-pressed="${k===TYPE}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
  if(/^\d{5}$/.test(z)){$('zmsg').innerHTML=zd?`<b>${out.length} providers</b> offer home internet somewhere in ${esc(z)} (about ${zd.homes.toLocaleString()} homes).`:(Z?`We don't have FCC data for ${esc(z)}. It may not be an Ohio home ZIP. Showing the main Ohio providers instead.`:`Could not load provider data. Showing the main Ohio providers; check your address on each provider's site.`)}
  else $('zmsg').textContent='Enter your ZIP to see who serves your area. Showing the main Ohio providers until then.';
+ document.querySelector('main').classList.toggle('ipre',!/^\d{5}$/.test(z));
  let list=out.filter(r=>TYPE==='All'||r.kinds.includes(TYPE));
  const cheapest=r=>{const u=usable(r);return Math.min(...u.filter(p=>p.down>=spd).map(p=>p.price).concat(spd?[]:u.map(p=>p.price)))};
  const sat=r=>r.kinds.length===1&&r.kinds[0]==='Satellite'?1:0;
@@ -318,7 +338,7 @@ let IOPT=0;function render(){if(!P)return;const {out,zd}=rows(),z=$('zip').value
   const U=usable(r),top=Math.max(r.down,...U.map(p=>p.down)),cp=U.find(p=>p.price===c),save=pay>0&&isFinite(c)&&c<pay?`<small class="sv">Save about ${money((pay-c)*12)}/yr${cp&&cp.warn?' the first year':''}</small>`:'';
   const plans=U.length?`<table class="pl"><thead><tr><th>Plan</th><th class="n">Speed</th><th class="n">Price/mo</th></tr></thead><tbody>${U.map(p=>`<tr><td><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span><span class="note">About ${money(y2(p))} over 2 years</span>${p.warn?`<span class="tag w">${esc(p.warn)}</span>`:''}</td><td class="n">${sp(p.down)}</td><td class="n">${money(p.price)}<br><button type="button" class="addc" data-id="${esc(r.name+'|'+p.name)}" aria-pressed="${CMP.has(r.name+'|'+p.name)}">${CMP.has(r.name+'|'+p.name)?'✓ In compare':'+ Compare'}</button></td></tr>`).join('')}</tbody></table>`:`<p class="o-note">We don't have prices for this provider yet. Check their site for plans at your address.</p>`;
   const link=pr?`<a class="go" data-sw="${esc(pr.name)}" href="${esc(pr.url)}" target="_blank" rel="noopener nofollow">Check your address</a>`:`<a href="https://www.google.com/search?q=${encodeURIComponent(r.name+' internet Ohio')}" target="_blank" rel="noopener nofollow">Search for ${esc(r.name)}</a>`;
-  return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate"><small>Up to</small>${top.toLocaleString('en-US')} Mbps<small>${top>=1000?+(top/1000).toFixed(1)+' Gig ':''}available here</small></div><div class="s-sv">${isFinite(c)?'from '+money(c)+'/mo':'—'}<small>${cp?'for '+sp(cp.down):'no price yet'}</small>${teaser(cp)?'<small class="tz">1st-year price</small>':''}${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">${U.length?`Prices from ${esc(P.checked)}; confirm on the provider's site.`:''}</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
+  return `<details class="offer pcard"><summary><div class="srow"><div class="s-name">${esc(r.name)}<small>${r.kinds.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${r.share!=null?`<span class="cov">Homes covered: ${Math.round(r.share*100)}%</span>`:''}</small></div><div class="s-rate"><small>Up to</small>${top.toLocaleString('en-US')} Mbps<small>${top>=1000?+(top/1000).toFixed(1)+' Gig ':''}${document.querySelector('main.ipre')?'':'available here'}</small></div><div class="s-sv">${isFinite(c)?'from '+money(c)+'/mo':'—'}<small>${cp?'for '+sp(cp.down):'no price yet'}</small>${teaser(cp)?'<small class="tz">1st-year price</small>':''}${save}</div><span class="chev" aria-hidden="true"></span></div></summary><div class="o-body">${plans}<div class="o-act">${link}<span class="small">${U.length?`Prices from ${esc(P.checked)}; confirm on the provider's site.`:''}</span></div></div></details>`}).join('')||'<p class="empty">No providers of this type in your ZIP.</p>';
 }
 // Compare table: our picks only show plans that beat what you pay (if typed) and meet your speed (if typed).
 function compare(list,pay,spd){
