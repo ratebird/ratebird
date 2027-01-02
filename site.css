@@ -121,3 +121,8 @@ footer.sf .fcopy{margin-top:12px}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";flex:none;margin-left:auto;margin-right:4px;width:9px;height:9px;border-right:2.5px solid var(--scar,#2B76BD);border-bottom:2.5px solid var(--scar,#2B76BD);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
 .faq details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+
+/* Small phones (320-360px): header button and the four tabs must fit without sideways scroll. */
+@media(max-width:360px){.hA .wm{font-size:26px}.hA .hbtn{padding:0 9px;gap:6px;font-size:13px}.hA .hbtn svg{width:15px;height:15px}.tabs a{font-size:14px;gap:4px;padding:6px 2px}.tabs svg,.cmenu svg{width:17px;height:17px}.cmenu summary{padding:6px 6px;font-size:14px}}
+/* Bigger tap areas for footer links on phones, with no visible change. */
+@media(max-width:600px){footer.sf .fnav{gap:0 20px}footer.sf .fnav a{display:inline-block;padding:6px 0}}

@@ -8,15 +8,15 @@ X-PUBLISHED-TTL:P1D
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 BEGIN:VEVENT
 UID:enbridge-gas-ohio-rates-20270113@ratebird
-DTSTAMP:20261231T000000Z
+DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:Enbridge Gas Ohio: new Standard Choice Offer
 DESCRIPTION:Enbridge Gas Ohio starts a new Standard Choice Offer today (Jan
- uary 13\, 2027). On December 31\, 2026 it was $0.397/ccf. If you pay the s
- tandard price\, compare fixed offers before and after it changes. Prices f
- rom PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/enbridge
- -gas-ohio-rates.html
+ uary 13\, 2027). On January 1\, 2027 it was $0.397/ccf. If you pay the sta
+ ndard price\, compare fixed offers before and after it changes. Prices fro
+ m PUCO Apples to Apples. Ratebird: https://getratebird.com/ohio/enbridge-g
+ as-ohio-rates.html
 URL:https://getratebird.com/ohio/enbridge-gas-ohio-rates.html
 TRANSP:TRANSPARENT
 BEGIN:VALARM

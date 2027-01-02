@@ -338,15 +338,15 @@ def price_change_faq(u):
         return None
     prev, cur = rows[-2], rows[-1]
     a, b = float(prev['price_per_ccf']), float(cur['price_per_ccf'])
-    lab = E(u['label'])
+    lab = E(u['label'].replace(' (gas)', ''))  # 'Duke Energy Ohio (gas)' reads as 'Duke Energy Ohio's standard gas price'
     if abs(b - a) < 1e-9:
-        what = f"{lab}'s standard supply price stayed at {price(b, u)} when its new period started on {nice(cur['period_start'])}."
+        what = f"{lab}'s standard gas price stayed at {price(b, u)} when its new period started on {nice(cur['period_start'])}."
     else:
         pct = abs(b - a) / a * 100
-        what = (f"{'Yes' if b > a else 'No, it went down'}. {lab}'s standard supply price {'went up' if b > a else 'went down'} "
+        what = (f"{'Yes' if b > a else 'No, it went down'}. {lab}'s standard gas price {'went up' if b > a else 'went down'} "
                 f"from {price(a, u)} to {price(b, u)} on {nice(cur['period_start'])}, about {pct:.0f}% {'higher' if b > a else 'lower'}.")
     end = f" It runs through {nice(cur['period_end'])}." if cur.get('period_end') else ''
-    return (f"Did the {u['label']} price go up?",
+    return (f"Did the {u['label'].replace(' (gas)', '')} gas price go up?" if '(gas)' in u['label'] else f"Did the {u['label']} price go up?",
             f"{what}{end} Delivery charges are separate and change on their own schedule. "
             '<a href="gas-price-history.html">Ohio gas prices since 2020</a>.')
 
