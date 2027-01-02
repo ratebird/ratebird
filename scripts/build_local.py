@@ -327,6 +327,30 @@ def cities_for(u):
     return out
 
 
+def price_change_faq(u):
+    """'Did the X price go up?' from our own gas price history (search lead, 2027-01-01).
+    Gas only: electric waits until PUCO posts the January prices. Left out when we have no earlier price,
+    or when the history's latest row isn't today's standard price."""
+    if u['cat'] != 'gas' or not u.get('def'):
+        return None
+    rows = [r for r in gas_rows() if r['utility'] == GAS_KEY.get(u['name'])]
+    if len(rows) < 2 or abs(float(rows[-1]['price_per_ccf']) - u['def']) > 1e-9:
+        return None
+    prev, cur = rows[-2], rows[-1]
+    a, b = float(prev['price_per_ccf']), float(cur['price_per_ccf'])
+    lab = E(u['label'].replace(' (gas)', ''))  # 'Duke Energy Ohio (gas)' reads as 'Duke Energy Ohio's standard gas price'
+    if abs(b - a) < 1e-9:
+        what = f"{lab}'s standard gas price stayed at {price(b, u)} when its new period started on {nice(cur['period_start'])}."
+    else:
+        pct = abs(b - a) / a * 100
+        what = (f"{'Yes' if b > a else 'No, it went down'}. {lab}'s standard gas price {'went up' if b > a else 'went down'} "
+                f"from {price(a, u)} to {price(b, u)} on {nice(cur['period_start'])}, about {pct:.0f}% {'higher' if b > a else 'lower'}.")
+    end = f" It runs through {nice(cur['period_end'])}." if cur.get('period_end') else ''
+    return (f"Did the {u['label'].replace(' (gas)', '')} gas price go up?" if '(gas)' in u['label'] else f"Did the {u['label']} price go up?",
+            f"{what}{end} Delivery charges are separate and change on their own schedule. "
+            '<a href="gas-price-history.html">Ohio gas prices since 2020</a>.')
+
+
 def utility_page(u):
     b = best(u)
     d = u.get('def')
@@ -392,6 +416,9 @@ def utility_page(u):
         faq.append((f"Which Ohio cities does {u['label']} serve?",
                     ', '.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in cs[:12])
                     + (f' and {len(cs) - 12} more of the cities we cover' if len(cs) > 12 else '') + '. Service can depend on your street, so check your ZIP.'))
+    pc = price_change_faq(u)
+    if pc:
+        faq.append(pc)
     if u['cat'] == 'electric':
         faq.append(('Is my town already buying my electricity?',
                     'Many Ohio towns buy power for residents as a group, and you are signed up automatically unless you picked a supplier. '
@@ -566,7 +593,7 @@ def city_page(c):
             sp = f'{down:,} Mbps ({down/1000:g} Gig)' if down >= 1000 else f'{down} Mbps'
             tr += f'<tr><td><b>{E(n)}</b></td><td>{E(k)}</td><td class="n">{sp}</td><td class="n">{cov*100:.0f}%</td><td class="n">{("$" + format(pf[0], "g") + f" for {pf[2]:,} Mbps" + (' <span class="tz">1st-year price</span>' if pf[1] else '')) if pf else "–"}</td></tr>'
         fiber = [n for n, k, _, cov in isps if k == 'Fiber' and cov >= .1]
-        body += (f'<h2>Internet in {E(c["name"])}</h2><p class="note">'
+        body += (f'<h2>Internet providers in {E(c["name"])}</h2><p class="note">'
                  + (f'Fiber reaches a good share of homes here from {", ".join(E(x) for x in fiber[:3])}. ' if fiber else '')
                  + 'Satellite is available everywhere and left out below. Coverage is the share of homes in the city\'s ZIP codes the FCC says each provider serves. Prices are the lowest advertised starting price; "1st-year price" means it goes up after the first year.</p>'
                  f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Provider</th><th>Type</th><th class="n">Up to</th><th class="n">Homes covered</th><th class="n">Starting price /mo</th></tr></thead><tbody>{tr}</tbody></table></div>'
@@ -588,7 +615,7 @@ def city_page(c):
     mu = (AGG_TOWNS.get(c['name']) or {}).get('muni_electric')
     mg = (AGG_TOWNS.get(c['name']) or {}).get('muni_gas')
     if ue and mu:
-        faq.append((f"Who supplies electricity in {c['name']}, Ohio?",
+        faq.append((f"Which electric company serves {c['name']}, Ohio?",
                     (f"The City of {n} runs its own electric utility. {' and '.join(E(u['label']) for u in ue)} "
                      f"{'serve' if len(ue) > 1 else 'serves'} homes in some of the same ZIP codes. " if mu.get('first') else
                      f"{' and '.join(E(u['label']) for u in ue)} and the city-owned {E(mu['name'])} deliver electricity in {n}. ") +
@@ -599,7 +626,7 @@ def city_page(c):
                     "No. Ohio's energy choice program does not cover customers of city-owned power systems. "
                     f'Source: <a href="https://energychoice.ohio.gov/Pages/FAQs.aspx">PUCO Energy Choice Ohio</a>.'))
     elif ue:
-        faq.append((f"Who supplies electricity in {c['name']}, Ohio?",
+        faq.append((f"Which electric company serves {c['name']}, Ohio?",
                     f"{' and '.join(E(u['label']) for u in ue)} {'deliver' if len(ue) > 1 else 'delivers'} electricity in {n}. Ohio lets you buy the supply part from any certified supplier, "
                     'or stay on the standard price. Your utility still delivers your power, reads your meter and handles outages.'))
     if ue:
