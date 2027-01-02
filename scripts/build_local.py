@@ -341,9 +341,10 @@ def cities_for(u):
     return out
 
 
-OHIO_POWER_NOTE = ('<p class="note">Ohio Power Company (formerly AEP Ohio): AEP Ohio changed its name, and bills show Ohio Power Company '
-                   'from October 2026. You don\'t need to do anything. Rates, account numbers and phone numbers stay the same. '
-                   '<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">Source: PUCO</a>.</p>\n')
+OHIO_POWER_NOTE = ('<p class="note">Ohio Power Company (formerly AEP Ohio): AEP Ohio changed its name. Bills show Ohio Power Company '
+                   'from October 2026, and you don\'t need to do anything (<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">PUCO</a>). '
+                   'The company says rates, account numbers and phone numbers stay the same '
+                   '(<a href="https://www.aepohio.com/company/news/view?releaseID=12277">Ohio Power</a>).</p>\n')
 
 
 def utility_page(u):
