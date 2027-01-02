@@ -15,7 +15,7 @@
      "prices": {
       "The Illuminating Company (FirstEnergy)": 10.399,
       "Ohio Edison (FirstEnergy)": 10.399,
-      "AEP Ohio": 10.499
+      "Ohio Power (AEP Ohio)": 10.499
      }
     },
     {
@@ -25,7 +25,7 @@
      "prices": {
       "The Illuminating Company (FirstEnergy)": 10.299,
       "Ohio Edison (FirstEnergy)": 10.299,
-      "AEP Ohio": 10.599
+      "Ohio Power (AEP Ohio)": 10.599
      }
     },
     {
@@ -166,7 +166,7 @@
   {
    "town": "Reynoldsburg",
    "program": "NOPEC",
-   "utility": "AEP Ohio",
+   "utility": "Ohio Power (AEP Ohio)",
    "status": "program",
    "conf": "high",
    "source": "https://www.nopec.org/newsroom/post/reynoldsburg-joins-nopec",
@@ -267,7 +267,7 @@
   {
    "town": "Canton",
    "program": "City of Canton (Dynegy)",
-   "utility": "AEP Ohio",
+   "utility": "Ohio Power (AEP Ohio)",
    "status": "program",
    "conf": "high",
    "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Canton",
@@ -358,7 +358,7 @@
   {
    "town": "Grove City",
    "program": "City of Grove City (Dynegy)",
-   "utility": "AEP Ohio",
+   "utility": "Ohio Power (AEP Ohio)",
    "status": "program",
    "conf": "med",
    "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Grove-City",
@@ -370,7 +370,7 @@
   {
    "town": "Newark",
    "program": "Licking County (Dynegy)",
-   "utility": "AEP Ohio",
+   "utility": "Ohio Power (AEP Ohio)",
    "status": "program",
    "conf": "med",
    "source": "https://www.dynegy.com/municipal-aggregation/communities-we-serve/ohio/Licking-County-Newark",
@@ -383,7 +383,7 @@
   {
    "town": "Columbus",
    "program": "City of Columbus (AEP Energy)",
-   "utility": "AEP Ohio",
+   "utility": "Ohio Power (AEP Ohio)",
    "status": "program",
    "conf": "high",
    "source": "https://www.aepenergy.com/wp-content/uploads/2026/04/Columbus-OO-Page-FAQs-June-2026.pdf",
@@ -394,7 +394,7 @@
    "note": "No penalty to leave.",
    "muni_electric": {
     "name": "Columbus Division of Power",
-    "text": "If your bill comes from the City of Columbus Division of Power, you can't choose a supplier, so the offers and standard prices on this page don't apply to you. In many parts of the city, homes can choose between AEP Ohio and the Division of Power. Contact the Division of Power to see if your address qualifies.",
+    "text": "If your bill comes from the City of Columbus Division of Power, you can't choose a supplier, so the offers and standard prices on this page don't apply to you. In many parts of the city, homes can choose between Ohio Power (AEP Ohio) and the Division of Power. Contact the Division of Power to see if your address qualifies.",
     "links": [
      [
       "Division of Power questions",
@@ -428,7 +428,7 @@
   {
    "town": "Delaware",
    "program": "City of Delaware (Dynegy)",
-   "utility": "AEP Ohio",
+   "utility": "Ohio Power (AEP Ohio)",
    "status": "unconfirmed",
    "conf": "low",
    "source": "https://www.delawareohio.net/government/city-hall/aggregation",
@@ -467,7 +467,7 @@
   {
    "town": "Dublin",
    "program": "",
-   "utility": "AEP Ohio",
+   "utility": "Ohio Power (AEP Ohio)",
    "status": "none",
    "conf": "low",
    "source": null,
