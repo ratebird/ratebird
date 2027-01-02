@@ -823,7 +823,7 @@ NOPEC_FAQ = [
      'every 2 years for gas and every 3 years for electric. For electric, you can also ask PUCO to put you on its "Do Not Aggregate" list; '
      'for gas, call NOPEC. <a href="{optout}">Source: NOPEC opt-out questions</a>.'),
     ('Was I signed up for NOPEC automatically?',
-     'If your town is a NOPEC member and you never picked your own supplier, you were put in NOPEC\'s standard program automatically. '
+     'If your town is a NOPEC member and you never picked your own supplier, you were probably put in NOPEC\'s standard program automatically (NOPEC lists some exceptions). '
      'Your bill names the supplier in the supply section. <a href="aggregation.html">See which towns we have checked</a>.'),
     ('Does NOPEC charge a fee to leave?',
      'NOPEC lists no early termination fee on its standard, monthly variable, 12-month and 24-month options. '
@@ -841,30 +841,23 @@ def _std_cell(u):
 
 
 def _nopec_answer(u, vals, gas):
-    """One plain sentence per utility: how many of NOPEC's options are below today's standard price."""
+    """One short line per utility (search lead): the verdict in bold, linking to that utility's row. Details stay in the table."""
     d = u.get('def')
     lab = E(u['label'])
     if not d:
-        return f'<li><b>{lab}:</b> the standard price is not posted today, so we can\'t compare it.</li>'
+        return f'<li><a href="#n-{u["slug"]}">{lab}</a>: no standard price posted today to compare.</li>'
     nxt, per, st = change_info(u)
-    late = (f' That price ended {(nxt - _dt.timedelta(days=1)):%B %-d, %Y}, and the new one is not posted yet.'
-            if st == 'late' and nxt else '')
+    late = st == 'late' and nxt
     v = [x if gas else x / 100 for x in vals]
     below = [c for c, x in zip(NOPEC_CMP['cols'], v) if x < d - 1e-9]
-    fmt = lambda x: price(x, u)
-    ref = f'the last posted standard price ({fmt(d)})' if late else f'the standard price today ({fmt(d)})'
     if not below:
-        head = f'none of NOPEC\'s four options is below {ref}'
+        verdict = 'none of the four is lower'
     elif len(below) == 4:
-        head = f'all four of NOPEC\'s options are below {ref}'
+        verdict = 'all four are lower'
     else:
-        head = (f'{len(below)} of NOPEC\'s four options {"is" if len(below) == 1 else "are"} below {ref}: '
-                + ', '.join(b.lower() for b in below))
-    lo = lowest(u)
-    sup = (f' The lowest fixed supplier offer of 6 months or more on PUCO\'s chart is {fmt(lo["p"])} ({E(lo["s"])}, {lo["term"]} months).'
-           if lo else '')
-    sup = sup or ' No fixed supplier offer of 6 months or more on PUCO\'s chart is below it today.'
-    return f'<li><b>{lab}:</b> {head}.{late}{sup}</li>'
+        verdict = f'{len(below)} of 4 {"is" if len(below) == 1 else "are"} lower ({", ".join(b.lower() for b in below)})'
+    ref = 'than the last posted standard price, which ended ' + f'{(nxt - _dt.timedelta(days=1)):%b %-d}' if late else 'than the standard price today'
+    return f'<li><a href="#n-{u["slug"]}">{lab}</a>: <b>{verdict}</b> {ref} ({price(d, u)}).</li>'
 
 
 NOPEC_CMP = AGG['councils']['NOPEC']['compare']
@@ -884,7 +877,7 @@ def nopec_page():
             lo = lowest(u)
             cells = [_std_cell(u)] + [price(x if gas else x / 100, u) for x in vals] + [
                 f"{price(lo['p'], u)}<span class=\"sm\">{E(lo['s'])}, {lo['term']} months</span>" if lo else 'None below the standard price']
-            out += (f'<tr><td><b><a href="{u["slug"]}.html">{E(u["label"])}</a></b></td>'
+            out += (f'<tr id="n-{u["slug"]}"><td><b><a href="{u["slug"]}.html">{E(u["label"])}</a></b></td>'
                     + ''.join(f'<td class="n">{x}</td>' for x in cells) + '</tr>')
             ans += _nopec_answer(u, vals, gas)
         return out, ans
@@ -893,8 +886,8 @@ def nopec_page():
     grows, gans = rows('gas', True)
     cols = f'<th>Utility</th><th class="n">Utility standard price today</th>{heads}<th class="n">Lowest fixed supplier offer, 6+ months</th></tr></thead><tbody>'
     optout = c['src_optout']
-    body = f'''<h2>The short answer, by utility</h2>
-<p>It depends on your utility and which NOPEC option you are in. From today's prices:</p>
+    body = f'''<h2>The short answer</h2>
+<p>How many of NOPEC's four options cost less than your utility's standard price, from today's prices:</p>
 <ul>{eans}{gans}</ul>
 <p class="note">NOPEC's monthly variable option is set 6% below the electric Price to Compare, or $0.002/ccf below the gas standard price, so it moves when those do. NOPEC says enrollment in it is limited. Members join the standard program automatically.</p>
 <h2 id="electric">NOPEC electric prices vs your utility</h2>
