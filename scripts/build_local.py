@@ -66,15 +66,16 @@ def short(name):
 
 def ulabel(u):
     n = short(u['name'])
-    if u['name'].startswith('National Fuel'):
-        return u['name']  # new name since Oct 2026: keep 'formerly CenterPoint' visible
+    if u['name'].startswith(('National Fuel', 'Ohio Power')):
+        return u['name']  # new names since Oct 2026; keep the old name visible because people still search it
     if n == 'Duke Energy Ohio':
         n += ' (electric)' if u['cat'] == 'electric' else ' (gas)'
     return n
 
 
 for u in DATA['utilities']:
-    base = 'centerpoint-energy-ohio' if u['name'].startswith('National Fuel') else slug(u['name'])  # keep the address Google knows
+    base = ('centerpoint-energy-ohio' if u['name'].startswith('National Fuel') else 'aep-ohio' if u['name'].startswith('Ohio Power')
+            else slug(u['name']))  # keep the address Google knows
     u['slug'] = base + ('-electricity-rates' if u['cat'] == 'electric' else '-rates')
     u['label'] = ulabel(u)
 UBY = {u['name']: u for u in DATA['utilities']}
@@ -166,8 +167,21 @@ ICON = {
 }
 
 
+def first_mention(body):
+    # Search lead 2027-01-01: first mention on a page is 'Ohio Power Company (formerly AEP Ohio)', then the short label.
+    if 'formerly AEP Ohio' in body:
+        return body
+    parts = re.split(r'(<[^>]*>)', body)
+    for i, t in enumerate(parts):
+        if not t.startswith('<') and 'Ohio Power (AEP Ohio)' in t:
+            parts[i] = t.replace('Ohio Power (AEP Ohio)', 'Ohio Power Company (formerly AEP Ohio)', 1)
+            break
+    return ''.join(parts)
+
+
 def page(path, title, desc, h1, sub, body, cur=None, crumbs=(), faq=()):
     up = '../' * path.count('/')
+    body = first_mention(body)
     ld = _jsonld(path, crumbs, faq)
     if faq:
         body += faq_html(faq)
@@ -351,6 +365,12 @@ def price_change_faq(u):
             '<a href="gas-price-history.html">Ohio gas prices since 2020</a>.')
 
 
+OHIO_POWER_NOTE = ('<p class="note">Ohio Power Company (formerly AEP Ohio): AEP Ohio changed its name. Bills show Ohio Power Company '
+                   'from October 2026, and you don\'t need to do anything (<a href="https://puco.ohio.gov/news/aep-ohio-is-now-ohio-power-company">PUCO</a>). '
+                   'The company says rates, account numbers and phone numbers stay the same '
+                   '(<a href="https://www.aepohio.com/company/news/view?releaseID=12277">Ohio Power</a>).</p>\n')
+
+
 def utility_page(u):
     b = best(u)
     d = u.get('def')
@@ -392,7 +412,9 @@ def utility_page(u):
         title = f"{name} Price to Compare & Electric Supplier Rates"
     else:
         title = f"{name}{'' if 'Gas' in name else ' Gas'} Price to Compare & Supplier Rates"
-    if len(title) <= 60:
+    if u['name'].startswith('Ohio Power'):
+        title = 'Ohio Power (AEP Ohio) Price to Compare & Supplier Rates'  # Search lead 2027-01-01 (name correction)
+    if len(title) <= 60 or u['name'].startswith('Ohio Power'):
         title += ' | Ratebird'
     _n, _p, _st = change_info(u)
     std_txt = (f"{price(d, u)} through {(_n - _dt.timedelta(days=1)):%b %-d}; new price not posted yet" if d and _st == 'late' and _n
@@ -400,6 +422,9 @@ def utility_page(u):
     desc = (f"{name} {kind} {std_name(u)}: {std_txt}. Compare it with every supplier offer on PUCO's Apples to Apples chart"
             + (f", lowest fixed {price(lo['p'], u)}" if (lo := lowest(u)) else '') + ". Updated daily.")
     h1 = f"{E(name)} {kind} rates today"
+    if u['name'].startswith('Ohio Power'):
+        h1 = 'Ohio Power Company (AEP Ohio) electricity rates today'
+        body = OHIO_POWER_NOTE + body
     sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {DAY}."
     sn = std_name(u)
     faq = [
@@ -1131,7 +1156,7 @@ def changes_page(files):
 {CONTRACT_JS}
 <p class="cta"><a class="btn" href="../">Check my electric rate</a> <a class="btn" href="../gas.html">Check my gas rate</a></p>'''
     return page('ohio/price-changes.html', 'When Does My Electric or Gas Price Change? Ohio Price to Compare Dates | Ratebird',
-                "The date each Ohio utility's Price to Compare or Standard Choice Offer changes next, today's price, and a free calendar download with reminders. AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge, National Fuel (formerly CenterPoint).",
+                "The date each Ohio utility's Price to Compare or Standard Choice Offer changes next, today's price, and a free calendar download with reminders. Ohio Power (AEP Ohio), FirstEnergy, Duke, AES, Columbia Gas, Enbridge, National Fuel (formerly CenterPoint).",
                 'When does my price change next?', f"The date each Ohio utility's standard electric or gas price changes, with a calendar reminder for each. Updated {DAY}.",
                 body, crumbs=[('Ohio rates', './'), ('Price changes', None)])
 
@@ -1188,7 +1213,7 @@ def bill_page():
 <h2>By utility</h2>
 <div class="boxes">{cards}</div>'''
     return page('bill.html', 'Where to Find Your Electric or Gas Rate on Your Ohio Bill | Ratebird',
-                'How to find your usage, your supply rate and the Price to Compare on an Ohio electric or natural gas bill, with notes for AEP Ohio, FirstEnergy, Duke, AES, Columbia Gas, Enbridge and National Fuel (formerly CenterPoint).',
+                'How to find your usage, your supply rate and the Price to Compare on an Ohio electric or natural gas bill, with notes for Ohio Power (AEP Ohio), FirstEnergy, Duke, AES, Columbia Gas, Enbridge and National Fuel (formerly CenterPoint).',
                 'Where to find your rate on your bill', 'Three numbers on your bill tell you if you are overpaying. Here is where to find them.', body)
 
 

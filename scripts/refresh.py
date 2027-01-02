@@ -10,7 +10,7 @@ from http.cookiejar import CookieJar
 OUT = sys.argv[1] if len(sys.argv) > 1 else "data.json"
 BASE = "https://energychoice.ohio.gov/ApplesToApplesComparision.aspx?Category={cat}&TerritoryId={tid}&RateCode=1"
 UTILS = [
-    ("Electric", 2, "AEP Ohio", "Columbus, central & southern Ohio"),
+    ("Electric", 2, "Ohio Power (AEP Ohio)", "Columbus, central & southern Ohio"),
     ("Electric", 7, "Ohio Edison (FirstEnergy)", "Akron, Youngstown, northeast & central Ohio"),
     ("Electric", 6, "The Illuminating Company (FirstEnergy)", "Cleveland area"),
     ("Electric", 3, "Toledo Edison (FirstEnergy)", "Toledo area"),

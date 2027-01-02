@@ -18,7 +18,7 @@ from shapely.geometry import shape
 from shapely.strtree import STRtree
 
 src = sys.argv[1]
-ELEC = {"AEP Ohio": "AEP Ohio", "Ohio Edison": "Ohio Edison (FirstEnergy)",
+ELEC = {"AEP Ohio": "Ohio Power (AEP Ohio)", "Ohio Edison": "Ohio Edison (FirstEnergy)",
         "The Illuminating Company": "The Illuminating Company (FirstEnergy)",
         "Toledo Edison": "Toledo Edison (FirstEnergy)",
         "Duke Energy Ohio": "Duke Energy Ohio", "AES Ohio": "AES Ohio"}
