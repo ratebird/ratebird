@@ -1,0 +1,30 @@
+name: IndexNow ping
+# After new pages reach main, tell Bing (and the other IndexNow engines) which pages' visible text changed.
+# Report-only: it never fails. DuckDuckGo and Yahoo use Bing's results.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Daily offer refresh", "Rebuild generated pages", "Internet provider refresh"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+jobs:
+  ping:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send changed pages to IndexNow
+        run: python scripts/indexnow.py
