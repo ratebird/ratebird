@@ -80,7 +80,7 @@ def check(net, get=fetch):
             missing |= {norm(x) for x in exp.get("prices", [])} - found
             gone_text += [f'"{x}" on {u}' for x in exp.get("text", []) if x not in t]
         # our own notes ("$X after", "listed price $X") must be on the pages too
-        if seen:
+        if seen and not bad:  # with a page unread, its amounts can't be judged missing
             missing |= ours(p) - seen
         want = {norm(x) for e in pages.values() for x in e.get("prices", [])} | ours(p)
         new = sorted(seen - want, key=float)
