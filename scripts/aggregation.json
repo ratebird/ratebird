@@ -64,7 +64,53 @@
      "checked": "2027-01-01"
     }
    ],
-   "url_gas": "https://www.nopec.org/residents/pricingrates/gas-pricing/columbia-gas-of-ohio"
+   "url_gas": "https://www.nopec.org/residents/pricingrates/gas-pricing/columbia-gas-of-ohio",
+   "compare": {
+    "checked": "2027-01-01",
+    "cols": [
+     "Standard",
+     "Monthly variable",
+     "12-month fixed",
+     "24-month fixed"
+    ],
+    "electric": {
+     "The Illuminating Company (FirstEnergy)": [
+      10.399,
+      10.5633,
+      10.299,
+      10.599
+     ],
+     "Ohio Edison (FirstEnergy)": [
+      10.399,
+      10.4031,
+      10.299,
+      10.599
+     ],
+     "Ohio Power (AEP Ohio)": [
+      10.499,
+      9.5734,
+      10.599,
+      10.899
+     ]
+    },
+    "gas": {
+     "Columbia Gas of Ohio": [
+      0.659,
+      0.531,
+      0.645,
+      0.625
+     ],
+     "Enbridge Gas Ohio (formerly Dominion)": [
+      0.549,
+      0.3949,
+      0.495,
+      0.475
+     ]
+    },
+    "src_electric": "https://nopec.org/residents/pricingrates/electric-pricing",
+    "src_gas": "https://nopec.org/residents/pricingrates/gas-pricing",
+    "src_optout": "https://nopec.org/frequently-asked-questions/general-opt-out-faqs"
+   }
   },
   "SOPEC": {
    "full": "Sustainable Ohio Public Energy Council",

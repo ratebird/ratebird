@@ -808,7 +808,112 @@ def town_block(name):
     if not t:
         return (h + f'<p>We have not checked {E(name)} yet. Many Ohio towns have a program, and residents are signed up '
                 'automatically unless they picked their own supplier.</p>' + how + more)
+    if t.get('program') == 'NOPEC':
+        more = '<p><a href="nopec.html">Is NOPEC cheaper? NOPEC vs your utility</a> · <a href="aggregation.html">All town programs we have checked</a></p>'
     return h + town_status(t) + _gas_line(t) + ('' if t['status'] in ('municipal', 'paused', 'ended') else how) + more
+
+
+# ---------- ohio/nopec.html (search lead spec, 2027-01-01) ----------
+# NOPEC's four options next to today's standard price and the lowest fixed supplier offer. Plain comparison:
+# no price is called good or bad. NOPEC prices are hand-kept in aggregation.json (no auto-fetching nopec.org).
+NOPEC_FAQ = [
+    ('How do I opt out of NOPEC?',
+     'Return the opt-out form in your enrollment letter, or call NOPEC at <a href="tel:+18556673201">855-667-3201</a>. '
+     'NOPEC says there is no fee to opt out. If you opt out and stay on your utility\'s standard price, you need to opt out again '
+     'every 2 years for gas and every 3 years for electric. For electric, you can also ask PUCO to put you on its "Do Not Aggregate" list; '
+     'for gas, call NOPEC. <a href="{optout}">Source: NOPEC opt-out questions</a>.'),
+    ('Was I signed up for NOPEC automatically?',
+     'If your town is a NOPEC member and you never picked your own supplier, you were put in NOPEC\'s standard program automatically. '
+     'Your bill names the supplier in the supply section. <a href="aggregation.html">See which towns we have checked</a>.'),
+    ('Does NOPEC charge a fee to leave?',
+     'NOPEC lists no early termination fee on its standard, monthly variable, 12-month and 24-month options. '
+     'A supplier you pick on your own may have one, so check before you switch.'),
+]
+
+
+def _std_cell(u):
+    if not u.get('def'):
+        return 'Not posted'
+    nxt, per, st = change_info(u)
+    end = f'{(nxt - _dt.timedelta(days=1)):%b %-d, %Y}' if nxt else ''
+    return price(u['def'], u) + (f'<span class="sm">through {end}</span>' if st == 'posted' and nxt else
+                                 f'<span class="sm">ended {end}, new price not posted yet</span>' if st == 'late' and nxt else '')
+
+
+def _nopec_answer(u, vals, gas):
+    """One plain sentence per utility: how many of NOPEC's options are below today's standard price."""
+    d = u.get('def')
+    lab = E(u['label'])
+    if not d:
+        return f'<li><b>{lab}:</b> the standard price is not posted today, so we can\'t compare it.</li>'
+    nxt, per, st = change_info(u)
+    late = (f' That price ended {(nxt - _dt.timedelta(days=1)):%B %-d, %Y}, and the new one is not posted yet.'
+            if st == 'late' and nxt else '')
+    v = [x if gas else x / 100 for x in vals]
+    below = [c for c, x in zip(NOPEC_CMP['cols'], v) if x < d - 1e-9]
+    fmt = lambda x: price(x, u)
+    ref = f'the last posted standard price ({fmt(d)})' if late else f'the standard price today ({fmt(d)})'
+    if not below:
+        head = f'none of NOPEC\'s four options is below {ref}'
+    elif len(below) == 4:
+        head = f'all four of NOPEC\'s options are below {ref}'
+    else:
+        head = (f'{len(below)} of NOPEC\'s four options {"is" if len(below) == 1 else "are"} below {ref}: '
+                + ', '.join(b.lower() for b in below))
+    lo = lowest(u)
+    sup = (f' The lowest fixed supplier offer of 6 months or more on PUCO\'s chart is {fmt(lo["p"])} ({E(lo["s"])}, {lo["term"]} months).'
+           if lo else '')
+    sup = sup or ' No fixed supplier offer of 6 months or more on PUCO\'s chart is below it today.'
+    return f'<li><b>{lab}:</b> {head}.{late}{sup}</li>'
+
+
+NOPEC_CMP = AGG['councils']['NOPEC']['compare']
+
+
+def nopec_page():
+    c = NOPEC_CMP
+    tbl = '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr>'
+    heads = ''.join(f'<th class="n">NOPEC {E(x.lower())}</th>' for x in c['cols'])
+
+    def rows(group, gas):
+        out, ans = '', ''
+        for un, vals in c[group].items():
+            u = UBY.get(un)
+            if not u:
+                continue
+            lo = lowest(u)
+            cells = [_std_cell(u)] + [price(x if gas else x / 100, u) for x in vals] + [
+                f"{price(lo['p'], u)}<span class=\"sm\">{E(lo['s'])}, {lo['term']} months</span>" if lo else 'None below the standard price']
+            out += (f'<tr><td><b><a href="{u["slug"]}.html">{E(u["label"])}</a></b></td>'
+                    + ''.join(f'<td class="n">{x}</td>' for x in cells) + '</tr>')
+            ans += _nopec_answer(u, vals, gas)
+        return out, ans
+
+    erows, eans = rows('electric', False)
+    grows, gans = rows('gas', True)
+    cols = f'<th>Utility</th><th class="n">Utility standard price today</th>{heads}<th class="n">Lowest fixed supplier offer, 6+ months</th></tr></thead><tbody>'
+    optout = c['src_optout']
+    body = f'''<h2>The short answer, by utility</h2>
+<p>It depends on your utility and which NOPEC option you are in. From today's prices:</p>
+<ul>{eans}{gans}</ul>
+<p class="note">NOPEC's monthly variable option is set 6% below the electric Price to Compare, or $0.002/ccf below the gas standard price, so it moves when those do. NOPEC says enrollment in it is limited. Members join the standard program automatically.</p>
+<h2 id="electric">NOPEC electric prices vs your utility</h2>
+<p class="note small swipe">Swipe the tables to see all four NOPEC options.</p>
+{tbl}{cols}{erows}</tbody></table></div>
+<h2 id="gas">NOPEC gas prices vs your utility</h2>
+{tbl}{cols}{grows}</tbody></table></div>
+<p class="note small">Utility standard prices and supplier offers are today's, from PUCO's Apples to Apples charts, and change on their own schedule. NOPEC prices checked {nice(c['checked'])}. NOPEC's standard program is variable. Check the term and any fee before you switch.</p>
+<h2 id="opt-out">How to opt out of NOPEC</h2>
+<p>Return the opt-out form in your enrollment letter, or call NOPEC at <a href="tel:+18556673201">855-667-3201</a>. NOPEC says there is no fee. After you leave, you can pick another supplier or stay on your utility's standard price. If you stay with the utility, you need to opt out again every 2 years for gas and every 3 years for electric.</p>
+<p class="cta"><a class="btn" href="../">Compare electric offers</a> <a class="btn" href="../gas.html">Compare gas offers</a> <a class="btn" href="aggregation.html">Other town programs</a></p>
+<p class="note small">Sources: <a href="{c['src_electric']}">NOPEC electric prices</a>, <a href="{c['src_gas']}">NOPEC gas prices</a>, <a href="{optout}">NOPEC opt-out questions</a>.</p>'''
+    faq = [(q, a.replace('{optout}', optout)) for q, a in NOPEC_FAQ]
+    return page('ohio/nopec.html', 'Is NOPEC Cheaper? NOPEC Rates vs Ohio Edison and The Illuminating Company | Ratebird',
+                "NOPEC's standard, monthly, 12-month and 24-month prices next to today's standard price from Ohio Edison, "
+                'The Illuminating Company, Ohio Power (AEP Ohio), Columbia Gas and Enbridge, plus how to opt out.',
+                'Is NOPEC cheaper than your utility?',
+                f"NOPEC's four electric and gas options next to your utility's standard price and the lowest fixed supplier offer. Updated {DAY}.",
+                body, crumbs=[('Ohio rates', './'), ('Town programs', 'aggregation.html'), ('NOPEC', None)], faq=faq)
 
 
 def aggregation_page():
@@ -847,6 +952,7 @@ def aggregation_page():
             '<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t ag" id="aggt"><thead><tr><th>Town</th><th>Program and utility</th><th>Price</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>'
             f'<h2>NOPEC prices</h2><p>{E(n["full"])}. {E(n["note"])}</p><ul>{"".join(_nopec_lines())}</ul>'
+            '<p><a class="btn" href="nopec.html">Is NOPEC cheaper? All four NOPEC options vs your utility, and how to opt out</a></p>'
             + ''.join(f'<p>NOPEC gas ({E(UBY[g["utility"]]["label"])}): ${g["price"]:.3f}/ccf, {E(g["term"])}. That is {_vs_std(g["price"], g["utility"], True)}. <a href="{E(g["url"])}">Source</a>.</p>' for g in n["gas"]) +
             '<p class="note small">Green Community Choice is offered only in Cleveland Heights, Lakewood, Olmsted Township, Richmond Heights and South Euclid.</p>'
             f'<p class="note small">Sources: <a href="{n["url"]}">NOPEC prices</a>, <a href="{AGG["councils"]["Dynegy"]["url"]}">Dynegy\'s Ohio town list</a> and the program pages linked on each city page. Checked {nice(AGG["checked"])}. '
@@ -901,7 +1007,7 @@ def high_bill_page():
 def main():
     OUT.mkdir(exist_ok=True)
     pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files()), 'aggregation.html': aggregation_page(),
-             'gas-price-history.html': gas_history_page(), 'why-is-my-bill-so-high.html': high_bill_page()}
+             'gas-price-history.html': gas_history_page(), 'why-is-my-bill-so-high.html': high_bill_page(), 'nopec.html': nopec_page()}
     for u in DATA['utilities']:
         pages[u['slug'] + '.html'] = utility_page(u)
     for c in CITIES:
