@@ -304,7 +304,7 @@ def save_line(u):
     if ended(u):
         return ended_line(u) + f' <a href="{alerts_url(u)}">Get a free alert</a> when it is posted.'
     if not b:
-        return no_pick(u) + ' Sign up for a free alert and we will tell you when one does.' if d else f'No fixed offer for 6 months or more is posted for {E(u["label"])} today.'
+        return no_pick(u) + ' Free alerts can let you know if one does.' if d else f'No fixed offer for 6 months or more is posted for {E(u["label"])} today.'
     t = f'{pick_label(b)}: {price(b["p"], u)} from {E(b["s"])}, {b["term"]} months'
     if d and b['p'] < d:
         return t + f', about {savings(d - b["p"], b, u)} than the standard price at {USAGE[u["cat"]]} {u["unit"]} a month.'
@@ -431,7 +431,7 @@ def utility_page(u):
     q = f'?u={E(u["name"])}'
     stdname = 'Price to Compare' if u['cat'] == 'electric' else f'{std_name(u)} (the gas "price to compare")'
     boxes = f'''<div class="boxes">
-<div class="box"><h2>Standard price</h2><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you never picked a supplier. Your bill calls it the {stdname}.{f' <b>This price ended {ended(u)}</b>, and the new one is not posted yet.' if ended(u) else ''}</p></div>
+<div class="box"><h2>Standard price</h2><div class="big">{price(d, u) if d else 'Not posted'}</div><p>What {E(u['label'])} charges if you haven't picked a supplier and aren't in a town program. Your bill calls it the {stdname}.{f' <b>This price ended {ended(u)}</b>, and the new one is not posted yet.' if ended(u) else ''}</p></div>
 <div class="box best"><h2>{pick_label(b) if b and not ended(u) else 'Our pick'}</h2>{f'<div class="big">New price coming</div><p>Until the new standard price is posted, we can\'t say whether a fixed offer beats it. <a href="{alerts_url(u)}">Get a free alert</a> when it is posted, or check the rate on your bill below.</p>' if ended(u) else f'<div class="big">{price(b["p"], u)}</div><p>{E(b["s"])}, fixed for {b["term"]} months{", " + money(b["etf"]) + " to cancel" if b.get("etf") else ", no cancel fee"}.' + (f' About {savings(d - b["p"], b, u)} than the standard price, at {USAGE[u["cat"]]} {u["unit"]}/mo.' if d and b["p"] < d else ' Not below the standard price today.') + '</p>' if b else (f'<div class="big">Nothing fixed beats it</div><p>{no_pick(u)} <a href="{alerts_url(u)}">Get a free alert</a> when that changes.</p>' if d else '<p>None today.</p>')}</div>
 <div class="box"><h2>Offers today</h2><div class="big">{n_all}</div><p>{n_beat} {"are below the standard price that ended " + ended(u) if ended(u) else "beat the standard price today"}, counting monthly fees.</p></div>
 </div>
@@ -454,7 +454,7 @@ def utility_page(u):
 {chart(u)}
 {clinks}
 <h2>How to switch</h2>
-<p>Switching changes only who supplies your {kind}. {E(u['label'])} still delivers it, reads your meter, sends your bill and handles outages, and delivery charges stay the same. Before you sign up, check the price, whether it's fixed, the term, any cancel or monthly fee, and what you pay after the term ends. <a href="../bill.html">Where to find your rate on your bill</a>.</p>'''
+<p>Switching changes only who supplies your {kind}. {E(u['label'])} still delivers it, reads your meter and handles outages, and it sets the delivery charges, not the supplier. You may get one bill from the utility or a separate one from the supplier. Before you sign up, check the price, whether it's fixed, the term, any cancel or monthly fee, and what you pay after the term ends. <a href="../bill.html">Where to find your rate on your bill</a>.</p>'''
     # Search lead 2027-01-01: titles about 60 characters, no daily offer count; people search "price to compare",
     # also for gas. No "(electric)"/"(gas)" tag after the name.
     name = re.sub(r'\s*\((electric|gas)\)$', '', u['label'])
@@ -475,17 +475,17 @@ def utility_page(u):
     if u['name'].startswith('Ohio Power'):
         h1 = 'Ohio Power Company (AEP Ohio) electricity rates today'
         body = body.replace('<p class="cta">', OHIO_POWER_NOTE + '<p class="cta">', 1)  # below the price card (search lead)
-    sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every morning. Updated {DAY}."
+    sub = f"{E(u['area'])}. Every supplier offer on PUCO's Apples to Apples chart, checked every day. Updated {DAY}."
     sn = std_name(u)
     faq = [
         (f"What is {u['label']}'s {sn} right now?",
-         f"{price(d, u) if d else 'Not posted today'} for {kind} supply. It's what {E(u['label'])} charges if you never picked a supplier.{std_until(u) if d else ''} "
+         f"{price(d, u) if d else 'Not posted today'} for {kind} supply. It's what {E(u['label'])} charges if you haven't picked a supplier and aren't in a town program.{std_until(u) if d else ''} "
          f'See <a href="price-changes.html">when Ohio prices change next</a>.'),
         (f"Can I pay less than {u['label']}'s standard price?",
          (f"{save_line(u)} " if ended(u) else f"{n_beat} of the {n_all} supplier offers on PUCO's chart beat it today, counting monthly fees. {save_line(u)} ")
          + 'Always check the term, any cancel fee and what you pay after the term ends. ' + VERIFY),
         (f"Will {u['label']} still deliver my {kind} if I switch?",
-         f"Yes. {E(u['label'])} still delivers it, reads your meter, sends your bill and handles outages. Only the supply price changes."),
+         f"Yes. {E(u['label'])} still delivers it, reads your meter and handles outages. You may get one bill from the utility or a separate one from the supplier. Only the supply price changes."),
     ]
     if cs:
         faq.append((f"Which Ohio cities does {u['label']} serve?",
@@ -496,7 +496,7 @@ def utility_page(u):
         faq.append(pc)
     if u['cat'] == 'electric':
         faq.append(('Is my town already buying my electricity?',
-                    'Many Ohio towns buy power for residents as a group, and you are signed up automatically unless you picked a supplier. '
+                    'Many Ohio towns buy power for residents as a group. In most of these programs, eligible homes are signed up automatically unless they opt out. '
                     '<a href="aggregation.html">See the town programs we have checked</a>.'))
     return page(f"ohio/{u['slug']}.html", title, desc, h1, sub, body, cur=u['cat'],
                 crumbs=[('Ohio rates', './'), (u['label'], None)], faq=faq)
@@ -712,7 +712,7 @@ def city_page(c):
     if ue:
         faq.append((f"What is the electric Price to Compare in {c['name']}?",
                     ' '.join(f"{E(u['label'])}: {price(u['def'], u)}.{std_until(u)}" for u in ue if u.get('def')) or 'Not posted today.'))
-        faq.append((f"Can I save on electricity in {c['name']}?",
+        faq.append((f"Are there offers below the standard price in {c['name']}?",
                     ' '.join((f"For {E(u['label'])} customers, {beat_text(u)}" if mu else f"{E(u['label'])}: {beat_text(u)}") + save_line(u) for u in ue) + ' ' + VERIFY))
     if ug:
         faq.append((f"Who supplies natural gas in {c['name']}?",
@@ -1042,11 +1042,11 @@ def high_bill_page():
 <div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Appliance</th><th class="n">kWh a month</th></tr></thead><tbody>{tr}</tbody></table></div>
 <p class="note small">Source: <a href="{occ_w}">Ohio Consumers' Counsel, "Watts driving your electric bill"</a>. Estimates; your home can differ.</p>
 <h2 id="price">2. What price are you paying for the supply?</h2>
-<p>The supply price is the only part of the bill you can shop for. <a href="../bill.html">Find your supply rate on your bill</a>, then compare it with every offer for your utility: <a href="../">electric</a> or <a href="../gas.html">gas</a>. If you never picked a supplier, you pay your utility's standard price, which changes on its own schedule: see <a href="price-changes.html">when prices change</a>. If your town buys power for residents, <a href="aggregation.html">see the town programs</a>.</p>
+<p>The supply price is the only part of the bill you can shop for. <a href="../bill.html">Find your supply rate on your bill</a>, then compare it with every offer for your utility: <a href="../">electric</a> or <a href="../gas.html">gas</a>. If you haven't picked a supplier and aren't in a town program, you pay your utility's standard price, which changes on its own schedule: see <a href="price-changes.html">when prices change</a>. If your town buys power for residents, <a href="aggregation.html">see the town programs</a>.</p>
 <h2 id="estimated">3. Was the meter read, or estimated?</h2>
 <p>Utilities sometimes estimate a reading, then correct it at the next actual reading, so a low bill can be followed by a high one. Ohio gas utilities must read your meter at least once every 12 months. <a href="{occ_g}">Source: Ohio Consumers' Counsel</a>.</p>
 <h2>Delivery charges</h2>
-<p>Delivery charges pay the utility to bring power or gas to your home. They are the same whichever supplier you choose, so they can't be shopped. They change on their own schedule.</p>
+<p>Delivery charges pay the utility to bring power or gas to your home. Your utility sets them, not the supplier, so they can't be shopped. They change on their own schedule.</p>
 <h2>What is the average electric bill in Ohio?</h2>
 <p>In 2024, the average Ohio home used 846 kWh of electricity a month and paid $135.16 a month, about 15.99¢ per kWh counting supply and delivery together. <a href="{eia}">Source: U.S. Energy Information Administration, 2024</a>.</p>'''
     if TODAY <= WRO_END:
@@ -1308,7 +1308,7 @@ def changes_page(files):
 <p class="note">Dates come from the period each utility prints with its standard price on PUCO's Apples to Apples chart. Gas standard prices are set monthly, so the exact day can differ by a few days. Updated {DAY}.</p>
 <h2>Why the date matters</h2>
 <ul>
-<li><b>If you pay the standard price</b> (you never picked a supplier), your price changes on these dates whether you do anything or not. The new price can be higher or lower. Comparing fixed offers before the date tells you whether locking in a price makes sense.</li>
+<li><b>If you pay the standard price</b> (you haven't picked a supplier and aren't in a town program), your price changes on these dates whether you do anything or not. The new price can be higher or lower. Comparing fixed offers before the date tells you whether locking in a price makes sense.</li>
 <li><b>If you're on a fixed contract</b>, these dates don't change your price, but they change what you should compare against when your contract ends.</li>
 <li><b>If you're on a variable supplier price</b>, the supplier can change it any month. Check the rate on your latest bill against today's offers.</li>
 </ul>
@@ -1340,7 +1340,7 @@ def mock_bill(cat):
     u, rate, ptc = ('kWh', '$0.0950 per kWh', 'Price to Compare: $0.1019 per kWh') if el else ('ccf', '$0.4890 per ccf', 'Standard Choice Offer: $0.5519 per ccf')
     use = '900 kWh used this month' if el else '82 ccf used this month'
     sup = 'Generation: Example Energy LLC' if el else 'Gas supply: Example Gas LLC'
-    dl = 'Delivery charges (same with any supplier)'
+    dl = 'Delivery charges (set by your utility)'
     return f'''<svg class="bill" viewBox="0 0 360 300" role="img" aria-label="Sample {'electric' if el else 'gas'} bill with the usage, supplier rate and standard price marked">
 <rect x="1" y="1" width="358" height="298" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
 <rect x="1" y="1" width="358" height="40" rx="10" fill="var(--panel)"/><text x="16" y="27" class="bt">YOUR {'ELECTRIC' if el else 'GAS'} UTILITY · Account summary</text>
@@ -1366,7 +1366,7 @@ def bill_page():
 <div class="boxes">
 <div class="box"><h3>1 · Your usage</h3><p>How much you used this month, in kWh for electricity or ccf (some gas bills use Mcf). Most bills also chart the last 12 months, so you can use your average.</p></div>
 <div class="box"><h3>2 · Your supply rate</h3><p>The price per kWh or ccf for the power or gas itself. If you picked a supplier, its name and price are in their own section. If you never shopped, this is the utility's standard price.</p></div>
-<div class="box"><h3>3 · The standard price</h3><p>Ohio electric bills print the utility's <b>Price to Compare</b>. Gas utilities call theirs the Standard Choice Offer or gas cost rate. An offer saves you money only if it beats the rate you pay now.</p></div>
+<div class="box"><h3>3 · The standard price</h3><p>Ohio electric bills print the utility's <b>Price to Compare</b>. Gas utilities call theirs the Standard Choice Offer (SCO) or, at Duke, the Standard Service Offer (SSO). An offer costs less only if its price, plus any monthly fee, is lower than what you pay now.</p></div>
 </div>
 <h2>Where they usually are</h2>
 <p class="note">Sample layouts, not real bills. Your utility's bill looks different but has these same parts.</p>
@@ -1384,7 +1384,7 @@ def bill_page():
 def rank_page():
     body = f'''<h2>Where the numbers come from</h2>
 <ul>
-<li><b>Electric and gas offers:</b> the Public Utilities Commission of Ohio's public <a href="https://energychoice.ohio.gov/" target="_blank" rel="noopener">Apples to Apples</a> charts, for all 10 utilities that let you shop. We copy them every morning, about 6:15 AM Eastern. Last update {DAY}.</li>
+<li><b>Electric and gas offers:</b> the Public Utilities Commission of Ohio's public <a href="https://energychoice.ohio.gov/" target="_blank" rel="noopener">Apples to Apples</a> charts, for all 10 utilities that let you shop. We copy them every day. Last update {DAY}.</li>
 <li><b>Standard prices:</b> the Price to Compare or Standard Choice Offer each utility posts on the same charts.</li>
 <li><b>Internet providers:</b> the FCC's <a href="https://broadbandmap.fcc.gov/" target="_blank" rel="noopener">National Broadband Map</a> (data as of {E(nice(ISP.get('as_of', '')))}), which lists every provider for every Ohio address. We count them by ZIP code.</li>
 <li><b>Internet prices:</b> advertised prices from each provider's own website, checked {E(nice(NET.get('checked', '')))} or later (each provider shows its own date). Where a provider only shows prices for a street address, we show none. Prices often rise after a promo period, and our notes say when.</li>
@@ -1637,8 +1637,8 @@ def gas_history_page():
             "Each utility's standard price follows the wholesale price of natural gas, and a new one is set about once a month. "
             'That is why the lines on the chart move in steps. Cold weather, storage and supply can all move it.'),
            ('Is the standard price the whole bill?',
-            'No. These are supply prices per ccf only. Your bill also has delivery charges from your gas utility, which are the same whichever '
-            'supplier you pick, plus taxes. So the supply price is only part of what you pay each month.'),
+            'No. These are supply prices per ccf only. Your bill also has delivery charges from your gas utility (it sets them, not the '
+            'supplier you pick), plus taxes. So the supply price is only part of what you pay each month.'),
            ('Will prices go up?',
             "We don't predict prices. Past prices don't tell you what the next month's will be. A fixed offer locks in a supply price for its "
             'term, and you can <a href="../gas.html">compare fixed offers against today\'s standard price</a>.')]
@@ -1660,7 +1660,7 @@ def gas_history_page():
 <p class="note">Free to use. Please credit Ratebird with a link to this page.</p>
 {GAS_PNG_JS}
 <h2>Sources</h2>
-<ul>{src}<li>Current prices and National Fuel: PUCO's <a href="https://energychoice.ohio.gov/">Apples to Apples</a> chart, which we copy every morning. Updated {DAY}.</li></ul>'''
+<ul>{src}<li>Current prices and National Fuel: PUCO's <a href="https://energychoice.ohio.gov/">Apples to Apples</a> chart, which we copy every day. Updated {DAY}.</li></ul>'''
     return page('ohio/gas-price-history.html', 'Ohio Natural Gas Prices Chart, 2020 to Today | Ratebird',
                 'See what Columbia Gas, Enbridge and Duke have charged for natural gas supply since 2020, from state records. Free chart and download.',
                 'Ohio natural gas prices by month, 2020 to today',

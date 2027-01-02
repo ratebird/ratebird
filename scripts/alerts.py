@@ -333,7 +333,7 @@ def energy_section(cat, u, rate, otype, offers, why, period="weekly", ended=None
     else:
         vs = f"your rate of {per(cat, rate)}" if rate else f"{util}'s standard price of {per(cat, u['def'])}"
         inner += para(f"No {kind}offer on {e(util)} beats {e(vs)} by {round(MIN_SAVE*100)}% or more today. "
-                      f"We check every morning, and your next {period} update will show the latest.")
+                      f"We check every day, and your next {period} update will show the latest.")
         inner += small_link(f"See every {word} offer", page)
     return card(title, inner, tag)
 
@@ -378,7 +378,7 @@ SUBJECTS = {"contract": "Your energy contract ends soon", "promo": "Your interne
 def compose(sections, kinds, period="weekly"):
     if "welcome" in kinds:
         subject = "You're set: Ratebird is watching your rates"
-        hello = ("Thanks for confirming. Every morning we check every Ohio energy offer and the internet "
+        hello = ("Thanks for confirming. Every day we check the Ohio energy offers on the state's charts and the internet "
                  f"providers in your area, and you'll get a {period} update with what we found. "
                  "Here's where things stand today.")
         h1 = "You're all set"
