@@ -749,7 +749,7 @@ def hub():
         d = u.get('def')
         rows += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(u["label"])}</b></a><span class="sm">{"Electric" if u["cat"]=="electric" else "Gas"}</span></td>'
                  f'<td class="n">{price(d, u) if d else "–"}</td><td class="n">{"New price not posted yet" if ended(u) else price(b["p"], u) if b else ("None below standard" if d else "–")}</td><td class="n">{len(u["offers"])}</td></tr>')
-    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a> <a class="btn" href="../questions.html">Utility bill questions, answered</a> <a class="btn" href="why-is-my-bill-so-high.html">Why is my bill so high?</a></p>'
+    body = (f'<p class="cta"><a class="btn" href="price-changes.html">When does my price change next?</a> <a class="btn" href="aggregation.html">Is my town buying my electricity?</a> <a class="btn" href="gas-price-history.html">Ohio gas prices since 2020</a> <a class="btn" href="../questions.html">Utility bill questions, answered</a> <a class="btn" href="rate-increases.html">Are rates going up in 2027?</a> <a class="btn" href="why-is-my-bill-so-high.html">Why is my bill so high?</a></p>'
             f'<h2>By utility</h2><div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t"><thead><tr><th>Utility</th><th class="n">Standard price</th><th class="n">Best fixed offer below standard</th><th class="n">Offers</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<h2>By city</h2><p class="chips">' + ''.join(f'<a href="{slug(c["name"])}.html">{E(c["name"])}</a>' for c in CITIES) + '</p>')
     return page('ohio/index.html', 'Ohio Electric, Gas & Internet Rates by City and Utility | Ratebird',
@@ -1059,10 +1059,106 @@ def high_bill_page():
                 body, crumbs=[('Ohio rates', './'), ('Why is my bill so high?', None)])
 
 
+# ---------- ohio/rate-increases.html (search lead spec, questions-hub-spec.md section 2) ----------
+# Delivery rate cases, checked 2027-01-01 by the search lead. Recheck monthly. Say "requested" for pending cases, never "will".
+RATE_CASES_CHECKED = 'January 1, 2027'
+RATE_CASES = [
+    ('AES Ohio', 'aes-ohio-electricity-rates.html', 'Approved', 'December 16, 2026',
+     'At 1,000 kWh a month: +$2.43 in 2027, +$3.12 in 2028 and +$2.05 in 2029.',
+     [('PUCO', 'https://puco.ohio.gov/news/aes-ohio-rate-case-new-standard-service-offer-process')]),
+    ('Ohio Power (AEP Ohio)', 'aep-ohio-electricity-rates.html', 'Approved', 'April 1, 2026',
+     'Base delivery revenue up $11 million a year (the company asked for $97 million). PUCO gave no figure for a typical home.',
+     [('OCC', 'https://occ.ohio.gov/factsheet/aep-ohio-rate-increase-25-0392-el-air')]),
+    ('Ohio Edison', 'ohio-edison-electricity-rates.html', 'Pending', 'PUCO hearing March 1, 2027',
+     'Requested, at 1,000 kWh a month: about +$4.26 a month more each year, +$12.78 by year 3.',
+     [('OCC', 'https://occ.ohio.gov/factsheet/firstenergy-rate-increase-26-0347-el-air'), ('PUCO', 'https://puco.ohio.gov/news/firstenergy-rate-case-hearings-scheduled-2026')]),
+    ('The Illuminating Company', 'illuminating-company-electricity-rates.html', 'Pending', 'Same case as Ohio Edison',
+     'Requested: about +$5.15 a month more each year, +$15.45 by year 3.',
+     [('OCC', 'https://occ.ohio.gov/factsheet/firstenergy-rate-increase-26-0347-el-air')]),
+    ('Toledo Edison', 'toledo-edison-electricity-rates.html', 'Pending', 'Same case as Ohio Edison',
+     'Requested: about +$5.30 a month more each year, +$15.90 by year 3.',
+     [('OCC', 'https://occ.ohio.gov/factsheet/firstenergy-rate-increase-26-0347-el-air')]),
+    ('Duke Energy Ohio (electric)', 'duke-energy-ohio-electricity-rates.html', 'Pending', 'Settlement December 18, 2026; hearing January 20, 2027',
+     'Settlement, at 1,000 kWh a month: +$6.16. The first request was +$8.32.',
+     [('Duke Energy', 'https://news.duke-energy.com/releases/duke-energy-ohio-reaches-agreement-to-deliver-a-lower-cost-path-to-reliably-power-communities'),
+      ('OCC', 'https://occ.ohio.gov/factsheet/duke-energy-electric-rate-increase-26-0132-el-air')]),
+    ('Enbridge Gas Ohio', 'enbridge-gas-ohio-rates.html', 'Pending', 'Settlement filed September 2026; OCC opposes it',
+     'Requested: about +$7.60 a month.',
+     [('OCC', 'https://occ.ohio.gov/factsheet/enbridge-gas-ohio-rate-increase-25-1097-ga-air')]),
+]
+# Electric supply prices wait for PUCO's January 2027 Prices to Compare (coordinator 2027-01-02): no unofficial figures.
+ELECTRIC_SUPPLY_READY = False
+
+
+def _prev_std(u):
+    """The standard price before today's, from our own daily copy (history.json), or None."""
+    rows = HIST.get(u['name']) or []
+    cur = u.get('def')
+    for r in reversed(rows):
+        if r[1] is not None and abs(r[1] - cur) > 1e-6:
+            return r[1]
+    return None
+
+
+def rate_page():
+    by = {u['name']: u for u in DATA['utilities']}
+    util_slugs = {u['slug'] + '.html' for u in DATA['utilities']}
+    def supply_rows(cat):
+        out = ''
+        for u in DATA['utilities']:
+            if u['cat'] != cat or not u.get('def'):
+                continue
+            prev = _prev_std(u)
+            nxt, per, st = change_info(u)
+            nx = ('Set each month' if st == 'monthly' else f'{nxt:%B %-d, %Y}' if st == 'posted' and nxt else 'New price not posted yet' if st == 'late' else 'Not posted')
+            out += (f'<tr><td><a href="{u["slug"]}.html"><b>{E(re.sub(r" [(](electric|gas)[)]$", "", u["label"]))}</b></a></td>'
+                    f'<td class="n">{price(u["def"], u)}</td><td class="n">{price(prev, u) if prev else "–"}</td><td class="n">{nx}</td></tr>')
+        return out
+    head = '<thead><tr><th>Utility</th><th class="n">Standard price today</th><th class="n">Before that</th><th class="n">Next change</th></tr></thead>'
+    if ELECTRIC_SUPPLY_READY:
+        el = f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t">{head}<tbody>{supply_rows("electric")}</tbody></table></div>'
+    else:
+        el = ('<p class="note"><b>Waiting on PUCO.</b> The January 2027 standard electric prices for Ohio Power, Ohio Edison, The Illuminating Company, '
+              'Toledo Edison and Duke Energy Ohio are not posted yet. This table fills in when PUCO posts them. AES Ohio\'s price runs through May 31, 2027.</p>')
+    gas = f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t">{head}<tbody>{supply_rows("gas")}</tbody></table></div>'
+    rows = ''
+    for name, pg, status, when, change, src in RATE_CASES:
+        assert pg in util_slugs, pg
+        links = ' · '.join('<a href="%s">%s</a>' % (h, E(t)) for t, h in src)
+        rows += (f'<div class="rcase"><h3><a href="{pg}">{E(name)}</a></h3><p class="rst"><b>{status}.</b> {E(when)}</p>'
+                 f'<p>{E(change)}</p><p class="small">Source: {links}</p></div>')
+    faq = [
+        ('Did my utility\'s price go up?',
+         'Look up your utility: each utility page shows today\'s standard price, when it changes next and every supplier offer. '
+         'Electric: <a href="aep-ohio-electricity-rates.html">Ohio Power</a>, <a href="ohio-edison-electricity-rates.html">Ohio Edison</a>, '
+         '<a href="illuminating-company-electricity-rates.html">The Illuminating Company</a>, <a href="toledo-edison-electricity-rates.html">Toledo Edison</a>, '
+         '<a href="duke-energy-ohio-electricity-rates.html">Duke Energy Ohio</a>, <a href="aes-ohio-electricity-rates.html">AES Ohio</a>.'),
+        ('Can I avoid a delivery increase?',
+         'No. Your utility sets the delivery charges, not the supplier, so they are the same whichever supplier you use. The supply price is the part you can shop for.'),
+        ('How do I comment on a rate case?',
+         'PUCO takes public comments on each case online and at local public hearings. Use the case number from the sources above, for example 26-0347-EL-AIR for FirstEnergy\'s three utilities.'),
+    ]
+    body = (f'<p>Your bill has two parts that change separately. The <b>supply</b> price is what you pay for the power or gas itself, and you can shop for it. '
+            f'<b>Delivery</b> charges pay your utility to bring it to your home. PUCO sets them in rate cases, and you can\'t shop for them.</p>'
+            f'<h2 id="supply">Supply prices: the part you can shop for</h2>'
+            f'<h3>Electric</h3>{el}<h3>Natural gas</h3>{gas}'
+            f'<p class="note small">Standard prices from PUCO\'s Apples to Apples charts, updated {DAY}. "Before that" is the last different price in our daily copy, which starts December 20, 2026. '
+            f'See <a href="price-changes.html">when each price changes</a> and <a href="gas-price-history.html">gas prices since 2020</a>.</p>'
+            f'<h2 id="delivery">Delivery rate cases</h2>'
+            f'<p>Monthly change on the delivery part of a typical home\'s bill.</p><div class="rcases">{rows}</div>'
+            f'<p class="note small">Checked {RATE_CASES_CHECKED}. Pending amounts are what the utility requested or agreed to in a settlement; PUCO can change them. '
+            f'Columbia Gas, Duke Energy Ohio gas and National Fuel are not listed yet because we have not checked them.</p>'
+            f'<p class="note small">{E(VERIFY)}</p>')
+    return page('ohio/rate-increases.html', 'Ohio Electric and Gas Rate Increases in 2027, by Utility | Ratebird',
+                'Which Ohio electric and gas utilities are raising rates in 2027: approved and pending delivery rate cases, and today\'s standard supply prices.',
+                'Are Ohio electric and gas rates going up in 2027?', 'Supply and delivery change separately. Here is where each one stands.',
+                body, crumbs=[('Ohio rates', './'), ('Rate increases', None)], faq=faq)
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     pages = {'index.html': hub(), 'price-changes.html': changes_page(calendar_files()), 'aggregation.html': aggregation_page(),
-             'gas-price-history.html': gas_history_page(), 'why-is-my-bill-so-high.html': high_bill_page(), 'nopec.html': nopec_page()}
+             'gas-price-history.html': gas_history_page(), 'why-is-my-bill-so-high.html': high_bill_page(), 'nopec.html': nopec_page(), 'rate-increases.html': rate_page()}
     for u in DATA['utilities']:
         pages[u['slug'] + '.html'] = utility_page(u)
     for c in CITIES:
@@ -1472,7 +1568,7 @@ def questions_page():
              'As of January 1, 2027, requests from FirstEnergy\'s three Ohio utilities and Duke Energy Ohio were still pending. '
              'Your utility sets the delivery charges, not the supplier; the supply price is the part you can shop for. '
              + gone_txt(),
-             ('ohio/price-changes.html', 'When each supply price changes')),
+             ('ohio/rate-increases.html', 'Rate increases by utility')),
             ('gas-prices', 'Why do gas prices change every month?',
              'Most Ohio gas standard prices are set from wholesale natural gas prices and reset each month. '
              'They can swing a lot between winters: see how each utility\'s price has moved since 2020.',

@@ -80,3 +80,6 @@ code{overflow-wrap:anywhere}
 .qa,.qsec>h2,#all{scroll-margin-top:72px}.qa{margin:1.1em 0}.qa h3{font-size:1.1rem;margin:0 0 .3em;text-transform:none;letter-spacing:0;color:inherit}.qa p{margin:.3em 0}
 .qnext{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95em}.qback{color:var(--muted,#5b6773)}
 .qres{margin:0 0 .6em}.qalert{margin-top:2em}
+.rcases{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin:12px 0}
+.rcase{border:1px solid var(--line,#d9dee5);border-radius:10px;padding:12px 14px}
+.rcase h3{margin:0 0 4px;font-size:1.05rem;text-transform:none;letter-spacing:0}.rcase p{margin:4px 0}.rcase .rst{color:var(--mut,#5a6470)}
