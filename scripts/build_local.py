@@ -1061,30 +1061,40 @@ def high_bill_page():
 
 # ---------- ohio/rate-increases.html (search lead spec, questions-hub-spec.md section 2) ----------
 # Delivery rate cases, checked 2027-01-01 by the search lead. Recheck monthly. Say "requested" for pending cases, never "will".
-RATE_CASES_CHECKED = 'January 1, 2027'
+RATE_CASES_CHECKED = 'January 2, 2027'
+_FE = [('OCC', 'https://occ.ohio.gov/factsheet/firstenergy-rate-increase-26-0347-el-air'), ('PUCO', 'https://puco.ohio.gov/news/firstenergy-rate-case-hearings-scheduled-2026')]
+# (category, name, page, status, when, change, sources). Fact-checked by the search lead 2027-01-02
+# (project file ratebird/search/rate-increases-fact-check-2027-01-02.md).
 RATE_CASES = [
-    ('AES Ohio', 'aes-ohio-electricity-rates.html', 'Approved', 'December 16, 2026',
+    ('electric', 'AES Ohio', 'aes-ohio-electricity-rates.html', 'Approved', 'December 16, 2026',
      'At 1,000 kWh a month: +$2.43 in 2027, +$3.12 in 2028 and +$2.05 in 2029.',
      [('PUCO', 'https://puco.ohio.gov/news/aes-ohio-rate-case-new-standard-service-offer-process')]),
-    ('Ohio Power (AEP Ohio)', 'aep-ohio-electricity-rates.html', 'Approved', 'April 1, 2026',
-     'Base delivery revenue up $11 million a year (the company asked for $97 million). PUCO gave no figure for a typical home.',
-     [('OCC', 'https://occ.ohio.gov/factsheet/aep-ohio-rate-increase-25-0392-el-air')]),
-    ('Ohio Edison', 'ohio-edison-electricity-rates.html', 'Pending', 'PUCO hearing March 1, 2027',
-     'Requested, at 1,000 kWh a month: about +$4.26 a month more each year, +$12.78 by year 3.',
-     [('OCC', 'https://occ.ohio.gov/factsheet/firstenergy-rate-increase-26-0347-el-air'), ('PUCO', 'https://puco.ohio.gov/news/firstenergy-rate-case-hearings-scheduled-2026')]),
-    ('The Illuminating Company', 'illuminating-company-electricity-rates.html', 'Pending', 'Same case as Ohio Edison',
-     'Requested: about +$5.15 a month more each year, +$15.45 by year 3.',
-     [('OCC', 'https://occ.ohio.gov/factsheet/firstenergy-rate-increase-26-0347-el-air')]),
-    ('Toledo Edison', 'toledo-edison-electricity-rates.html', 'Pending', 'Same case as Ohio Edison',
-     'Requested: about +$5.30 a month more each year, +$15.90 by year 3.',
-     [('OCC', 'https://occ.ohio.gov/factsheet/firstenergy-rate-increase-26-0347-el-air')]),
-    ('Duke Energy Ohio (electric)', 'duke-energy-ohio-electricity-rates.html', 'Pending', 'Settlement December 18, 2026; hearing January 20, 2027',
+    ('electric', 'Ohio Power (AEP Ohio)', 'aep-ohio-electricity-rates.html', 'Approved', 'April 1, 2026',
+     'Overall delivery revenue down about $58.7 million a year: base rates rose $11 million, and about $105 million in tax credits goes back to customers over 18 months. '
+     'The OCC says higher transmission charges mean most homes still pay more overall.',
+     [('PUCO', 'https://puco.ohio.gov/news/aep-rate-case-2026'), ('OCC', 'https://occ.ohio.gov/factsheet/aep-ohio-rate-increase-25-0392-el-air')]),
+    ('electric', 'Ohio Edison', 'ohio-edison-electricity-rates.html', 'Pending', 'PUCO hearing March 1, 2027',
+     'Requested, at 1,000 kWh a month: +$12.78 by year 3, an average of $4.26 a year. Most of it would come in year 1.', _FE),
+    ('electric', 'The Illuminating Company', 'illuminating-company-electricity-rates.html', 'Pending', 'Same case as Ohio Edison',
+     'Requested, at 1,000 kWh a month: +$15.45 by year 3, an average of $5.15 a year. Most of it would come in year 1.', _FE),
+    ('electric', 'Toledo Edison', 'toledo-edison-electricity-rates.html', 'Pending', 'Same case as Ohio Edison',
+     'Requested, at 1,000 kWh a month: +$15.90 by year 3, an average of $5.30 a year. Most of it would come in year 1.', _FE),
+    ('electric', 'Duke Energy Ohio (electric)', 'duke-energy-ohio-electricity-rates.html', 'Pending', 'Settlement December 18, 2026; hearing January 20, 2027',
      'Settlement, at 1,000 kWh a month: +$6.16. The first request was +$8.32.',
      [('Duke Energy', 'https://news.duke-energy.com/releases/duke-energy-ohio-reaches-agreement-to-deliver-a-lower-cost-path-to-reliably-power-communities'),
       ('OCC', 'https://occ.ohio.gov/factsheet/duke-energy-electric-rate-increase-26-0132-el-air')]),
-    ('Enbridge Gas Ohio', 'enbridge-gas-ohio-rates.html', 'Pending', 'Settlement filed September 2026; OCC opposes it',
-     'Requested: about +$7.60 a month.',
-     [('OCC', 'https://occ.ohio.gov/factsheet/enbridge-gas-ohio-rate-increase-25-1097-ga-air')]),
+    ('gas', 'Columbia Gas of Ohio', 'columbia-gas-of-ohio-rates.html', 'Pending', 'New rates would start January 2028',
+     'Columbia says: no more than 7-8% above what an average home would otherwise pay in 2028, then about 4.6% and 3.8% in the next two years.',
+     [('Columbia Gas', 'https://www.columbiagasohio.com/our-company/about-us/rate-case')]),
+    ('gas', 'Duke Energy Ohio (gas)', 'duke-energy-ohio-gas-rates.html', 'Pending', 'Hearings not announced yet',
+     'Requested: more than $24 a month at 10 Mcf a month.',
+     [('OCC', 'https://www.occ.ohio.gov/factsheet/duke-energy-natural-gas-rate-increase-26-0635-ga-air')]),
+    ('gas', 'Enbridge Gas Ohio', 'enbridge-gas-ohio-rates.html', 'Pending', 'Settlement filed September 2026; OCC opposes it',
+     'Requested: +$7.60 a month on a typical bill (8 Mcf). We have not confirmed the settlement amount.',
+     [('OCC', 'https://occ.ohio.gov/factsheet/enbridge-gas-ohio-rate-increase-25-1097-ga-air'), ('Enbridge', 'https://www.enbridgegas.com/ohio/rate-case-2025')]),
+    ('gas', 'National Fuel (formerly CenterPoint)', 'centerpoint-energy-ohio-rates.html', 'Approved', 'January 7, 2026',
+     'Yearly revenue up about $51.3 million (the company asked for about $99 million). PUCO\'s announcement gives no figure for a typical home.',
+     [('PUCO', 'https://puco.ohio.gov/news/puco-adopts-settlement-agreement-in-centerpoint-distribution-rate-case')]),
 ]
 # Electric supply prices wait for PUCO's January 2027 Prices to Compare (coordinator 2027-01-02): no unofficial figures.
 ELECTRIC_SUPPLY_READY = False
@@ -1121,12 +1131,12 @@ def rate_page():
         el = ('<p class="note"><b>Waiting on PUCO.</b> The January 2027 standard electric prices for Ohio Power, Ohio Edison, The Illuminating Company, '
               'Toledo Edison and Duke Energy Ohio are not posted yet. This table fills in when PUCO posts them. AES Ohio\'s price runs through May 31, 2027.</p>')
     gas = f'<div class="tscroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="t">{head}<tbody>{supply_rows("gas")}</tbody></table></div>'
-    rows = ''
-    for name, pg, status, when, change, src in RATE_CASES:
+    rows = {'electric': '', 'gas': ''}
+    for cat, name, pg, status, when, change, src in RATE_CASES:
         assert pg in util_slugs, pg
         links = ' · '.join('<a href="%s">%s</a>' % (h, E(t)) for t, h in src)
-        rows += (f'<div class="rcase"><h3><a href="{pg}">{E(name)}</a></h3><p class="rst"><b>{status}.</b> {E(when)}</p>'
-                 f'<p>{E(change)}</p><p class="small">Source: {links}</p></div>')
+        rows[cat] += (f'<div class="rcase"><h3><a href="{pg}">{E(name)}</a></h3><p class="rst"><b>{status}.</b> {E(when)}</p>'
+                      f'<p>{E(change)}</p><p class="small">Source: {links}</p></div>')
     faq = [
         ('Did my utility\'s price go up?',
          'Look up your utility: each utility page shows today\'s standard price, when it changes next and every supplier offer. '
@@ -1139,19 +1149,19 @@ def rate_page():
          'PUCO takes public comments on each case online and at local public hearings. Use the case number from the sources above, for example 26-0347-EL-AIR for FirstEnergy\'s three utilities.'),
     ]
     body = (f'<p>Your bill has two parts that change separately. The <b>supply</b> price is what you pay for the power or gas itself, and you can shop for it. '
-            f'<b>Delivery</b> charges pay your utility to bring it to your home. PUCO sets them in rate cases, and you can\'t shop for them.</p>'
+            f'<b>Delivery</b> charges pay your utility to bring it to your home. PUCO approves them, mostly in rate cases, and you can\'t shop for them. Electric bills also include transmission charges, which change separately.</p>'
             f'<h2 id="supply">Supply prices: the part you can shop for</h2>'
             f'<h3>Electric</h3>{el}<h3>Natural gas</h3>{gas}'
             f'<p class="note small">Standard prices from PUCO\'s Apples to Apples charts, updated {DAY}. "Before that" is the last different price in our daily copy, which starts December 20, 2026. '
             f'See <a href="price-changes.html">when each price changes</a> and <a href="gas-price-history.html">gas prices since 2020</a>.</p>'
             f'<h2 id="delivery">Delivery rate cases</h2>'
-            f'<p>Monthly change on the delivery part of a typical home\'s bill.</p><div class="rcases">{rows}</div>'
-            f'<p class="note small">Checked {RATE_CASES_CHECKED}. Pending amounts are what the utility requested or agreed to in a settlement; PUCO can change them. '
-            f'Columbia Gas, Duke Energy Ohio gas and National Fuel are not listed yet because we have not checked them.</p>'
+            f'<p>What each utility asked for or was approved for, on the delivery part of the bill. OCC is the Ohio Consumers\' Counsel, the state\'s advocate for residential customers.</p>'
+            f'<h3>Electric</h3><div class="rcases">{rows["electric"]}</div><h3>Natural gas</h3><div class="rcases">{rows["gas"]}</div>'
+            f'<p class="note small">Checked {RATE_CASES_CHECKED}. Pending amounts are what the utility requested or agreed to in a settlement; PUCO can change them.</p>'
             f'<p class="note small">{E(VERIFY)}</p>')
     return page('ohio/rate-increases.html', 'Ohio Electric and Gas Rate Increases in 2027, by Utility | Ratebird',
                 'Which Ohio electric and gas utilities are raising rates in 2027: approved and pending delivery rate cases, and today\'s standard supply prices.',
-                'Are Ohio electric and gas rates going up in 2027?', 'Supply and delivery change separately. Here is where each one stands.',
+                'Are Ohio electric and gas rates going up in 2027?', 'Some are. AES Ohio has an approved delivery increase for 2027. FirstEnergy\'s three utilities, Duke Energy Ohio and Enbridge Gas Ohio have asked for increases that PUCO has not decided.',
                 body, crumbs=[('Ohio rates', './'), ('Rate increases', None)], faq=faq)
 
 
