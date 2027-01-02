@@ -1,5 +1,5 @@
 {
- "_readme": "Hand-kept town aggregation (opt-out group buying) data. Research rechecks monthly (research/aggregation-updates.md). Electric prices in cents/kWh, gas in $/ccf. status: program | ending | paused | municipal | unconfirmed | none. conf: high | med | low (low shows 'check your bill' instead of a price).",
+ "_readme": "Hand-kept town aggregation (opt-out group buying) data. Research rechecks monthly (research/aggregation-updates.md). Electric prices in cents/kWh, gas in $/ccf. status: program | ending | paused | ended | municipal | unconfirmed | none. conf: high | med | low (low shows 'check your bill' instead of a price).",
  "checked": "2026-12-21",
  "councils": {
   "NOPEC": {
@@ -429,11 +429,11 @@
    "town": "Delaware",
    "program": "City of Delaware (Dynegy)",
    "utility": "AEP Ohio",
-   "status": "unconfirmed",
-   "conf": "low",
-   "source": "https://www.delawareohio.net/government/city-hall/aggregation",
-   "checked": "2026-12-21",
-   "note": "The last published term ended in June 2026 and we have not seen a renewal."
+   "status": "ended",
+   "conf": "high",
+   "source": "https://www.cityofdelawareoh.gov/Government/City-Hall/Electric-Aggregation",
+   "checked": "2027-01-01",
+   "note": "The city says the program ended in June 2026. Homes that were in it went back to the standard price from Ohio Power (AEP Ohio) or Ohio Edison."
   },
   {
    "town": "Dayton",
@@ -451,9 +451,7 @@
    "utility": "AES Ohio",
    "status": "unconfirmed",
    "conf": "low",
-   "source": "https://www.sopec-oh.gov/rates/huber-heights",
    "checked": "2026-12-21",
-   "note": "SOPEC's page says more information is coming soon.",
    "gas": {
     "program": "Miami Valley Communications Council (Archer Energy)",
     "utility": "National Fuel (formerly CenterPoint)",

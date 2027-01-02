@@ -360,7 +360,7 @@
     "who": "Water emergency: Akron Water",
     "phone": "330-375-2420",
     "note": "24 hours",
-    "url": "https://www.akronohio.gov/departments/service/water_supply_bureau/contact_us.php"
+    "url": "https://www.akronohio.gov/departments/service/water_supply_bureau/water_distribution_division.php"
    },
    {
     "group": "Bills",
@@ -387,8 +387,8 @@
     "group": "Bills",
     "who": "City water bill",
     "phone": "330-375-2554",
-    "note": "Mon to Fri, 8 AM to 4 PM",
-    "url": "https://www.akronohio.gov/departments/service/water_supply_bureau/contact_us.php"
+    "note": "Mon to Fri, 8 AM to 4:30 PM",
+    "url": "https://www.akronohio.gov/departments/service/water_supply_bureau/water_distribution_division.php"
    },
    {
     "group": "City services",
@@ -402,7 +402,7 @@
     "who": "Akron 311: potholes, snow, trash, street lights",
     "phone": "311",
     "note": "Mon to Fri, 7 AM to 6 PM. Use 330-375-2311 from a cell phone or outside Akron.",
-    "url": "https://www.akronohio.gov/cms/311/index.html",
+    "url": "https://www.akronohio.gov/departments/neighborhood_assistance/311.php",
     "alt_phone": "330-375-2311"
    }
   ]
@@ -622,7 +622,7 @@
    {
     "group": "City services",
     "who": "Public Service Department",
-    "phone": "937-296-2472",
+    "phone": "937-296-3255",
     "note": "Mon to Fri, 8 AM to 4 PM",
     "url": "https://www.ketteringoh.org/departments/public-service-department"
    }
@@ -838,7 +838,7 @@
     "who": "City water bill",
     "phone": "216-529-6820",
     "note": "Mon to Fri, 9 AM to 4 PM",
-    "url": "https://www.lakewoodoh.gov/accordions/contact-information-business-hours"
+    "url": "https://lakewoodoh.gov/water-bill/contact/"
    },
    {
     "group": "City services",
@@ -1003,8 +1003,7 @@
     "group": "City services",
     "who": "Service Department: streets and sewers",
     "phone": "216-289-2800",
-    "note": "Mon to Fri, 7:30 AM to 3:30 PM",
-    "url": "https://www.cityofeuclid.gov/streets-and-sewers"
+    "url": "https://www.cityofeuclid.gov/public-service"
    }
   ]
  },
